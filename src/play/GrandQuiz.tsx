@@ -97,13 +97,13 @@ function Resultat({ e, moi }: { e: Etat; moi: Moi }) {
       {juste ? <CheckCircle size={124} weight="fill" /> : <XCircle size={124} weight="fill" />}
       <h1 className="text-[42px] leading-none font-black">{!r ? 'Trop tard' : pile ? 'Pile dessus' : juste ? (curseur ? 'Tout près' : 'Bien vu') : curseur ? 'Trop loin' : 'Raté'}</h1>
       {points > 0 && <span className="text-[64px] leading-none font-black tabular-nums">+{points}</span>}
-      {(!juste || curseur) && <span className="rounded-2xl bg-white px-6 py-3 text-2xl leading-tight font-black">{bonne}</span>}
+      {(!juste || curseur) && <span className="rounded-2xl bg-white px-6 py-3 text-2xl leading-tight font-black">Réponse : {bonne}</span>}
       {juste && serie >= 2 && <span className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-2xl leading-none font-black text-[#A85500]"><Fire weight="fill" size={30} />{serie} d'affilée</span>}
     </div>
   )
 }
 
-function Rang({ e, l, moi }: { e: Etat; l: LigneScore[]; moi: Moi }) {
+export function Rang({ e, l, moi }: { e: Etat; l: LigneScore[]; moi: Moi }) {
   const i = l.findIndex((x) => x.id === moi.id)
   if (i < 0) return <Calme humeur="content"><Titre>Tu joues dès la prochaine</Titre></Calme>
   const devant = l[i - 1]
@@ -118,7 +118,7 @@ function Rang({ e, l, moi }: { e: Etat; l: LigneScore[]; moi: Moi }) {
 }
 
 const METAUX = ['#D89B00', '#8494A3', '#B8722F']
-function Fin({ e, l, moi }: { e: Etat; l: LigneScore[]; moi: Moi }) {
+export function Fin({ e, l, moi }: { e: Etat; l: LigneScore[]; moi: Moi }) {
   // La télé dévoile le podium marche par marche : le téléphone ne vend pas la mèche.
   const [pret, setPret] = useState(false)
   useEffect(() => { const t = setTimeout(() => setPret(true), 3600); return () => clearTimeout(t) }, [])

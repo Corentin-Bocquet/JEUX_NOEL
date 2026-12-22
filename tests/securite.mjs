@@ -90,6 +90,7 @@ await admin(tel, 'suite')
 e = await etat(ana)
 m = e.quiz.manche
 const vraie = (await etat(tel, 'admin')).admin.quiz.find((x) => x.texte === e.quiz.texte)
+if (vraie.options) vraie.bonne = e.quiz.options.indexOf(vraie.options[vraie.bonne])
 const [ok, ko] = vraie.type === 'curseur' ? [vraie.bonne, vraie.mini] : [vraie.bonne, (vraie.bonne + 1) % vraie.options.length]
 for (const vue of ['play', 'tv', 'admin']) { const x = await etat(ana, vue); verifier(`bonne réponse absente de la vue ${vue} d'un invité`, x.quiz.bonne === null && x.quiz.repartition === null && x.quiz.valeurs === null && !x.admin) }
 verifier('réponse hors limites refusée', !(await rpc(ana, 'jn_quiz_repondre', { p_manche: m, p_choix: 99999 })).ok && !(await rpc(ana, 'jn_quiz_repondre', { p_manche: m, p_choix: -99999 })).ok)

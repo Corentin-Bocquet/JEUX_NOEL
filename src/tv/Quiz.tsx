@@ -62,16 +62,16 @@ function Question({ e }: { e: Etat }) {
 
 const rang = (l: LigneScore[], f: (x: LigneScore) => number) => [...l].sort((a, b) => f(b) - f(a)).map((x) => x.id)
 
-function Ligne({ x, e, i, h, apres }: { x: LigneScore; e: Etat; i: number; h: number; apres: boolean }) {
+function Ligne({ x, e, i, place, h, apres }: { x: LigneScore; e: Etat; i: number; place: number; h: number; apres: boolean }) {
   const j = trouver(e.joueurs, x.id)
   const v = useCompteur(apres ? x.total : x.total - x.gain, 900, 0, x.total - x.gain)
   if (!j) return null
   return (
-    <motion.div data-pose={i > 8 ? '' : undefined} className="absolute inset-x-0 flex items-center gap-8 rounded-[28px] border-4 border-trait bg-white px-8" style={{ height: h }}
-      initial={false} animate={{ transform: `translateY(${i * (h + 16)}px)` }} transition={{ duration: 0.9, delay: 0.5, ease: [0.77, 0, 0.175, 1] }}>
+    <motion.div data-pose={place > i ? '' : undefined} className="absolute inset-x-0 flex items-center gap-8 rounded-[28px] border-4 border-trait bg-white px-8" style={{ height: h }}
+      initial={false} animate={{ transform: `translateY(${place * (h + 16)}px)` }} transition={{ duration: 0.9, delay: 0.5, ease: [0.77, 0, 0.175, 1] }}>
       <span className={`w-16 text-center text-[46px] font-black tabular-nums ${i === 0 ? 'text-orange-f' : 'text-gris'}`}>{i + 1}</span>
       <Avatar a={j.avatar} taille={h - 22} />
-      <span className="min-w-0 flex-1 font-black" style={{ fontSize: Math.min(48, h * 0.56) }}>{j.prenom}</span>
+      <span className="min-w-0 flex-1 font-black" style={{ fontSize: Math.min(50, h * 0.64) }}>{j.prenom}</span>
       {x.serie > 1 && <span className="flex items-center gap-3 text-[42px] font-black text-orange-f"><Fire weight="fill" />{x.serie}</span>}
       <span className={`w-[190px] text-right text-[40px] font-black text-vert-t tabular-nums transition-opacity duration-300 ${apres || !x.gain ? 'opacity-0' : ''}`}>+{x.gain}</span>
       <span className="w-[210px] text-right text-[56px] font-black tabular-nums">{v}</span>
@@ -84,7 +84,8 @@ export function Classement({ e, l, reste }: { e: Etat; l: LigneScore[]; reste?: 
   const [apres, setApres] = useState(false)
   useEffect(() => { const t = setTimeout(() => setApres(true), 1300); return () => clearTimeout(t) }, [])
   const ordre = apres ? rang(l, (x) => x.total) : rang(l, (x) => x.total - x.gain)
-  const n = Math.min(l.length, 8)
+  // Jusqu'à 10 joueurs, personne n'est laissé de côté. Au-delà, les 8 premiers, en plus gros.
+  const n = l.length <= 10 ? l.length : 8
   const h = Math.min(112, 860 / n - 16)
   return (
     <div className="absolute inset-0">
@@ -93,7 +94,7 @@ export function Classement({ e, l, reste }: { e: Etat; l: LigneScore[]; reste?: 
       <div className="absolute inset-x-[260px] top-[150px] bottom-10 overflow-hidden">
         {l.map((x) => {
           const i = ordre.indexOf(x.id)
-          return <Ligne key={x.id} x={x} e={e} i={i < n ? i : i + 2} h={h} apres={apres} />
+          return <Ligne key={x.id} x={x} e={e} i={i} place={i < n ? i : i + 2} h={h} apres={apres} />
         })}
       </div>
     </div>

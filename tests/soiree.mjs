@@ -361,6 +361,8 @@ try {
       if (n > 1) { await suite(/^(Question suivante|Dernière question)$/); await suite('Ouvrir les réponses') }
       const e = await attendre(async () => { const x = await etat(J[0]); return x.phase === 'reponse' && x.quiz.numero === n && x })
       const q = (await etat(tel, 'admin')).admin.quiz.find((x) => x.texte === e.quiz.texte)
+      // Le serveur mélange les réponses : on cherche la bonne par son texte.
+      if (q.options) q.bonne = e.quiz.options.indexOf(q.options[q.bonne])
       vus.add(q.type)
       const repondre = async (p, juste) => {
         if (q.type === 'curseur') {
@@ -403,7 +405,7 @@ try {
     await tel.getByRole('button', { name: 'Questions', exact: true }).click()
     const creer = async (texte, format, remplir) => {
       await tel.getByRole('button', { name: 'Ajouter' }).click()
-      await tel.getByRole('button', { name: format }).click()
+      await tel.getByRole('dialog').getByRole('button', { name: format, exact: true }).click()
       await tel.getByLabel('Question du quiz').fill(texte)
       await remplir()
       await tel.getByRole('button', { name: 'Enregistrer' }).click()

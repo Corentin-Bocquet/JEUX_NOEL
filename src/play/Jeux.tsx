@@ -7,7 +7,7 @@ import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Bouton, Entree, Forme, Info, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { ReglesTel } from '../ui/Regles'
-import { GrandQuizTel } from './GrandQuiz'
+import { Fin, GrandQuizTel, Rang } from './GrandQuiz'
 
 type P = { e: Etat; moi: Moi }
 
@@ -139,7 +139,6 @@ function Quiz({ e, moi }: P) {
   const s = e.secrets!
   const { choix, choisir, erreur } = useChoix(s.manche, moi.reponse?.choix ?? null, (x) => appeler('jn_repondre', { p_manche: s.manche, p_choix: x }))
   const ligne = s.classement?.find((l) => l.id === moi.id)
-  const rang = s.classement ? s.classement.findIndex((l) => l.id === moi.id) + 1 : 0
 
   if (e.phase === 'secret') return <Calme humeur="malin" neige={false}><Titre>À qui est ce secret ?</Titre></Calme>
   if (e.phase === 'reponse' && s.options) {
@@ -175,15 +174,12 @@ function Quiz({ e, moi }: P) {
         <h1 className="text-4xl font-black">{juste ? 'Bien vu' : moi.reponse ? 'Raté' : 'Trop tard'}</h1>
         {juste && <span className="text-6xl font-black tabular-nums">+{moi.reponse?.points}</span>}
         {juste && (ligne?.serie ?? 0) >= 2 && <span className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2 text-xl font-black text-[#A85500]"><Fire weight="fill" size={28} />{ligne!.serie} d'affilée</span>}
-        {!juste && s.auteur && <span className="text-2xl font-black">{trouver(e.joueurs, s.auteur)?.prenom}</span>}
+        {!juste && s.auteur && <span className="rounded-2xl bg-white px-6 py-3 text-2xl leading-tight font-black">C'était {trouver(e.joueurs, s.auteur)?.prenom}</span>}
       </div>
     )
   }
-  return (
-    <Calme humeur={rang === 1 ? 'fete' : 'content'}>
-      {rang > 0 && ligne ? <><span className="text-7xl font-black">{rang}<sup className="text-3xl">{rang === 1 ? 'er' : 'e'}</sup></span><span className="rounded-2xl bg-violet-c px-5 py-2 text-2xl font-black text-violet-t tabular-nums">{ligne.total} pts</span></> : <Titre>{e.phase === 'podium' ? 'C\'est fini' : JEUX.secrets.nom}</Titre>}
-    </Calme>
-  )
+  const l = s.classement ?? []
+  return e.phase === 'podium' ? <Fin e={e} moi={moi} l={l} /> : <Rang e={e} moi={moi} l={l} />
 }
 
 /* ---------- Mimes ---------- */
