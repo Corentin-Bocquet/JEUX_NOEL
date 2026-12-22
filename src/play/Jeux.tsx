@@ -1,10 +1,10 @@
-import { CheckCircle, Fire, HandPalm, LockSimple, Microphone, Play as IconePlay, Prohibit, Television, XCircle } from '@phosphor-icons/react'
+import { CheckCircle, Fire, HandPalm, Microphone, Play as IconePlay, Prohibit, Television, XCircle } from '@phosphor-icons/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { appeler } from '../lib/etat'
-import { ajusterMots, COTES, EQUIPES, FORMES, JEUX, monCode, trouver, useReste, fr } from '../lib/outils'
-import type { Etat, Jeu as NomJeu, Moi } from '../lib/types'
+import { ajusterMots, COTES, EQUIPES, JEUX, monCode, SUSPENSE, trouver, useApres, useReste, fr } from '../lib/outils'
+import type { Etat, Jeu as NomJeu, Joueur, Moi } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
-import { BarreTemps, Bouton, Entree, Forme, Info, Neige } from '../ui/base'
+import { BarreTemps, Bouton, Entree, Info, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { ReglesTel } from '../ui/Regles'
 import { Fin, GrandQuizTel, Rang } from './GrandQuiz'
@@ -52,6 +52,26 @@ export function Chrono({ e, duree }: { e: Etat; duree: number }) {
 
 export const Erreur = ({ t }: { t: string }) => (t ? <p role="alert" className="text-center font-extrabold text-rouge-t">{t}</p> : null)
 
+/** Choisir quelqu'un parmi tous les joueurs. À peu de monde, des cases plus grandes. */
+function Visages({ joueurs, choix, choisir, fige }: { joueurs: Joueur[]; choix: string | null; choisir: (id: string) => void; fige?: boolean }) {
+  const large = joueurs.length <= 6
+  return (
+    <div className={`grid content-start gap-3 pb-2 ${large ? 'grid-cols-2' : 'grid-cols-3'}`}>
+      {joueurs.map((j) => {
+        const pris = choix === j.id
+        return (
+          <button key={j.id} disabled={fige} aria-pressed={pris} onClick={() => choisir(j.id)} className={`relief relative grid min-w-0 content-start justify-items-center gap-2.5 rounded-2xl border-2 px-1.5 py-2.5 ${pris ? 'border-bleu bg-bleu-c' : 'border-trait bg-white'}`}
+            style={{ ['--tranche' as string]: pris ? '#84D8FF' : '#E5E5E5', opacity: choix && !pris ? 0.5 : 1 }}>
+            <Avatar a={j.avatar} taille={large ? 88 : 74} />
+            <span className="grid min-h-9 w-full place-items-center text-center leading-[1.1] font-extrabold break-words" style={{ fontSize: ajusterMots(j.prenom, large ? 136 : 88, large ? 22 : 17) }}>{j.prenom}</span>
+            {pris && <CheckCircle data-pose size={28} weight="fill" className="absolute -top-2 -right-2 rounded-full bg-white text-bleu-t" />}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 /* ---------- Ça croustille ---------- */
 function Croustille({ e, moi }: P) {
   const c = e.croustille!
@@ -83,19 +103,7 @@ function Croustille({ e, moi }: P) {
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-3 content-start gap-3 pb-2">
-            {presents.map((j) => {
-              const pris = choix === j.id
-              return (
-                <button key={j.id} aria-pressed={pris} onClick={() => choisir(j.id)} className={`relief relative grid min-w-0 content-start justify-items-center gap-2.5 rounded-2xl border-2 px-1.5 py-2.5 ${pris ? 'border-bleu bg-bleu-c' : 'border-trait bg-white'}`}
-                  style={{ ['--tranche' as string]: pris ? '#84D8FF' : '#E5E5E5', opacity: choix && !pris ? 0.6 : 1 }}>
-                  <Avatar a={j.avatar} taille={74} />
-                  <span className="grid min-h-9 w-full place-items-center text-center leading-[1.1] font-extrabold break-words" style={{ fontSize: ajusterMots(j.prenom, 88, 17) }}>{j.prenom}</span>
-                  {pris && <CheckCircle data-pose size={28} weight="fill" className="absolute -top-2 -right-2 rounded-full bg-white text-bleu-t" />}
-                </button>
-              )
-            })}
-          </div>
+          <Visages joueurs={presents} choix={choix} choisir={choisir} />
         )}
       </div>
     )
@@ -139,6 +147,7 @@ function Quiz({ e, moi }: P) {
   const s = e.secrets!
   const { choix, choisir, erreur } = useChoix(s.manche, moi.reponse?.choix ?? null, (x) => appeler('jn_repondre', { p_manche: s.manche, p_choix: x }))
   const ligne = s.classement?.find((l) => l.id === moi.id)
+  const revele = useApres(e.debut, SUSPENSE + 600)
 
   if (e.phase === 'secret') return <Calme humeur="malin" neige={false}><Titre>À qui est ce secret ?</Titre></Calme>
   if (e.phase === 'reponse' && s.options) {
@@ -146,24 +155,14 @@ function Quiz({ e, moi }: P) {
     return (
       <div className="flex flex-1 flex-col gap-4 p-4">
         <Chrono e={e} duree={e.durees.reponse} />
+        <h1 className="text-center text-2xl leading-tight font-black">À qui est ce secret ?</h1>
         <Erreur t={erreur} />
-        <div className="grid flex-1 grid-cols-2 grid-rows-2 gap-3">
-          {s.options.map((id, i) => {
-            const j = trouver(e.joueurs, id)
-            const pris = choix === id
-            return (
-              <button key={id} disabled={!!choix} aria-pressed={pris} onClick={() => choisir(id)} className="relief relative grid min-w-0 content-center justify-items-center gap-4 rounded-3xl p-3 text-white"
-                style={{ background: FORMES[i].couleur, ['--tranche' as string]: FORMES[i].tranche, ['--prof' as string]: '7px', opacity: choix && !pris ? 0.3 : 1, transition: 'opacity 180ms, transform 100ms, box-shadow 100ms' }}>
-                <Forme i={i} taille={64} />
-                <span className="w-full text-center leading-[1.1] font-black break-words" style={{ fontSize: ajusterMots(j?.prenom, 128, 26) }}>{j?.prenom}</span>
-                {pris && <CheckCircle data-pose size={34} weight="fill" className="absolute top-3 right-3" />}
-              </button>
-            )
-          })}
-        </div>
+        <Visages joueurs={s.options.map((id) => trouver(e.joueurs, id)).filter((j) => !!j)} choix={choix} choisir={choisir} fige={!!choix} />
       </div>
     )
   }
+  // La télé garde la primeur de la révélation : le téléphone attend qu'elle ait parlé.
+  if (e.phase === 'resultat' && !revele) return <Calme humeur="surpris" neige={false}><Titre>Regarde la télé</Titre></Calme>
   if (e.phase === 'resultat') {
     const auteur = s.auteur === moi.id
     if (auteur) return <Calme humeur="fete" neige={false}><Titre>C'était toi</Titre></Calme>
@@ -198,6 +197,7 @@ function Mimes({ e, moi }: P) {
         <div className="grid flex-1 content-center justify-items-center gap-5 text-center">
           <HandPalm size={64} weight="fill" style={{ color: E?.couleur }} />
           <h1 className="text-5xl leading-tight font-black break-words">{moi.mime}</h1>
+          <span className="rounded-2xl bg-white px-5 py-2.5 text-xl leading-tight font-black text-gris">Fais-le deviner sans parler</span>
         </div>
         {e.phase === 'pret' && <Bouton disabled={occupe} onClick={() => { setOccupe(true); void appeler('jn_mime_demarrer').then((r) => !r.ok && setOccupe(false)) }}><IconePlay weight="fill" />Je commence</Bouton>}
       </div>
@@ -206,7 +206,7 @@ function Mimes({ e, moi }: P) {
   return (
     <Calme humeur={e.phase === 'fin' ? 'fete' : 'content'}>
       {E && <span className="rounded-2xl px-5 py-2 text-3xl font-black text-white" style={{ background: E.couleur }}>{E.nom}</span>}
-      {mimeur && (e.phase === 'pret' || e.phase === 'mime') && <Titre>{m.equipe === eq ? `Devine ${mimeur.prenom}` : `${mimeur.prenom} mime`}</Titre>}
+      {mimeur && (e.phase === 'pret' || e.phase === 'mime') && <><Titre>{m.equipe === eq ? `Que mime ${mimeur.prenom} ?` : `Chut, ${mimeur.prenom} mime`}</Titre><span className="text-xl leading-snug font-extrabold text-gris">{m.equipe === eq ? 'Crie ta réponse' : `C'est aux ${EQUIPES[(m.equipe ?? 1) - 1].nom.replace('Les ', '')} de deviner`}</span></>}
       {e.phase === 'resultat' && m.mot && <Titre>{m.mot}</Titre>}
       {!E && !mimeur && <Titre>{JEUX.mimes.nom}</Titre>}
     </Calme>
@@ -226,7 +226,7 @@ function Presentation({ jeu }: { jeu: NomJeu }) {
   )
 }
 
-function Attente({ moi, versMoi }: { moi: Moi; versMoi: () => void }) {
+function Attente({ moi }: { moi: Moi }) {
   const code = monCode()
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden px-6 py-6">
@@ -237,19 +237,18 @@ function Attente({ moi, versMoi }: { moi: Moi; versMoi: () => void }) {
         <span className="inline-flex items-center gap-3 rounded-2xl bg-vert-c px-5 py-3 text-xl leading-none font-black text-[#2F6B02]"><Television size={30} weight="fill" />Regarde la télé</span>
         {code && <span className="text-lg font-extrabold text-gris">Ton code : <b className="text-2xl font-black text-encre tabular-nums">{code}</b></span>}
       </Entree>
-      {moi.secrets.length === 0 && <Bouton ton="violet" className="relative" onClick={versMoi}><LockSimple size={24} weight="fill" />Écrire un secret</Bouton>}
     </div>
   )
 }
 
-export function Jeu({ e, moi, versMoi }: P & { versMoi: () => void }) {
+export function Jeu({ e, moi }: P) {
   const jeu = e.jeu
   return (
     <div className="relative flex flex-1 flex-col">
       {jeu !== 'lobby' && jeu !== 'killer' && e.phase === 'accueil' ? <Presentation jeu={jeu} />
         : jeu === 'quiz' ? <GrandQuizTel e={e} moi={moi} />
         : jeu === 'croustille' ? <Croustille e={e} moi={moi} /> : jeu === 'secrets' ? <Quiz e={e} moi={moi} /> : jeu === 'mimes' ? <Mimes e={e} moi={moi} />
-        : <Attente moi={moi} versMoi={versMoi} />}
+        : <Attente moi={moi} />}
     </div>
   )
 }

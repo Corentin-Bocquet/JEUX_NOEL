@@ -1,6 +1,6 @@
 import { Info as IconeInfo, X } from '@phosphor-icons/react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { heure } from '../lib/etat'
 
 const TONS = {
@@ -14,7 +14,7 @@ const TONS = {
 } as const
 export type Ton = keyof typeof TONS
 
-export function Bouton({ ton = 'vert', petit, plein = true, className = '', style, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { ton?: Ton; petit?: boolean; plein?: boolean }) {
+export function Bouton({ ton = 'vert', petit, plein = true, className = '', style, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { ton?: Ton; petit?: boolean; plein?: boolean; ref?: Ref<HTMLButtonElement> }) {
   const [fond, tranche, texte] = p.disabled ? ['#E5E5E5', '#D2D2D2', '#777'] : TONS[ton]
   const clair = (ton === 'blanc' || ton === 'neutre') && !p.disabled
   return (
@@ -61,9 +61,11 @@ export function Neige({ n = 26 }: { n?: number }) {
 }
 
 /** Congère : bande de neige, en bas d'écran ou posée sur le haut d'un panneau. */
-export function Congere({ haut = false, hauteur = 40 }: { haut?: boolean; hauteur?: number }) {
+/** bords : la neige continue sur les côtés quand la fenêtre est plus large que l'image de la télé. */
+export function Congere({ haut = false, hauteur = 40, bords }: { haut?: boolean; hauteur?: number; bords?: 'g' | 'd' | 'gd' }) {
+  const g = bords?.includes('g') ? 300 : 0, d = bords?.includes('d') ? 300 : 0
   return (
-    <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="pointer-events-none absolute left-0 w-full" style={{ height: hauteur, ...(haut ? { top: -hauteur * 0.45 } : { bottom: -1 }) }} aria-hidden>
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="pointer-events-none absolute" style={{ left: -g, width: `calc(100% + ${g + d}px)`, height: hauteur, ...(haut ? { top: -hauteur * 0.45 } : { bottom: -1 }) }} aria-hidden>
       {haut
         ? <path d="M6 30C0 8 40 2 90 6c120 8 180-6 320-4s180 10 330 4 260-6 360 0c60 4 96 2 94 22-2 18-24 26-40 14-14-10-30-10-44 4-20 20-50 14-60-6-160 6-300-6-470 0S180 34 130 40c-10 14-30 16-46 6C70 36 60 34 46 44 30 54 10 50 6 30z" fill="#D9F8FF" />
         : <path d="M0 30C80 6 170 10 260 24s170 18 270 2 180-20 290-4 160 24 240 10 100-14 140-6v34H0z" fill="#CFF6FF" />}
@@ -122,6 +124,14 @@ export function Confettis({ n = 160, cle = 0 }: { n?: number; cle?: string | num
 /** Panneau qui monte du bas, comme le bandeau de réponse. */
 export function Feuille({ ouverte, fermer, children, titre }: { ouverte: boolean; fermer?: () => void; children: ReactNode; titre?: string }) {
   const calme = useReducedMotion()
+  const sortir = useRef(fermer)
+  sortir.current = fermer
+  useEffect(() => {
+    if (!ouverte) return
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') sortir.current?.() }
+    addEventListener('keydown', f)
+    return () => removeEventListener('keydown', f)
+  }, [ouverte])
   return (
     <AnimatePresence>
       {ouverte && (

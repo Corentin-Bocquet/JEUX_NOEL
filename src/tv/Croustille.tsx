@@ -1,6 +1,7 @@
 import { Check, Crown, X } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
+import { agir } from '../admin/agir'
 import { ajuster, COTES, tailleCommune, trouver, useCompteur, useReste, fr } from '../lib/outils'
 import { sons } from '../lib/sons'
 import type { Camp, Etat, Joueur } from '../lib/types'
@@ -112,7 +113,7 @@ function Revelation({ e }: { e: Etat }) {
 function Unanimite() {
   return (
     <>
-      <motion.div className="absolute inset-0 z-30 grid place-items-center bg-bleu"
+      <motion.div className="absolute -inset-x-[300px] inset-y-0 z-30 grid place-items-center overflow-hidden bg-bleu"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.6, duration: 0.25 }}>
         <div className="rayons absolute size-[2600px]" style={{ background: 'repeating-conic-gradient(#ffffff2e 0 10deg, transparent 10deg 20deg)', animation: 'rayons 40s linear infinite' }} />
         <motion.div className="relative grid justify-items-center gap-6" initial={{ transform: 'scale(0.6)' }} animate={{ transform: 'scale(1)' }} transition={{ delay: 2.6, type: 'spring', duration: 0.7, bounce: 0.45 }}>
@@ -141,7 +142,7 @@ function Colonnes({ e }: { e: Etat }) {
         const t = x.n > 12 ? 78 : x.n > 6 ? 112 : 144
         const corps = tailleCommune(x.votants.map((id) => trouver(e.joueurs, id)?.prenom), large - 30, 28)
         return (
-          <div key={x.cle} className="relative overflow-hidden" style={{ background: i ? '#FDE9E2' : '#DDF4FF' }}>
+          <div key={x.cle} className={`relative overflow-hidden ${i ? '-mr-[300px] pr-[300px]' : '-ml-[300px] pl-[300px]'}`} style={{ background: i ? '#FDE9E2' : '#DDF4FF' }}>
             <motion.div className="absolute inset-x-0 bottom-0 h-full origin-bottom" style={{ background: COTES[i].c }}
               initial={{ transform: calme ? `scaleY(${x.pct / 100})` : 'scaleY(0)' }} animate={{ transform: `scaleY(${Math.max(0.015, x.pct / 100)})` }} transition={{ duration: 1.5, delay: 0.4, ease: [0.23, 1, 0.32, 1] }} />
             <div className="relative flex h-full flex-col items-center px-14 pt-12">
@@ -264,7 +265,7 @@ function Defense({ e }: { e: Etat }) {
           <h2 className="mb-2 text-center text-[52px] font-black text-rouge-t">Mots interdits</h2>
           {c.mots.map((m, k) => (
             <Entree key={m} i={k * 2 + 4} className="flex items-center gap-5 rounded-[28px] bg-white px-7 py-5" style={{ boxShadow: '0 8px 0 #FFB2B2' }}>
-              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-rouge text-white"><X size={34} weight="bold" /></span>
+              <button disabled={!e.est_admin} aria-label={`Retirer ${m}`} onClick={() => agir('croustille.mot_retirer', { mot: m })} className="grid size-14 shrink-0 place-items-center rounded-full bg-rouge text-white disabled:cursor-default"><X size={34} weight="bold" /></button>
               <span className="min-w-0 text-[48px] leading-tight font-black break-words">{m}</span>
             </Entree>
           ))}

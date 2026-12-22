@@ -1,6 +1,6 @@
 # Les jeux de Noël
 
-Jeux de soirée : la télé affiche (`#/tv`), chaque invité joue sur son téléphone (`#/play`), l'hôte pilote (`#/admin`).
+Jeux de soirée : l'hôte lance et pilote tout depuis la télé (`#/tv`), chaque invité joue sur son téléphone (`#/play`). `#/admin` sert à préparer (secrets, questions, joueurs) et de télécommande de secours.
 React, Vite, TypeScript, Tailwind, Motion, Supabase gratuit, GitHub Pages. Tout en français, 0 €.
 
 ## Règles
@@ -15,6 +15,9 @@ React, Vite, TypeScript, Tailwind, Motion, Supabase gratuit, GitHub Pages. Tout 
 - Les chronos avancent quand un écran relit l'état après l'échéance (`jeux.tic`). Il faut donc au moins un écran ouvert.
 - `etape` accompagne chaque action de l'hôte : un double appui ne saute jamais d'étape.
 - Les 5 jeux : le grand quiz (`quiz`, migration 4), Ça croustille, le quiz des secrets, le Killer, les mimes. `jn_etat` et `jn_admin` enveloppent `jeux.etat_base` et `jeux.admin_base`.
+- Migration 6 : une enveloppe de plus, `jeux.etat_quiz` et `jeux.admin_quiz` (nouvelle soirée, verdict des mimes, secrets par prénom, vote parmi tous les joueurs).
+- `src/tv/Barre.tsx` : la barre de l'hôte, sous l'image et jamais dessus. Rien de secret ne passe par la vue `tv`.
+- Révélation d'un secret : la télé d'abord, les téléphones attendent (`SUSPENSE`).
 - `src/tv`, `src/play`, `src/admin` : les trois écrans. `src/ui` : Pépin, avatars, boules du Killer, règles en images, boutons. `src/lib/etat.ts` : synchronisation.
 - `src/config.ts` : adresse et clé publique de Supabase.
 

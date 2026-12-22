@@ -2,12 +2,13 @@ import { WifiSlash, SpeakerHigh } from '@phosphor-icons/react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { demarrer, useMagasin } from '../lib/etat'
+import { appeler, demarrer, useMagasin } from '../lib/etat'
 import { adressePlay, JEUX, useEveil } from '../lib/outils'
 import { activerSons, musique, sons } from '../lib/sons'
 import type { Etat } from '../lib/types'
 import { Congere, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
+import { Barre, FicheJoueur, HAUTEUR_BARRE } from './Barre'
 import { Accueil, Lobby } from './Lobby'
 import { Croustille } from './Croustille'
 import { GrandQuiz } from './GrandQuiz'
@@ -15,18 +16,70 @@ import { Quiz } from './Quiz'
 import { KillerTv, AnnonceKiller, useAnnonces } from './KillerTv'
 import { MimesTv } from './MimesTv'
 
-/** Scène fixe de 1920x1080 mise à l'échelle : même rendu quel que soit l'écran. */
-function Scene({ children }: { children: ReactNode }) {
-  const calc = () => Math.min(innerWidth / 1920, innerHeight / 1080)
+/** Scène fixe de 1920x1080 mise à l'échelle : même rendu quel que soit l'écran. La barre de l'hôte a sa propre place, dessous. */
+function Scene({ children, barre, fond = '#fff' }: { children: ReactNode; barre?: ReactNode; fond?: string }) {
+  const bas = barre ? HAUTEUR_BARRE : 0
+  const calc = () => Math.min(innerWidth / 1920, (innerHeight - bas) / 1080)
   const [k, setK] = useState(calc)
   useEffect(() => {
     const f = () => setK(calc())
+    f()
     addEventListener('resize', f)
     return () => removeEventListener('resize', f)
-  }, [])
+  }, [bas]) // eslint-disable-line
   return (
     <div className="fixed inset-0 overflow-hidden bg-white">
-      <div className="absolute top-1/2 left-1/2 overflow-hidden" style={{ width: 1920, height: 1080, transform: `translate(-50%, -50%) scale(${k})` }}>{children}</div>
+      <div className="absolute inset-x-0 top-0 overflow-hidden" style={{ bottom: bas, background: fond, transition: 'background-color 300ms ease' }}>
+        <div data-scene className="absolute top-1/2 left-1/2" style={{ width: 1920, height: 1080, transform: `translate(-50%, -50%) scale(${k})` }}>{children}</div>
+      </div>
+      {barre}
+    </div>
+  )
+}
+
+/** Premier clic de la soirée : il ouvre le son et le plein écran. La première fois, le code fait de cet écran celui de l'hôte. */
+function Demarrage({ e, partir }: { e: Etat | null; partir: () => void }) {
+  const [code, setCode] = useState('')
+  const [erreur, setErreur] = useState('')
+  const [att, setAtt] = useState(false)
+  const lancer = () => {
+    activerSons()
+    sons.bravo()
+    document.documentElement.requestFullscreen?.().catch(() => {})
+    partir()
+  }
+  const bouton = 'relief flex items-center gap-5 rounded-[32px] bg-white px-16 py-8 text-5xl font-black text-vert-t uppercase disabled:opacity-60'
+  const relief = { ['--tranche' as string]: '#CFE8B8', ['--prof' as string]: '10px' }
+  return (
+    <div className="absolute inset-0 grid place-items-center bg-vert">
+      <Neige n={40} />
+      <div className="relative grid justify-items-center gap-12 pb-10">
+        <Pepin humeur={erreur ? 'surpris' : 'fete'} taille={340} />
+        <h1 className="text-[120px] leading-none font-black text-white">Les jeux de Noël</h1>
+        {!e ? <span className="h-[110px]" /> : e.est_admin ? (
+          <button className={bouton} style={relief} onClick={lancer}><SpeakerHigh weight="fill" /> Démarrer</button>
+        ) : (
+          <>
+            <form className="flex items-stretch gap-6" onSubmit={async (ev) => {
+              ev.preventDefault()
+              if (att || code.length < 6) return
+              setAtt(true)
+              const r = await appeler('jn_admin_entrer', { p_code: code })
+              setAtt(false)
+              if (r.ok) lancer()
+              else { setErreur(r.erreur ?? 'Réessaie.'); setCode('') }
+            }}>
+              <input className="w-[440px] rounded-[32px] border-[6px] border-white bg-white px-8 text-center text-5xl font-black tracking-[0.2em] text-encre outline-none placeholder:tracking-normal placeholder:text-gris" style={{ fontSize: 48 }} aria-label="Code de l'hôte" placeholder="Code hôte" type="password" inputMode="numeric" autoComplete="off" maxLength={12} autoFocus value={code} onChange={(x) => { setErreur(''); setCode(x.target.value.replace(/\D/g, '')) }} />
+              <button type="submit" disabled={code.length < 6 || att} className={bouton} style={relief}><SpeakerHigh weight="fill" /> Démarrer</button>
+            </form>
+            <div className="grid min-h-[60px] place-items-center">
+              {erreur ? <p role="alert" className="rounded-2xl bg-white px-8 py-3 text-3xl font-black text-rouge-t">{erreur}</p>
+                : <button className="px-6 py-3 text-3xl font-extrabold text-[#1F4D00]" onClick={lancer}>Afficher sans piloter</button>}
+            </div>
+          </>
+        )}
+      </div>
+      <Congere hauteur={90} bords="gd" />
     </div>
   )
 }
@@ -58,9 +111,9 @@ function useSonsDePhase(e: Etat | null) {
     else if (c === 'croustille:revelation' || c === 'secrets:classement' || c === 'quiz:classement') sons.revelation()
     else if (c === 'croustille:defense') sons.defense()
     else if (c === 'croustille:liste') sons.gong()
-    else if (c === 'secrets:resultat' || c === 'quiz:resultat' || (c === 'mimes:resultat')) sons.bravo()
+    else if (c === 'quiz:resultat' || c === 'mimes:resultat') sons.bravo()
     else if (e.phase === 'podium' || c === 'mimes:fin' || c === 'croustille:fin') sons.fanfare()
-    else if (c !== 'quiz:depart') sons.arrivee()
+    else if (c !== 'quiz:depart' && c !== 'secrets:resultat') sons.arrivee()
   }, [e])
   const attente = e?.phase === 'reponse'
   useEffect(() => { musique(attente); return () => musique(false) }, [attente])
@@ -69,36 +122,27 @@ function useSonsDePhase(e: Etat | null) {
 export default function Tv() {
   const { etat: e, enLigne } = useMagasin()
   const [parti, setParti] = useState(false)
+  const [fiche, setFiche] = useState<string | null>(null)
+  const [fond, setFond] = useState('#fff')
+  const image = useRef<HTMLDivElement>(null)
   const calme = useReducedMotion()
   useEffect(() => demarrer('tv'), [])
   useEveil()
   useSonsDePhase(parti ? e : null)
   const annonce = useAnnonces(parti ? e : null)
+  // Si la fenêtre n'est pas au format de la télé, les côtés prennent la couleur du décor : pas de bandes blanches.
+  const pret = parti && !!e
+  useEffect(() => {
+    const c = image.current
+    if (!c) return
+    const lire = () => { const x = c.lastElementChild?.firstElementChild; if (x) setFond((x as HTMLElement).dataset.fond ?? getComputedStyle(x).backgroundColor) }
+    lire()
+    const o = new MutationObserver(lire)
+    o.observe(c, { childList: true, subtree: true })
+    return () => o.disconnect()
+  }, [pret])
 
-  if (!parti)
-    return (
-      <Scene>
-        <button
-          className="absolute inset-0 grid place-items-center bg-vert"
-          onClick={() => {
-            activerSons()
-            sons.bravo()
-            document.documentElement.requestFullscreen?.().catch(() => {})
-            setParti(true)
-          }}
-        >
-          <Neige n={40} />
-          <span className="grid justify-items-center gap-10">
-            <Pepin humeur="fete" taille={380} />
-            <span className="text-[120px] leading-none font-black text-white">Les jeux de Noël</span>
-            <span className="relief flex items-center gap-5 rounded-[32px] bg-white px-16 py-8 text-5xl font-black text-vert-t uppercase" style={{ ['--tranche' as string]: '#CFE8B8', ['--prof' as string]: '10px' }}>
-              <SpeakerHigh weight="fill" /> Démarrer
-            </span>
-          </span>
-          <Congere hauteur={90} />
-        </button>
-      </Scene>
-    )
+  if (!parti) return <Scene fond="#58CC02"><Demarrage e={e} partir={() => setParti(true)} /></Scene>
 
   if (!e) return <Scene><div className="grid h-full place-items-center"><Pepin humeur="dort" taille={320} /></div></Scene>
 
@@ -109,12 +153,13 @@ export default function Tv() {
     : e.jeu === 'mimes' ? `m${e.phase}${e.mimes?.tour}` : e.jeu
 
   return (
-    <Scene>
+    <Scene fond={fond} barre={e.est_admin && <><Barre e={e} /><FicheJoueur e={e} id={fiche} fermer={() => setFiche(null)} /></>}>
+      <div ref={image} className="contents">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={cle} className="absolute inset-0"
           initial={{ opacity: 0, transform: calme ? 'none' : 'translateY(40px)' }} animate={{ opacity: 1, transform: calme ? 'none' : 'translateY(0px)' }} exit={{ opacity: 0, transform: calme ? 'none' : 'translateY(-30px)' }}
           transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}>
-          {e.jeu === 'lobby' ? <Lobby e={e} />
+          {e.jeu === 'lobby' ? <Lobby e={e} choisir={setFiche} />
             : e.jeu === 'killer' ? <KillerTv e={e} />
             : e.phase === 'accueil' ? <Accueil jeu={e.jeu} />
             : e.jeu === 'croustille' ? <Croustille e={e} />
@@ -123,6 +168,7 @@ export default function Tv() {
             : <MimesTv e={e} />}
         </motion.div>
       </AnimatePresence>
+      </div>
       <AnimatePresence>{annonce && <AnnonceKiller key={annonce.id} a={annonce} e={e} />}</AnimatePresence>
       {!enLigne && <div className="absolute top-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-rouge px-7 py-3 text-2xl font-black text-white"><WifiSlash weight="bold" /> Reconnexion</div>}
     </Scene>

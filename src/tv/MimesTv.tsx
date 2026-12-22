@@ -1,3 +1,4 @@
+import { DeviceMobile } from '@phosphor-icons/react'
 import { ajuster, EQUIPES, tailleCommune, trouver } from '../lib/outils'
 import type { Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
@@ -14,7 +15,7 @@ export function MimesTv({ e }: { e: Etat }) {
     const fin = e.phase === 'fin'
     const [a, b] = m.scores
     return (
-      <div className="absolute inset-0 grid grid-cols-2">
+      <div className="absolute inset-0 grid grid-cols-2" data-fond="linear-gradient(90deg, #46A302 50%, #1899D6 50%)">
         {EQUIPES.map((q, i) => {
           const l = m.equipes.filter((x) => x.equipe === i + 1)
           const corps = tailleCommune(l.map((x) => trouver(e.joueurs, x.id)?.prenom), l.length > 8 ? 168 : 235, l.length > 8 ? 34 : 42)
@@ -30,7 +31,7 @@ export function MimesTv({ e }: { e: Etat }) {
                   return x && <Entree key={id} i={k * 2 + i} y={50} className="grid content-start justify-items-center gap-4" style={{ width: l.length > 8 ? 200 : 270 }}><Avatar a={x.avatar} taille={t} /><span className="text-center leading-[1.05] font-black text-white" style={{ fontSize: corps }}>{x.prenom}</span></Entree>
                 })}
               </div>
-              <Congere hauteur={70} />
+              <Congere hauteur={70} bords={i ? 'd' : 'g'} />
             </div>
           )
         })}
@@ -55,14 +56,17 @@ export function MimesTv({ e }: { e: Etat }) {
       <div className="absolute inset-x-0 top-[150px] bottom-0 grid place-content-center justify-items-center gap-8">
         {e.phase === 'resultat' ? (
           <>
-            <Pepin humeur="surpris" taille={330} />
+            <Pepin humeur={m.trouve ? 'fete' : 'surpris'} taille={300} />
             <h1 className="max-w-[1600px] text-center text-[130px] leading-[1.02] font-black">{m.mot}</h1>
+            {eq && m.trouve !== null && <span className="rounded-3xl px-12 py-4 text-[54px] leading-tight font-black text-white" style={{ background: m.trouve ? eq.couleur : '#C81E1E' }}>{m.trouve ? `Un point pour ${eq.nom.replace('Les', 'les')}` : 'Raté'}</span>}
+            {m.trouve && <Confettis n={120} cle={m.tour ?? 0} />}
           </>
         ) : (
           <>
-            {j && <Avatar a={j.avatar} taille={e.phase === 'mime' ? 460 : 400} />}
+            {j && <Avatar a={j.avatar} taille={e.phase === 'mime' ? 440 : 340} />}
             <h1 className="text-center leading-none font-black" style={{ fontSize: ajuster(j?.prenom, 1700, 190) }}>{j?.prenom}</h1>
-            {eq && <span className="rounded-3xl px-12 py-4 text-[54px] font-black text-white" style={{ background: eq.couleur }}>{eq.nom}</span>}
+            {eq && <span className="rounded-3xl px-12 py-4 text-[54px] leading-tight font-black text-white" style={{ background: eq.couleur }}>{e.phase === 'mime' ? `${eq.nom}, devinez !` : `${eq.nom} vont deviner`}</span>}
+            {e.phase === 'pret' && <span className="flex items-center gap-4 text-[42px] leading-tight font-black" style={{ color: eq?.tranche }}><DeviceMobile size={56} weight="fill" />Ton mot est sur ton téléphone</span>}
           </>
         )}
       </div>

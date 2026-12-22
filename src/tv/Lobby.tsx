@@ -1,53 +1,68 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { QRCodeSVG } from 'qrcode.react'
+import { agir } from '../admin/agir'
 import { adressePlay, JEUX } from '../lib/outils'
 import type { Etat, Jeu } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
-import { Congere, Neige } from '../ui/base'
+import { Congere, Entree, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
-import { ReglesTv } from '../ui/Regles'
+import { ReglesTv, Vignette } from '../ui/Regles'
 
-export function Lobby({ e }: { e: Etat }) {
+/** Le menu de la soirée : le QR code, les invités, et les jeux. Sur l'écran de l'hôte, tout se clique. */
+export function Lobby({ e, choisir }: { e: Etat; choisir: (id: string) => void }) {
   const n = e.joueurs.length
+  const hote = e.est_admin
   // Les avatars rapetissent quand la salle se remplit, sans jamais déborder.
-  const taille = n <= 6 ? 240 : n <= 10 ? 180 : n <= 15 ? 160 : n <= 20 ? 118 : 88
+  const taille = n <= 6 ? 190 : n <= 10 ? 150 : n <= 15 ? 112 : n <= 18 ? 92 : 80
+  const chasse = e.killer?.statut === 'en_cours' ? e.killer.joueurs.filter((j) => j.vivant).length : 0
   return (
-    <div className="absolute inset-0 flex">
-      <div className="relative flex w-[760px] flex-col items-center justify-center gap-10 bg-vert">
+    <div className="absolute inset-0 flex" data-fond="linear-gradient(90deg, #58CC02 50%, #fff 50%)">
+      <div className="relative flex w-[680px] shrink-0 flex-col items-center justify-center gap-10 bg-vert">
         <Neige n={18} />
         <h1 className="relative text-center text-[84px] leading-[0.95] font-black text-white">Les jeux<br />de Noël</h1>
         <div className="relative rounded-[44px] bg-white p-10" style={{ boxShadow: '0 12px 0 #46A302' }}>
           <Congere haut hauteur={46} />
-          <QRCodeSVG value={adressePlay()} size={480} level="M" fgColor="#3C3C3C" />
+          <QRCodeSVG value={adressePlay()} size={450} level="M" fgColor="#3C3C3C" />
         </div>
-        <Congere hauteur={60} />
+        <Congere hauteur={60} bords="g" />
       </div>
-      <div className="relative flex-1">
+      <div className="relative flex min-w-0 flex-1 flex-col bg-white px-12 pt-12 pb-20">
         <Neige n={22} />
-        <div className="absolute inset-x-16 top-14 flex items-center justify-between">
-          <span className="text-[56px] font-black tabular-nums">{n} {n > 1 ? 'joueurs' : 'joueur'}</span>
-          <div className="flex gap-3">
-            {e.ordre.map((j) => <span key={j} className="rounded-xl px-5 py-2.5 text-[24px] font-black text-white" style={{ background: JEUX[j].couleur, boxShadow: `0 5px 0 ${JEUX[j].tranche}` }}>{JEUX[j].court}</span>)}
-          </div>
-        </div>
-        {n === 0 && <div className="absolute inset-x-12 top-44 bottom-24 grid place-items-center"><Pepin humeur="dort" taille={480} /></div>}
-        <div className="absolute inset-x-12 top-44 bottom-24 flex flex-wrap content-center items-center justify-center gap-x-8 gap-y-6">
+        <span className="text-[52px] leading-none font-black tabular-nums">{n} {n > 1 ? 'joueurs' : 'joueur'}</span>
+        <div className="relative flex min-h-0 flex-1 flex-wrap content-center items-center justify-center gap-x-7 gap-y-5">
+          {n === 0 && <Pepin humeur="dort" taille={400} />}
           <AnimatePresence>
             {e.joueurs.map((j) => (
-              <motion.div key={j.id} className="grid justify-items-center gap-2"
+              <motion.div key={j.id}
                 initial={{ opacity: 0, transform: 'translateY(60px) scale(0.7)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }} exit={{ opacity: 0, transform: 'scale(0.8)' }}
                 transition={{ type: 'spring', duration: 0.6, bounce: 0.35 }}>
-                <Avatar a={j.avatar} taille={taille} gris={j.absent} />
-                <span className="font-black" style={{ fontSize: Math.max(26, taille / 5) }}>{j.prenom}</span>
+                <button disabled={!hote} aria-label={`Fiche de ${j.prenom}`} onClick={() => choisir(j.id)} className="grid justify-items-center gap-2 disabled:cursor-default">
+                  <Avatar a={j.avatar} taille={taille} gris={j.absent} />
+                  <span className="leading-tight font-black" style={{ fontSize: Math.max(24, taille / 5) }}>{j.prenom}</span>
+                </button>
               </motion.div>
             ))}
           </AnimatePresence>
         </div>
-        <Congere hauteur={60} />
+        <div className="relative grid grid-cols-5 gap-5">
+          {e.ordre.map((j, i) => (
+            <Entree key={j} i={i + 2} y={40}>
+              <button disabled={!hote} onClick={() => agir('lancer', { jeu: j, etape: e.etape })} aria-label={JEUX[j].nom} className="relief relative flex w-full flex-col items-center gap-4 rounded-[32px] p-3 pb-5 text-white disabled:cursor-default" style={{ background: JEUX[j].couleur, ['--tranche' as string]: JEUX[j].tranche, ['--prof' as string]: '9px' }}>
+                <span className="grid w-full place-items-center rounded-[22px] bg-white py-5"><Vignette jeu={j} i={MENU[j]} largeur={164} /></span>
+                <span className="text-[31px] leading-none font-black whitespace-nowrap">{JEUX[j].court}</span>
+                {j === 'killer' && chasse > 0 && <span data-pose className="absolute -top-5 left-1/2 -translate-x-1/2 rounded-full border-4 border-white bg-rouge-t px-4 py-1 text-[24px] leading-tight font-black whitespace-nowrap">{chasse} en jeu</span>}
+              </button>
+            </Entree>
+          ))}
+        </div>
+        <Congere hauteur={50} bords="d" />
       </div>
     </div>
   )
 }
+
+/** L'image la plus parlante de chaque jeu. */
+const MENU: Record<Jeu, 0 | 1 | 2> = { quiz: 0, croustille: 1, secrets: 1, killer: 0, mimes: 1 }
 
 /** Avant chaque jeu : le titre, puis les règles en trois images. */
 export function Accueil({ jeu }: { jeu: Jeu }) {
@@ -60,7 +75,7 @@ export function Accueil({ jeu }: { jeu: Jeu }) {
         <h1 className="text-[150px] leading-none font-black text-white">{j.nom}</h1>
       </div>
       <div className="relative"><ReglesTv jeu={jeu} /></div>
-      <Congere hauteur={70} />
+      <Congere hauteur={70} bords="gd" />
     </div>
   )
 }

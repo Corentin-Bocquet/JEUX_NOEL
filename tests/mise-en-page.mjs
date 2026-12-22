@@ -26,7 +26,7 @@ const cr = (J, o) => ({ manche: 1, question: pref, numero: 3, total: 40, votants
 const def = (J, k) => J.map((j, i) => ({ joueur: j.id, statut: i < k ? 'fait' : i === k ? 'en_cours' : 'attente' }))
 const gq = (J, o) => ({ manche: 1, type: 'choix', texte: "Comment s'appelle le bonhomme de neige de « La Reine des neiges » ?", double: false, numero: 4, restantes: 6, nombre: 10, options: ['À SOS Détresse Amitié', 'Dans un hôtel', 'Dans un grand magasin', 'Au commissariat'], mini: null, maxi: null, unite: null, repondu: J.slice(0, 5).map((j) => j.id), bonne: null, repartition: null, valeurs: null, classement: null, ...o })
 const cur = { type: 'curseur', texte: 'Combien de jours séparent Noël de la Saint-Valentin ?', options: null, mini: 20, maxi: 100, unite: 'jours' }
-const sec = (J, o) => ({ manche: 1, texte: "J'ai déjà fait semblant d'être malade pour éviter un repas de famille, et je me suis fait griller sur une photo", numero: 2, restants: 4, options: J.slice(0, 4).map((j) => j.id), repondu: J.slice(0, 3).map((j) => j.id), auteur: null, repartition: null, classement: null, ...o })
+const sec = (J, o) => ({ manche: 1, texte: "J'ai déjà fait semblant d'être malade pour éviter un repas de famille, et je me suis fait griller sur une photo", numero: 2, restants: 4, options: J.map((j) => j.id), repondu: J.slice(0, 3).map((j) => j.id), auteur: null, repartition: null, classement: null, ...o })
 const eq = (J) => J.map((j, i) => ({ id: j.id, equipe: 1 + (i % 2) }))
 const mi = (J, o) => ({ tour: 1, mimeur: J[0].id, equipe: 1, trouve: null, mot: null, equipes: eq(J), scores: [3, 2], ...o })
 const ki = (J, morts = [1, 4, 5], o = {}) => ({ statut: 'en_cours', gagnant: null, joueurs: J.map((j, i) => ({ id: j.id, vivant: !morts.includes(i) })), annonces: [], recap: null, ...o })
@@ -36,6 +36,7 @@ const f = (o, s) => ({ ...o, _fin: s })
 /** nom -> état ; chaque écran est décrit une seule fois pour la télé, le téléphone et la télécommande. */
 const ECRANS = (J) => ({
   lobby: {},
+  'lobby-chasse': { killer: ki(J) },
   'quiz-regles': { jeu: 'quiz', quiz: gq(J, { manche: null, texte: null, type: null, numero: 0, restantes: 10 }), _pause: 3400 },
   'quiz-depart': f({ jeu: 'quiz', phase: 'depart', quiz: gq(J, { manche: null, texte: null }) }, 3),
   'quiz-question': f({ jeu: 'quiz', phase: 'question', quiz: gq(J, { options: null }) }, 4),
@@ -62,7 +63,9 @@ const ECRANS = (J) => ({
   'secrets-regles': { jeu: 'secrets', secrets: sec(J, { manche: null, texte: null, options: null }), _pause: 3400 },
   'secrets-lecture': f({ jeu: 'secrets', phase: 'secret', secrets: sec(J, { options: null }) }, 4),
   'secrets-reponse': f({ jeu: 'secrets', phase: 'reponse', secrets: sec(J) }, 22),
-  'secrets-resultat': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: { [J[1].id]: 4 }, classement: scores(J) }), _moi: { reponse: { choix: J[1].id, juste: true, points: 940 } } },
+  'secrets-suspense': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: { [J[1].id]: 4 }, classement: scores(J) }), _pause: 1200 },
+  'secrets-personne': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: {}, classement: scores(J).map((l) => ({ ...l, gain: 0 })) }), _pause: 5200 },
+  'secrets-resultat': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: { [J[1].id]: 4 }, classement: scores(J) }), _moi: { reponse: { choix: J[1].id, juste: true, points: 940 } }, _pause: 5200 },
   'secrets-classement': { jeu: 'secrets', phase: 'classement', secrets: sec(J, { classement: scores(J) }) },
   'secrets-podium': { jeu: 'secrets', phase: 'podium', secrets: sec(J, { manche: null, classement: scores(J) }), _pause: 5200 },
   'mimes-regles': { jeu: 'mimes', mimes: mi(J, { tour: null, mimeur: null, equipe: null, equipes: [] }), _pause: 3400 },
@@ -70,6 +73,7 @@ const ECRANS = (J) => ({
   'mimes-pret': { jeu: 'mimes', phase: 'pret', mimes: mi(J), _moi: { mime: 'Emballer un cadeau trop grand' } },
   'mimes-mime': f({ jeu: 'mimes', phase: 'mime', mimes: mi(J), _moi: { mime: 'Emballer un cadeau trop grand' } }, 40),
   'mimes-resultat': { jeu: 'mimes', phase: 'resultat', mimes: mi(J, { mot: 'Emballer un cadeau trop grand' }) },
+  'mimes-trouve': { jeu: 'mimes', phase: 'resultat', mimes: mi(J, { mot: 'Emballer un cadeau trop grand', trouve: true }) },
   'mimes-fin': { jeu: 'mimes', phase: 'fin', mimes: mi(J, { mimeur: null, equipe: null }) },
   'mimes-egalite': { jeu: 'mimes', phase: 'fin', mimes: mi(J, { mimeur: null, equipe: null, scores: [3, 3] }) },
   'killer-regles': { jeu: 'killer', _moi: { killer: null }, _pause: 3400 },
@@ -82,12 +86,12 @@ const ECRANS = (J) => ({
 })
 
 /** Dans la page : relève tout ce qui se touche, se coupe ou se colle. */
-const mesurer = ({ tv, fixe }) => {
-  const S = tv ? innerWidth / 1920 : 1
+const mesurer = ({ tv, fixe, barre }) => {
   const visible = (el) => { for (let x = el; x; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity < 0.05) return false } return true }
   const dialogues = [...document.querySelectorAll('[role=dialog]')].filter(visible)
+  const S = tv && !barre && !dialogues.length ? innerWidth / 1920 : 1
   // Un calque plein écran masque tout ce qui est dessous : on ne regarde que le dessus.
-  const racine = dialogues.at(-1) ?? [...document.querySelectorAll('.z-40:not(canvas), .z-30')].filter(visible).at(-1) ?? document.body
+  const racine = barre ? document.querySelector('[data-barre]') : dialogues.at(-1) ?? [...document.querySelectorAll('.z-40:not(canvas), .z-30')].filter(visible).at(-1) ?? document.body
   const atomes = []
   const ajouter = (el, r, nom, type) => { if (r.width > 1 && r.height > 1) atomes.push({ el, nom, type, g: r.left / S, d: r.right / S, h: r.top / S, b: r.bottom / S }) }
   const ignore = (el) => el.closest('[data-pose], .flocon, canvas, nav, option, header .flocon')
@@ -95,7 +99,7 @@ const mesurer = ({ tv, fixe }) => {
   const blocs = new Map()
   while (w.nextNode()) {
     const n = w.currentNode, p = n.parentElement
-    if (!n.data.trim() || !p || ignore(p) || p.closest('[data-dessin], svg, style, script, textarea') || !visible(p)) continue
+    if (!n.data.trim() || !p || (!barre && !dialogues.length && p.closest('[data-barre]')) || ignore(p) || p.closest('[data-dessin], svg, style, script, textarea') || !visible(p)) continue
     // Les morceaux d'une même phrase forment un seul bloc.
     let bloc = p
     while (getComputedStyle(bloc).display === 'inline' && bloc.parentElement) bloc = bloc.parentElement
@@ -110,14 +114,14 @@ const mesurer = ({ tv, fixe }) => {
   }
   for (const { el, t, r } of blocs.values()) ajouter(el, { ...r, width: r.right - r.left, height: r.bottom - r.top }, `« ${t.trim().slice(0, 28)} »`, 'texte')
   for (const s of racine.querySelectorAll('svg, [data-dessin], input, textarea')) {
-    if (ignore(s) || !visible(s) || s.parentElement.closest('svg, [data-dessin]') || (s.matches('svg') && getComputedStyle(s).pointerEvents === 'none')) continue
+    if (ignore(s) || (!barre && !dialogues.length && s.closest('[data-barre]')) || !visible(s) || s.parentElement.closest('svg, [data-dessin]') || (s.matches('svg') && getComputedStyle(s).pointerEvents === 'none')) continue
     const r = s.getBoundingClientRect()
     if (r.width > 1500 * S && !s.matches('input')) continue
     ajouter(s, r, s.matches('svg') ? `image ${Math.round(r.width / S)}px` : s.tagName.toLowerCase(), 'image')
   }
   const pb = []
-  const L = tv ? 1920 : innerWidth, H = tv ? 1080 : innerHeight
-  const colle = tv ? 9 : 5
+  const L = tv && !barre ? 1920 : innerWidth, H = barre || dialogues.length ? innerHeight : tv ? 1080 : innerHeight
+  const colle = tv && !barre && !dialogues.length ? 9 : 5
   const intentionnel = (a, b) => a.contains(b) || b.contains(a)
   for (let i = 0; i < atomes.length; i++) {
     const a = atomes[i]
@@ -152,6 +156,7 @@ const mesurer = ({ tv, fixe }) => {
     const bas = document.querySelector('nav')?.getBoundingClientRect().top
     if (fixe && bas) for (const a of atomes) if (a.b > bas - 6) pb.push(`touche la barre du bas ou se cache dessous : ${a.nom}`)
   }
+  if (barre && racine.scrollWidth > racine.clientWidth) pb.push('la barre déborde')
   if (!tv && document.documentElement.scrollWidth > innerWidth) pb.push('la page déborde en largeur')
   return [...new Set(pb)]
 }
@@ -191,11 +196,46 @@ const composer = (J, x, k, vue) => {
   return [e, _pause]
 }
 
-const TAILLES = { petit: [360, 640], iphone: [390, 844] }
 const travaux = []
+// La barre de l'hôte sous l'image, sur un petit portable et un grand, puis ses fenêtres et l'écran de démarrage.
+for (const [width, height] of [[1280, 720], [1440, 900]]) if (vues.test(`barre${width}`)) travaux.push(async () => {
+  const J = salle(12, true)
+  const p = await ouvrir('tv', { width, height })
+  p.etat = { ...base(J), est_admin: false }
+  await p.goto(`${BASE}#/tv`)
+  await p.getByLabel("Code de l'hôte").waitFor()
+  await p.waitForTimeout(500)
+  dire(`DÉMARRAGE ${width}`, await p.evaluate(mesurer, { tv: true, barre: false }))
+  await p.screenshot({ path: `${D}mp-barre-${width}-demarrage.png` })
+  p.etat = base(J)
+  await p.reload()
+  await p.getByRole('button').click()
+  let k = 0
+  for (const [nom, x] of Object.entries(ECRANS(J))) {
+    if (!filtre.test(`barre-${nom}`)) continue
+    k += 10
+    const [e] = composer(J, x, k, 'tv')
+    if (nom === 'killer-partie' || nom === 'croustille-defense') e.admin = { demandes: [{ id: 1, chasseur: J[1].id, cible: J[2].id, mission: MISSION, statut: 'contestee' }] }
+    await p.montrer(e)
+    await p.waitForTimeout(900)
+    dire(`BARRE ${width}, ${nom}`, await p.evaluate(mesurer, { tv: true, barre: true }))
+    await p.screenshot({ path: `${D}mp-barre-${width}-${nom}.png` })
+    for (const [ou, bouton] of nom === 'lobby' ? [['soiree', 'Nouvelle soirée'], ['fiche', `Fiche de ${J[0].prenom}`]] : nom === 'killer-partie' ? [['litige', 'Mission contestée']] : []) {
+      await p.getByRole('button', { name: bouton }).click()
+      await p.waitForTimeout(700)
+      dire(`FENÊTRE ${width}, ${ou}`, await p.evaluate(mesurer, { tv: true }))
+      await p.screenshot({ path: `${D}mp-barre-${width}-z-${ou}.png` })
+      await p.keyboard.press('Escape')
+      await p.waitForTimeout(500)
+    }
+  }
+  await p.context().close()
+})
+
+const TAILLES = { petit: [360, 640], iphone: [390, 844] }
 for (const [n, longs] of [[10, false], [3, true], [24, true]]) if (vues.test(`tv${n}`)) travaux.push(async () => {
   const J = salle(n, longs)
-  const p = await ouvrir('tv', { width: 1920, height: 1080 })
+  const p = await ouvrir('tv', { width: 1920, height: 1158 })
   p.etat = base(J)
   await p.goto(`${BASE}#/tv`)
   await p.getByRole('button').click()
@@ -217,7 +257,7 @@ for (const [t, [width, height]] of Object.entries(TAILLES)) for (const vue of ['
   await p.addInitScript(() => localStorage.setItem('jeux-noel-code', '4821'))
   p.etat = { ...base(J), est_admin: false }
   await p.goto(`${BASE}#/${vue}`)
-  const voir = async (nom) => { dire(`${vue === 'play' ? 'TÉLÉPHONE' : 'TÉLÉCOMMANDE'} ${width}x${height}, ${nom}`, await p.evaluate(mesurer, { tv: false, fixe: vue === 'play' && !/capable|attente|onglet|killer/.test(nom) })); await p.screenshot({ path: `${D}mp-${vue}-${t}-${nom}.png` }) }
+  const voir = async (nom) => { dire(`${vue === 'play' ? 'TÉLÉPHONE' : 'TÉLÉCOMMANDE'} ${width}x${height}, ${nom}`, await p.evaluate(mesurer, { tv: false, fixe: vue === 'play' && !/capable|secrets-reponse|attente|onglet|killer/.test(nom) })); await p.screenshot({ path: `${D}mp-${vue}-${t}-${nom}.png` }) }
   if (filtre.test(`${vue}-entree`)) { await p.waitForTimeout(900); await voir('entree'); if (vue === 'play') { await p.getByText('Retrouver mon profil').click(); await p.waitForTimeout(500); await voir('retrouver') } }
   let k = 0
   for (const [nom, x] of Object.entries(ECRANS(J))) {

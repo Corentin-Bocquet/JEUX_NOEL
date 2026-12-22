@@ -10,8 +10,8 @@ import { Tri } from './Tri'
 export function Reglages({ e }: { e: Etat }) {
   const [code, setCode] = useState('')
   const [fait, setFait] = useState(false)
-  const [etape, setEtape] = useState<null | 'choix' | 'scores' | 'tout'>(null)
-  const effacer = async () => { if ((await agir('reset', { confirmation: 'EFFACER', tout: etape === 'tout' })).ok) setEtape(null) }
+  const [etape, setEtape] = useState<null | 'choix' | 'scores' | 'soiree' | 'tout'>(null)
+  const effacer = async () => { if ((await (etape === 'soiree' ? agir('soiree.nouvelle', { confirmation: 'EFFACER' }) : agir('reset', { confirmation: 'EFFACER', tout: etape === 'tout' }))).ok) setEtape(null) }
   return (
     <div className="grid gap-7">
       <h1 className="text-3xl font-black">Réglages</h1>
@@ -31,11 +31,12 @@ export function Reglages({ e }: { e: Etat }) {
         {etape === 'choix' ? (
           <div className="grid gap-2">
             <Bouton ton="blanc" onClick={() => setEtape('scores')}>Votes, scores et Killer</Bouton>
+            <Bouton ton="blanc" onClick={() => setEtape('soiree')}>Nouvelle soirée, secrets gardés</Bouton>
             <Bouton ton="blanc" onClick={() => setEtape('tout')}>Tout, joueurs et secrets compris</Bouton>
           </div>
         ) : (
           <div className="grid gap-2">
-            <Bouton ton="rouge" onClick={effacer}>{etape === 'tout' ? 'Effacer les joueurs aussi' : 'Effacer les parties'}</Bouton>
+            <Bouton ton="rouge" onClick={effacer}>{etape === 'tout' ? 'Effacer joueurs et secrets' : etape === 'soiree' ? 'Effacer les joueurs' : 'Effacer les parties'}</Bouton>
             <Bouton ton="blanc" onClick={() => setEtape(null)}>Annuler</Bouton>
           </div>
         )}

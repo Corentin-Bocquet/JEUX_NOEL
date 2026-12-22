@@ -21,14 +21,15 @@ export default function Play() {
   const [onglet, setOnglet] = useState<(typeof ONGLETS)[number]['id']>('jeu')
   useEffect(() => demarrer('play'), [])
   useEveil()
-  // Une nouvelle manche ramène tout le monde sur l'écran de jeu. Un retour au lobby, lui, ne déplace personne :
-  // sinon la fenêtre « Mission réussie » ou le secret en cours d'écriture se ferment sous les doigts.
+  // Une nouvelle manche ramène tout le monde sur l'écran de jeu. Un retour au menu, lui, ne déplace personne :
+  // sinon la fenêtre « Mission réussie » se ferme sous les doigts.
   const manche = `${e?.jeu}${e?.croustille?.manche ?? e?.secrets?.manche ?? e?.quiz?.manche ?? e?.mimes?.tour ?? ''}`
   const inscrit = !!e?.moi
   useEffect(() => {
     if (!inscrit) setOnglet('jeu')
     else if (e?.jeu === 'killer') setOnglet('killer')
     else if (e?.jeu !== 'lobby') setOnglet('jeu')
+    else if (!e?.killer) setOnglet((o) => (o === 'killer' ? 'jeu' : o))
   }, [manche, e?.jeu, inscrit])
 
   const bandeau = !enLigne && (
@@ -47,12 +48,12 @@ export default function Play() {
         {onglet === 'profil' && <Neige n={10} />}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={onglet} className="relative flex w-full flex-1 flex-col" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
-            {onglet === 'jeu' ? <Jeu e={e} moi={e.moi} versMoi={() => setOnglet('profil')} /> : onglet === 'killer' ? <CarteKiller e={e} moi={e.moi} /> : <Profil e={e} moi={e.moi} />}
+            {onglet === 'jeu' ? <Jeu e={e} moi={e.moi} /> : onglet === 'killer' ? <CarteKiller e={e} moi={e.moi} /> : <Profil e={e} moi={e.moi} />}
           </motion.div>
         </AnimatePresence>
       </main>
       <nav className="flex shrink-0 gap-2 border-t-2 border-trait px-4 pt-2" style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))' }}>
-        {ONGLETS.map(({ id, nom, I, c }) => {
+        {ONGLETS.filter((x) => x.id !== 'killer' || !!e.killer || e.jeu === 'killer').map(({ id, nom, I, c }) => {
           const actif = onglet === id
           return (
             <button key={id} onClick={() => setOnglet(id)} aria-current={actif ? 'page' : undefined}

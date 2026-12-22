@@ -20,7 +20,7 @@ export function KillerTv({ e }: { e: Etat }) {
   const rangees = n <= 6 ? 1 : n <= 16 ? 2 : 3
   const par = Math.ceil(n / rangees)
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div className="absolute inset-0">
       <Neige n={26} />
       <EnTete e={e}><span className="flex items-center gap-4 text-[52px] font-black text-rouge-t tabular-nums"><Crosshair weight="bold" />{vivants} en jeu</span></EnTete>
       {Array.from({ length: rangees }, (_, r) => <Guirlande key={r} e={e} l={k.joueurs.slice(r * par, (r + 1) * par)} haut={190 + (r * 880) / rangees} h={880 / rangees} rang={r * par} />)}
@@ -40,8 +40,8 @@ function Guirlande({ e, l, haut, h, rang }: { e: Etat; l: { id: string; vivant: 
   const t = Math.min(large * 0.72, 340, (h - creux - 14 - nom - 78) / 1.2)
   return (
     <div className="absolute inset-x-0" style={{ top: haut, height: h }}>
-      <svg className="absolute inset-0" width={L} height={h} aria-hidden>
-        <path d={`M0 14Q${L / 2} ${14 + creux * 2} ${L} 14`} stroke="#2F6B02" strokeWidth="7" fill="none" />
+      <svg className="absolute inset-0 overflow-visible" width={L} height={h} aria-hidden>
+        <path d={`M-300 -22L0 14Q${L / 2} ${14 + creux * 2} ${L} 14L${L + 300} -22`} stroke="#2F6B02" strokeWidth="7" fill="none" />
         {Array.from({ length: 24 }, (_, i) => { const x = 40 + i * 80; return <circle key={i} className="lampe" style={{ animationDelay: `${(i % 5) * -0.5}s` }} cx={x} cy={y(x) + 9} r="10" fill={LAMPES[i % 5]} /> })}
       </svg>
       {l.map(({ id, vivant }, i) => {
@@ -136,7 +136,7 @@ export function AnnonceKiller({ a, e }: { a: Annonce; e: Etat }) {
   const j = trouver(e.joueurs, a.joueur)
   const gagne = a.type === 'victoire'
   return (
-    <motion.div className="absolute inset-0 z-40 grid place-items-center overflow-hidden" style={{ background: gagne ? '#FFC800' : '#C81E1E' }}
+    <motion.div className="absolute -inset-x-[300px] inset-y-0 z-40 grid place-items-center overflow-hidden" style={{ background: gagne ? '#FFC800' : '#C81E1E' }}
       initial={{ clipPath: 'circle(0% at 50% 50%)', opacity: 1 }} animate={{ clipPath: 'circle(75% at 50% 50%)' }} exit={{ opacity: 0 }} transition={{ duration: 0.55, ease: [0.77, 0, 0.175, 1] }}>
       <div className="rayons absolute size-[2600px]" style={{ background: 'repeating-conic-gradient(#ffffff1f 0 8deg, transparent 8deg 16deg)', animation: 'rayons 50s linear infinite' }} />
       {j && (

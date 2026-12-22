@@ -27,8 +27,8 @@ verifier('compteur public non modifiable', (await http(ana, '/rest/v1/jn_pulse?i
 verifier('sans session, aucune fonction', (await http(ana, '/rest/v1/rpc/jn_etat', { method: 'POST', body: '{"p_vue":"play"}', anon: true })).code >= 400)
 
 console.log('\nTélécommande')
-for (const [a, x] of [['suite', {}], ['reset', { confirmation: 'EFFACER', tout: true }], ['secret.voir', {}], ['killer.retirer', { id: id.Bob }], ['gq.rejouer', {}], ['gq.supprimer', { id: 'K01' }], ['gq.podium', {}]]) verifier(`« ${a} » refusé à un invité`, (await admin(ana, a, x)).erreur === 'Accès refusé.')
-verifier('la vue hôte ne donne rien à un invité', (await etat(ana, 'admin')).admin === null)
+for (const [a, x] of [['suite', {}], ['reset', { confirmation: 'EFFACER', tout: true }], ['secret.voir', {}], ['killer.retirer', { id: id.Bob }], ['gq.rejouer', {}], ['gq.supprimer', { id: 'K01' }], ['gq.podium', {}], ['soiree.nouvelle', { confirmation: 'EFFACER' }], ['mimes.verdict', { trouve: true }]]) verifier(`« ${a} » refusé à un invité`, (await admin(ana, a, x)).erreur === 'Accès refusé.')
+verifier('les vues hôte et télé ne donnent rien à un invité', (await etat(ana, 'admin')).admin === null && (await etat(ana, 'tv')).admin === null)
 
 console.log('\nÇa croustille')
 await admin(tel, 'croustille.question', { id: 'Q01' })
@@ -53,6 +53,7 @@ await admin(tel, 'lobby')
 console.log('\nQuiz')
 await rpc(dan, 'jn_secret_envoyer', { p_texte: 'Je dors avec un doudou lapin' })
 verifier('le secret de Dan est invisible des autres', !JSON.stringify(await etat(ana)).includes('doudou'))
+verifier('absent de la télé de l\'hôte, vue par tous', !JSON.stringify(await etat(tel, 'tv')).includes('doudou'))
 verifier('et masqué dans la vue hôte', !JSON.stringify(await etat(tel, 'admin')).includes('doudou'))
 const sid = (await etat(dan)).moi.secrets[0].id
 await rpc(ana, 'jn_secret_retirer', { p_id: sid })
@@ -78,7 +79,7 @@ verifier('bonne réponse payée, réponse changée ignorée, auteur à zéro', g
 await admin(tel, 'lobby')
 
 console.log('\nGrand quiz')
-for (const f of ['etat_base', 'admin_base', 'gq_question', 'vue_gq']) verifier(`fonction interne ${f} inaccessible`, (await http(ana, `/rest/v1/rpc/${f}`, { method: 'POST', body: '{}' })).code >= 400 && (await http(ana, `/rest/v1/rpc/${f}`, { method: 'POST', body: '{}', h: { 'content-profile': 'jeux' } })).code >= 400)
+for (const f of ['etat_base', 'admin_base', 'etat_quiz', 'admin_quiz', 'secrets_jouables', 'gq_question', 'vue_gq']) verifier(`fonction interne ${f} inaccessible`, (await http(ana, `/rest/v1/rpc/${f}`, { method: 'POST', body: '{}' })).code >= 400 && (await http(ana, `/rest/v1/rpc/${f}`, { method: 'POST', body: '{}', h: { 'content-profile': 'jeux' } })).code >= 400)
 await admin(tel, 'lancer', { jeu: 'quiz' })
 await admin(tel, 'suite')
 verifier('pendant le décompte : pas de question en avance', !(await etat(ana)).quiz.texte)

@@ -50,7 +50,7 @@ function Annonce({ q, e }: { q: VueGrandQuiz; e: Etat }) {
   const { nom, I } = FORMATS[q.type ?? 'choix']
   const t = fr(q.texte)
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: q.double ? '#FFC800' : VERT }}>
+    <div className="absolute inset-0 " style={{ background: q.double ? '#FFC800' : VERT }}>
       {q.double && <div className="rayons absolute top-1/2 left-1/2 -mt-[1300px] -ml-[1300px] size-[2600px]" style={{ background: 'repeating-conic-gradient(#ffffff55 0 9deg, transparent 9deg 18deg)', animation: 'rayons 40s linear infinite' }} />}
       <Neige n={24} />
       <div className="absolute inset-x-24 top-14 flex items-center justify-between">
@@ -64,7 +64,7 @@ function Annonce({ q, e }: { q: VueGrandQuiz; e: Etat }) {
         </Entree>
       </div>
       <div className="absolute inset-x-[420px] bottom-[100px]"><BarreTemps fin={e.fin} duree={5} hauteur={34} /></div>
-      <Congere hauteur={60} />
+      <Congere hauteur={60} bords="gd" />
     </div>
   )
 }

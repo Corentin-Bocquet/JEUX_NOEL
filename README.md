@@ -2,16 +2,17 @@
 
 | Écran | Adresse |
 |---|---|
-| Télé | https://corentin-bocquet.github.io/JEUX_NOEL/#/tv |
+| Télé, d'où tu lances tout | https://corentin-bocquet.github.io/JEUX_NOEL/#/tv |
 | Invités (QR code) | https://corentin-bocquet.github.io/JEUX_NOEL/#/play |
-| Télécommande | https://corentin-bocquet.github.io/JEUX_NOEL/#/admin |
+| Préparation, facultatif | https://corentin-bocquet.github.io/JEUX_NOEL/#/admin |
 
 ## La veille
-- [ ] Ouvre la télécommande sur ton téléphone et entre ton code. Change-le dans Réglages si tu veux.
-- [ ] Joueurs : réserve les prénoms des invités (facultatif). Secrets : ajoute les tiens, supprime les exemples.
-- [ ] Envoie l'adresse Invités à tes proches : chacun crée son profil et dépose ses secrets dans l'onglet Moi. Tu ne les vois pas, tu peux donc jouer.
-- [ ] Questions : deux listes, Grand quiz et Ça croustille. Coupe celles qui fâchent, glisse les meilleures en haut, ajoute les tiennes.
-- [ ] Fais une partie d'essai avec deux téléphones, puis Réglages, Tout remettre à zéro, « Votes, scores et Killer ».
+- [ ] Ouvre la page Télé sur l'ordinateur, entre ton code, Démarrer. Le code n'est demandé qu'une fois par ordinateur.
+- [ ] En bas, Préparer, puis Secrets : écris chaque secret et choisis son auteur. S'il n'a pas encore scanné, tape son prénom : il retrouvera son secret en tapant le même.
+- [ ] Préparer, puis Questions : coupe ce qui ne te plaît pas, glisse les meilleures en haut, ajoute les tiennes.
+- [ ] Fais une partie d'essai avec deux téléphones, puis clique sur Nouvelle soirée : joueurs et scores effacés, secrets et questions gardés.
+
+Fais tout ça sans diffuser sur la télé : la page Préparer montre les secrets.
 
 ## Une heure avant
 - [ ] Ordinateur branché sur secteur, mise en veille désactivée, notifications coupées, sur le même Wi-Fi que la télé.
@@ -21,8 +22,10 @@
 - [ ] Lance le Killer dès que tout le monde a scanné. Les retardataires jouent aux autres jeux, mais ne peuvent plus entrer dans la chasse.
 
 ## Pendant la soirée
-Pour entrer, un invité scanne, tape son prénom et appuie sur Jouer. C'est tout. Son code de secours s'affiche tout seul et reste dans l'onglet Moi.
+Pour entrer, un invité scanne, tape son prénom et appuie sur Jouer. C'est tout.
+Sur la télé, clique sur un jeu, puis sur le gros bouton en bas à droite : il fait toujours l'étape suivante. La barre d'espace fait pareil. Un double appui ne saute rien.
 Chaque jeu s'ouvre sur ses règles en trois images : lis-les à voix haute, puis lance.
+La maison, en bas à gauche, ramène au menu.
 Pas à l'aise avec le téléphone ? Deux personnes peuvent jouer ensemble sous un seul prénom, par exemple « Papi et Mamie ».
 
 | Jeu | Durée | Bon moment |
@@ -33,9 +36,6 @@ Pas à l'aise avec le téléphone ? Deux personnes peuvent jouer ensemble sous u
 | Les mimes | 1 minute par tour | Pour faire lever tout le monde |
 | Le Killer | Toute la soirée, en parallèle | À lancer dès que tout le monde a scanné |
 
-Le gros bouton de la télécommande fait toujours l'étape suivante. Un double appui ne saute rien.
-La maison ramène au lobby sans rien effacer.
-
 ## Si ça plante
 
 | Problème | Solution |
@@ -43,9 +43,10 @@ La maison ramène au lobby sans rien effacer.
 | Télé figée ou noire | Recharge la page (F5), clique sur Démarrer. La partie reprend au même endroit. |
 | Le cast coupe | Arrête puis relance le cast, ou branche le HDMI. Les téléphones continuent sans la télé. |
 | Un invité a perdu son profil | Il rescanne, puis Retrouver mon profil, avec son prénom et son code. |
-| Il a oublié son code | Télécommande, Joueurs, son nom, Nouveau code. |
+| Il a oublié son code | Préparer, Joueurs, son nom, Nouveau code. |
 | « Trop d'essais » | Attends 5 minutes, ou donne-lui un nouveau code dans Joueurs. |
-| Quelqu'un est parti | Joueurs, coupe son interrupteur. Pour le Killer : son nom, Retirer du Killer. |
+| Quelqu'un est parti, ou un profil en trop | Au menu, clique sur son avatar : Absent un moment, ou Retirer de la soirée. |
+| L'ordinateur lâche | Ouvre la page Préparation sur ton téléphone : elle pilote aussi les jeux. |
 | Un vote traîne | Appuie sur Révéler. |
 | Plus de Wi-Fi | Partage de connexion d'un téléphone. L'état est en ligne, rien n'est perdu. |
 | Tout le monde affiche « Reconnexion » | Vérifie sur supabase.com que le projet n'est pas en pause, puis Restore. L'offre gratuite s'endort après 7 jours sans visite : ouvre l'appli la veille. |

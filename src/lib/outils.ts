@@ -27,9 +27,9 @@ export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tr
     court: 'Secrets',
     couleur: '#A35FD4',
     tranche: '#8446B5',
-    etapes: ['Un secret s\'affiche', 'Devine à qui il est', 'Juste et vite : plus de points'],
+    etapes: ['Un secret s\'affiche', 'Vote : à qui est-il ?', 'La télé révèle qui c\'était'],
     regles:
-      'À qui appartient ce secret ? Plus tu réponds vite et juste, plus tu marques : de 500 à 1000 points, avec un bonus quand tu enchaînes. L\'auteur du secret ne marque rien sur sa question.',
+      'Tu votes parmi tous les joueurs. Bien trouvé : de 500 à 1000 points selon ta rapidité, avec un bonus quand tu enchaînes. L\'auteur vote aussi pour ne pas se trahir, mais ne marque rien.',
   },
   killer: {
     nom: 'Le Killer',
@@ -45,8 +45,8 @@ export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tr
     court: 'Mimes',
     couleur: '#1899D6',
     tranche: '#1379AD',
-    etapes: ['Un joueur découvre le mot', 'Il mime, sans un bruit', 'Son équipe a 45 secondes'],
-    regles: 'Deux équipes, 45 secondes par mime. Pas un mot, pas un bruit. Un point par mime trouvé par son équipe.',
+    etapes: ['Le mimeur lit son mot sur son téléphone', 'Il le mime, sans parler', 'Son équipe devine en 45 secondes'],
+    regles: 'Deux équipes, chacune son tour. Seul le mimeur voit le mot, sur son téléphone. Il le mime sans parler et son équipe crie des réponses. Trouvé en 45 secondes : un point.',
   },
 }
 
@@ -93,6 +93,24 @@ export function useReste(fin: number | null, max = Infinity) {
     // eslint-disable-next-line
   }, [fin, max])
   return r
+}
+
+/** Le suspense de la télé avant de révéler l'auteur d'un secret. Les téléphones se taisent jusque-là. */
+export const SUSPENSE = 3400
+
+/** Vrai quand ce délai est passé depuis le début de la phase, à l'heure du serveur. */
+export function useApres(debut: number | null, ms: number) {
+  const reste = () => (debut ?? 0) + ms - heure()
+  const [pret, setPret] = useState(() => reste() <= 0)
+  useEffect(() => {
+    const r = reste()
+    setPret(r <= 0)
+    if (r <= 0) return
+    const t = setTimeout(() => setPret(true), r)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line
+  }, [debut, ms])
+  return pret
 }
 
 export function useCompteur(cible: number, duree = 1200, delai = 0, depart = 0) {

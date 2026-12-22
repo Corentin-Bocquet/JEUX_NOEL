@@ -62,7 +62,7 @@ const VIGNETTES: Record<Jeu, [ReactNode, ReactNode, ReactNode]> = {
   secrets: [
     <Tele fond="#F3E3FF"><span className="grid w-[150px] gap-3">{[100, 82, 56].map((w) => <span key={w} className="block h-4 rounded-full bg-violet-f" style={{ width: `${w}%` }} />)}</span></Tele>,
     <>{[A, B, C, D].map((a, i) => <Pose key={i} x={50 + (i % 2) * 86} y={6 + Math.floor(i / 2) * 82}><span className="grid size-[76px] place-items-center rounded-2xl" style={{ background: FORMES[i].couleur }}><Avatar a={a} taille={58} /></span></Pose>)}</>,
-    <Points />,
+    <Tele fond="#8446B5"><Avatar a={B} taille={92} /></Tele>,
   ],
   killer: [
     <><Pose x={71} y={2}><Boule a={C} taille={118} /></Pose><Pose x={55} y={2}><Viseur taille={150} couleur="#E02F2F" /></Pose></>,

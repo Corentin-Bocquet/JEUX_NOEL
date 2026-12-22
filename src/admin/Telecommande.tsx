@@ -123,11 +123,11 @@ function Croustille({ e }: { e: Etat }) {
   )
 }
 
-function Quiz({ e, a }: P) {
+function Quiz({ e }: { e: Etat }) {
   const s = e.secrets!
   const presents = e.joueurs.filter((j) => !j.absent)
   const auteur = trouver(e.joueurs, s.auteur)
-  const jouables = a.secrets.filter((x) => x.actif && !x.joue).length
+  const jouables = s.restants
   return (
     <div className="grid grid-cols-1 gap-5">
       {s.texte && e.phase !== 'accueil' && e.phase !== 'podium' && <div className="rounded-2xl bg-violet-c p-4 text-lg leading-tight font-black">{fr(s.texte)}</div>}
@@ -224,7 +224,7 @@ export function Telecommande({ e, a }: P) {
             <h1 className="min-w-0 text-2xl font-black">{JEUX[jeu].nom}</h1><Info texte={JEUX[jeu].regles} />
             {jeu !== 'killer' && !['fin', 'podium'].includes(e.phase) && <button aria-label="Retour au lobby" onClick={() => setQuitter(true)} className="ml-auto grid size-11 place-items-center text-gris"><HouseLine size={28} weight="bold" /></button>}
           </div>
-          {jeu === 'quiz' ? <GrandQuiz e={e} a={a} /> : jeu === 'croustille' ? <Croustille e={e} /> : jeu === 'secrets' ? <Quiz e={e} a={a} /> : jeu === 'mimes' ? <Mimes e={e} /> : <Bouton ton="blanc" onClick={() => agir('lobby')}><ArrowCounterClockwise weight="bold" />Retour au lobby</Bouton>}
+          {jeu === 'quiz' ? <GrandQuiz e={e} a={a} /> : jeu === 'croustille' ? <Croustille e={e} /> : jeu === 'secrets' ? <Quiz e={e} /> : jeu === 'mimes' ? <Mimes e={e} /> : <Bouton ton="blanc" onClick={() => agir('lobby')}><ArrowCounterClockwise weight="bold" />Retour au lobby</Bouton>}
         </>
       )}
       <Killer e={e} a={a} />
