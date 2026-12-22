@@ -1,0 +1,63 @@
+// Sons courts fabriqués à la volée, aucun fichier audio.
+let ctx: AudioContext | null = null
+let sortie: GainNode | null = null
+
+export function activerSons() {
+  if (!ctx) {
+    ctx = new AudioContext()
+    sortie = ctx.createGain()
+    sortie.gain.value = 0.5
+    const comp = ctx.createDynamicsCompressor()
+    sortie.connect(comp).connect(ctx.destination)
+  }
+  void ctx.resume()
+}
+
+type Note = { f: number; t?: number; d?: number; v?: number; type?: OscillatorType; vers?: number }
+function jouer(notes: Note[]) {
+  if (!ctx || !sortie || ctx.state !== 'running') return
+  const base = ctx.currentTime + 0.01
+  for (const { f, t = 0, d = 0.15, v = 0.3, type = 'triangle', vers } of notes) {
+    const o = ctx.createOscillator()
+    const g = ctx.createGain()
+    o.type = type
+    o.frequency.setValueAtTime(f, base + t)
+    if (vers) o.frequency.exponentialRampToValueAtTime(vers, base + t + d)
+    g.gain.setValueAtTime(0.0001, base + t)
+    g.gain.exponentialRampToValueAtTime(v, base + t + 0.012)
+    g.gain.exponentialRampToValueAtTime(0.0001, base + t + d)
+    o.connect(g).connect(sortie)
+    o.start(base + t)
+    o.stop(base + t + d + 0.03)
+  }
+}
+function souffle(d = 0.4, v = 0.2, de = 400, vers = 3000) {
+  if (!ctx || !sortie || ctx.state !== 'running') return
+  const n = ctx.sampleRate * d
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate)
+  const c = buf.getChannelData(0)
+  for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n)
+  const s = ctx.createBufferSource()
+  s.buffer = buf
+  const filtre = ctx.createBiquadFilter()
+  filtre.type = 'bandpass'
+  filtre.frequency.setValueAtTime(de, ctx.currentTime)
+  filtre.frequency.exponentialRampToValueAtTime(vers, ctx.currentTime + d)
+  const g = ctx.createGain()
+  g.gain.value = v
+  s.connect(filtre).connect(g).connect(sortie)
+  s.start()
+}
+
+export const sons = {
+  pop: () => jouer([{ f: 420, vers: 880, d: 0.12, v: 0.35, type: 'sine' }]),
+  arrivee: () => jouer([{ f: 523, d: 0.12 }, { f: 784, t: 0.09, d: 0.2 }]),
+  question: () => { souffle(0.35, 0.25); jouer([{ f: 392, t: 0.1 }, { f: 523, t: 0.2 }, { f: 659, t: 0.3, d: 0.3 }]) },
+  tic: () => jouer([{ f: 1150, d: 0.05, v: 0.18, type: 'square' }]),
+  gong: () => jouer([{ f: 196, d: 0.9, v: 0.5 }, { f: 147, t: 0.02, d: 1.1, v: 0.4, type: 'sine' }]),
+  revelation: () => jouer([...Array(10)].map((_, i) => ({ f: 262 * 2 ** (i / 7), t: i * 0.09, d: 0.12, v: 0.22 }))),
+  bravo: () => jouer([{ f: 523 }, { f: 659, t: 0.1 }, { f: 784, t: 0.2 }, { f: 1047, t: 0.3, d: 0.5, v: 0.4 }]),
+  defense: () => jouer([{ f: 110, d: 0.35, v: 0.5, type: 'sawtooth' }, { f: 110, t: 0.4, d: 0.35, v: 0.5, type: 'sawtooth' }, { f: 87, t: 0.8, d: 0.8, v: 0.55, type: 'sawtooth' }]),
+  elimination: () => { jouer([{ f: 700, vers: 60, d: 0.9, v: 0.45, type: 'sawtooth' }, { f: 55, t: 0.9, d: 0.7, v: 0.6, type: 'sine' }]); souffle(0.8, 0.25, 3000, 200) },
+  fanfare: () => jouer([523, 523, 523, 698, 880, 784, 698, 1047].map((f, i) => ({ f, t: [0, 0.14, 0.28, 0.42, 0.7, 0.98, 1.12, 1.26][i], d: i === 7 ? 0.9 : 0.24, v: 0.35 }))),
+}

@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/nunito/wght.css';
+
+@theme {
+  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  --color-vert: #58cc02;
+  --color-vert-f: #46a302;
+  --color-vert-c: #d7ffb8;
+  --color-vert-t: #3d8c02;
+  --color-bleu: #1cb0f6;
+  --color-bleu-f: #1899d6;
+  --color-bleu-c: #ddf4ff;
+  --color-bleu-t: #1379ad;
+  --color-rouge: #ff4b4b;
+  --color-rouge-f: #e02f2f;
+  --color-rouge-c: #ffdfe0;
+  --color-rouge-t: #c81e1e;
+  --color-orange: #ff9600;
+  --color-orange-f: #dc7f00;
+  --color-orange-c: #ffefd1;
+  --color-violet: #ce82ff;
+  --color-violet-f: #a35fd4;
+  --color-violet-t: #8a3fc4;
+  --color-violet-c: #f3e3ff;
+  --color-or: #ffc800;
+  --color-encre: #3c3c3c;
+  --color-gris: #6f6f6f;
+  --color-trait: #e5e5e5;
+  --color-neige: #b9f3ff;
+  --color-fond: #f7f7f7;
+  --ease-sortie: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-passage: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--color-encre);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  overscroll-behavior: none;
+}
+input, textarea, select { font-size: 17px; }
+button, a, [role='button'], .poignee {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.poignee { touch-action: none; cursor: grab; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--color-bleu); outline-offset: 3px; }
+h1, h2, h3, p { text-wrap: balance; }
+
+/* Bouton à relief : la tranche basse disparaît quand il s'enfonce. */
+.relief {
+  --tranche: var(--color-trait);
+  --prof: 4px;
+  box-shadow: 0 var(--prof) 0 var(--tranche);
+  margin-bottom: var(--prof);
+  transition: transform 100ms var(--ease-sortie), box-shadow 100ms var(--ease-sortie);
+}
+.relief:active:not(:disabled) { transform: translateY(var(--prof)); box-shadow: 0 0 0 var(--tranche); }
+@media (hover: hover) and (pointer: fine) {
+  .relief:hover:not(:disabled) { filter: brightness(1.04); }
+}
+
+.champ {
+  width: 100%;
+  border: 2px solid var(--color-trait);
+  border-radius: 16px;
+  background: var(--color-fond);
+  padding: 14px 16px;
+  font-weight: 800;
+  color: var(--color-encre);
+  outline: none;
+}
+.champ:focus { border-color: var(--color-bleu); background: #fff; }
+.champ::placeholder { color: #8a8a8a; font-weight: 700; }
+
+/* Titre façon "combo" : gros, penché, détouré. */
+.combo {
+  font-weight: 1000;
+  font-style: italic;
+  color: #fff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.16em var(--color-bleu);
+  filter: drop-shadow(0 0.06em 0 var(--color-bleu-f));
+}
+
+@keyframes flotte { 50% { transform: translateY(-4%); } }
+@keyframes cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@keyframes neige { from { transform: translate3d(0, -10vh, 0); } to { transform: translate3d(var(--dx), 110vh, 0); } }
+@keyframes pulse-doux { 50% { transform: scale(1.06); } }
+@keyframes tremble { 20%, 60% { transform: rotate(-3deg); } 40%, 80% { transform: rotate(3deg); } }
+@keyframes reflet { 0%, 60% { transform: translateX(-160%) skewX(-20deg); } 100% { transform: translateX(460%) skewX(-20deg); } }
+@keyframes rayons { to { transform: rotate(360deg); } }
+.flotte { animation: flotte 2.6s ease-in-out infinite; }
+.cligne { animation: cligne 4.2s infinite; transform-box: fill-box; transform-origin: center; }
+.pulse-doux { animation: pulse-doux 1s ease-in-out infinite; }
+.tremble { animation: tremble 500ms ease-in-out infinite; }
+.reflet { position: relative; overflow: hidden; }
+.reflet::after {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: 22%;
+  background: rgb(255 255 255 / 0.35); animation: reflet 3.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flotte, .cligne, .pulse-doux, .tremble, .flocon, .rayons { animation: none !important; }
+  .flocon { display: none; }
+  .reflet::after { display: none; }
+}

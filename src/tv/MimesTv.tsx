@@ -1,0 +1,70 @@
+import { EQUIPES, trouver } from '../lib/outils'
+import type { Etat } from '../lib/types'
+import { Avatar } from '../ui/Avatar'
+import { BarreTemps, Confettis, Congere, Entree } from '../ui/base'
+import { Pepin } from '../ui/Pepin'
+import { Chiffre } from './Croustille'
+
+export function MimesTv({ e }: { e: Etat }) {
+  const m = e.mimes!
+  const eq = m.equipe ? EQUIPES[m.equipe - 1] : null
+  const j = trouver(e.joueurs, m.mimeur)
+
+  if (e.phase === 'equipes' || e.phase === 'fin') {
+    const fin = e.phase === 'fin'
+    const [a, b] = m.scores
+    return (
+      <div className="absolute inset-0 grid grid-cols-2">
+        {EQUIPES.map((q, i) => {
+          const l = m.equipes.filter((x) => x.equipe === i + 1)
+          const gagne = fin && (i ? b > a : a > b)
+          return (
+            <div key={q.nom} className={`relative flex flex-col items-center gap-10 pt-20 ${gagne ? 'reflet' : ''}`} style={{ background: q.couleur, opacity: fin && !gagne && a !== b ? 0.55 : 1 }}>
+              <h1 className="text-[100px] leading-none font-black text-white">{q.nom}</h1>
+              {fin && <span className="rounded-[40px] bg-white px-16 py-4 text-[170px] leading-none font-black tabular-nums" style={{ color: q.couleur }}>{m.scores[i]}</span>}
+              <div className="flex flex-wrap justify-center gap-x-9 gap-y-7 px-16">
+                {l.map(({ id }, k) => {
+                  const x = trouver(e.joueurs, id)
+                  const t = l.length > 8 ? 120 : fin ? 130 : 160
+                  return x && <Entree key={id} i={k * 2 + i} y={50} className="grid justify-items-center gap-2"><Avatar a={x.avatar} taille={t} /><span className="text-[40px] font-black text-white">{x.prenom}</span></Entree>
+                })}
+              </div>
+              <Congere hauteur={70} />
+            </div>
+          )
+        })}
+        {!fin && <span className="combo absolute bottom-28 left-1/2 -translate-x-1/2 text-[200px] leading-none">VS</span>}
+        {fin && a === b && <span className="combo absolute bottom-24 left-1/2 -translate-x-1/2 text-[150px] leading-none whitespace-nowrap">Égalité</span>}
+        {fin && <Confettis n={220} />}
+      </div>
+    )
+  }
+
+  const score = (
+    <div className="flex shrink-0 gap-4">
+      {EQUIPES.map((q, i) => <span key={q.nom} className="rounded-2xl px-7 py-3 text-[40px] leading-none font-black text-white tabular-nums" style={{ background: q.couleur, boxShadow: `0 6px 0 ${q.tranche}` }}>{q.nom.replace('Les ', '')} {m.scores[i]}</span>)}
+    </div>
+  )
+  return (
+    <div className="absolute inset-0" style={{ background: eq?.clair }}>
+      <div className="absolute inset-x-14 top-12 flex items-center justify-between gap-10">
+        {e.phase === 'mime' ? <><BarreTemps fin={e.fin} duree={e.durees.mime} hauteur={52} /><Chiffre fin={e.fin} max={e.durees.mime} /></> : <span />}
+        {score}
+      </div>
+      <div className="absolute inset-x-0 top-[150px] bottom-0 grid place-content-center justify-items-center gap-8">
+        {e.phase === 'resultat' ? (
+          <>
+            <Pepin humeur="surpris" taille={330} />
+            <h1 className="max-w-[1600px] text-center text-[130px] leading-[1.02] font-black">{m.mot}</h1>
+          </>
+        ) : (
+          <>
+            {j && <Avatar a={j.avatar} taille={e.phase === 'mime' ? 460 : 400} />}
+            <h1 className="text-center text-[200px] leading-none font-black">{j?.prenom}</h1>
+            {eq && <span className="rounded-3xl px-12 py-4 text-[54px] font-black text-white" style={{ background: eq.couleur }}>{eq.nom}</span>}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
