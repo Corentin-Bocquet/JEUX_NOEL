@@ -21,9 +21,15 @@ export default function Play() {
   const [onglet, setOnglet] = useState<(typeof ONGLETS)[number]['id']>('jeu')
   useEffect(() => demarrer('play'), [])
   useEveil()
-  // Une nouvelle manche ramène tout le monde sur l'écran de jeu.
+  // Une nouvelle manche ramène tout le monde sur l'écran de jeu. Un retour au lobby, lui, ne déplace personne :
+  // sinon la fenêtre « Mission réussie » ou le secret en cours d'écriture se ferment sous les doigts.
   const manche = `${e?.jeu}${e?.croustille?.manche ?? e?.secrets?.manche ?? e?.mimes?.tour ?? ''}`
-  useEffect(() => setOnglet(e?.jeu === 'killer' ? 'killer' : 'jeu'), [manche, e?.jeu])
+  const inscrit = !!e?.moi
+  useEffect(() => {
+    if (!inscrit) setOnglet('jeu')
+    else if (e?.jeu === 'killer') setOnglet('killer')
+    else if (e?.jeu !== 'lobby') setOnglet('jeu')
+  }, [manche, e?.jeu, inscrit])
 
   const bandeau = !enLigne && (
     <div className="fixed inset-x-0 top-0 z-[60] flex items-center justify-center gap-2 bg-rouge-t pb-2 text-sm font-extrabold text-white" style={{ paddingTop: 'calc(8px + env(safe-area-inset-top, 0px))' }}>

@@ -68,6 +68,20 @@ try {
     await autre.getByRole('button', { name: "C'est parti" }).click()
     verifier('prénom déjà pris : on propose de retrouver le profil', await attendre(() => autre.getByText('déjà dans la partie').isVisible()))
     await autre.context().close()
+    // L'hôte lance puis arrête un jeu pendant qu'un invité écrit son secret.
+    const champ = J[5].getByLabel('Mon secret')
+    const brouillon = async () => (await champ.count()) && (await champ.inputValue()) === 'Un secret à moitié'
+    await J[5].getByRole('button', { name: 'Moi', exact: true }).click()
+    await champ.fill('Un secret à moitié')
+    await suite('Ça croustille')
+    verifier('un jeu démarre : le téléphone revient sur le jeu', await attendre(async () => !(await champ.count())))
+    await J[5].getByRole('button', { name: 'Moi', exact: true }).click()
+    verifier('le secret en cours d\'écriture est conservé', await attendre(brouillon))
+    await suite('Retour au lobby', { exact: true })
+    if (await tel.getByRole('dialog').count()) await tel.getByRole('dialog').getByRole('button', { name: 'Retour au lobby' }).click()
+    await tel.getByRole('heading', { name: 'On joue à quoi' }).waitFor()
+    await pause(2000)
+    verifier('retour au lobby : l\'invité n\'est pas interrompu', await brouillon())
   }
 
   if (veut('killer')) {

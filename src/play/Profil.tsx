@@ -7,7 +7,10 @@ import { Bouton, Feuille, Info } from '../ui/base'
 import { EditeurAvatar } from './EditeurAvatar'
 
 export function Secrets({ moi }: { moi: Moi }) {
-  const [t, setT] = useState('')
+  // Le brouillon reste sur le téléphone tant qu'il n'est pas envoyé : une manche peut démarrer en pleine phrase.
+  const cle = `jeux-noel-brouillon-${moi.id}`
+  const [t, setTexte] = useState(() => { try { return localStorage.getItem(cle) ?? '' } catch { return '' } })
+  const setT = (x: string) => { setTexte(x); try { if (x) localStorage.setItem(cle, x); else localStorage.removeItem(cle) } catch { /* stockage refusé */ } }
   const [erreur, setErreur] = useState('')
   const [occupe, setOccupe] = useState(false)
   const envoyer = async () => {
