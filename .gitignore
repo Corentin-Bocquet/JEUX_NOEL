@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.local
+supabase/.temp
+supabase/.branches
+tests/captures
+# Vidéos de référence : elles contiennent des noms et des notifications privées
+reference
+*.MP4
+*.mp4
+.env.essai
