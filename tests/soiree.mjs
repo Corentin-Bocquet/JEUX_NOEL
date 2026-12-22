@@ -222,7 +222,11 @@ try {
     await tel.getByRole('button', { name: 'Confirmer' }).click()
     await pause(600)
     await cliche(tel, 'adm-04-joueurs')
-    const suivante = await lireCarte(J[i])
+    // Le téléphone se met à jour tout seul : on lui laisse le temps du réseau, et on note combien.
+    const t1 = Date.now()
+    let suivante
+    await attendre(async () => (suivante = await lireCarte(J[i])).cible !== apres.cible)
+    console.log(`  carte à jour en ${Date.now() - t1 + 600} ms`)
     verifier('joueur absent retiré sans casser la boucle', suivante.cible === cartes[absent].cible)
     // Une mission contestée se tranche depuis la télécommande.
     const w = NOMS.indexOf(suivante.cible)
@@ -490,7 +494,7 @@ try {
     await tel.getByRole('button', { name: 'Tout, joueurs et secrets compris' }).click()
     await pause(400)
     await cliche(tel, 'adm-11-effacer')
-    await tel.getByRole('button', { name: 'Effacer les joueurs aussi' }).click()
+    await tel.getByRole('button', { name: 'Effacer joueurs et secrets' }).click()
     verifier('remise à zéro : les téléphones reviennent à l\'accueil', await attendre(() => J[0].getByPlaceholder('Ton prénom').isVisible()))
     await admin(tel, 'question.ordre', { ids: Array.from({ length: 40 }, (_, i) => `Q${String(i + 1).padStart(2, '0')}`) })
   }
