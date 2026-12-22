@@ -4,12 +4,13 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { demarrer, useMagasin } from '../lib/etat'
 import { adressePlay, JEUX, useEveil } from '../lib/outils'
-import { activerSons, sons } from '../lib/sons'
+import { activerSons, musique, sons } from '../lib/sons'
 import type { Etat } from '../lib/types'
 import { Congere, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { Accueil, Lobby } from './Lobby'
 import { Croustille } from './Croustille'
+import { GrandQuiz } from './GrandQuiz'
 import { Quiz } from './Quiz'
 import { KillerTv, AnnonceKiller, useAnnonces } from './KillerTv'
 import { MimesTv } from './MimesTv'
@@ -42,7 +43,7 @@ function useSonsDePhase(e: Etat | null) {
   const avant = useRef<{ etape: string; n: number; votes: number } | null>(null)
   useEffect(() => {
     if (!e) return
-    const votes = e.croustille?.votants.length ?? e.secrets?.repondu.length ?? 0
+    const votes = e.croustille?.votants.length ?? e.secrets?.repondu.length ?? e.quiz?.repondu.length ?? 0
     const p = avant.current
     avant.current = { etape: e.etape, n: e.joueurs.length, votes }
     if (!p) return
@@ -52,15 +53,17 @@ function useSonsDePhase(e: Etat | null) {
       return
     }
     const c = `${e.jeu}:${e.phase}`
-    if (c === 'croustille:vote' || c === 'secrets:secret') sons.question()
-    else if (c === 'secrets:reponse' || c === 'mimes:mime') sons.gong()
-    else if (c === 'croustille:revelation' || c === 'secrets:classement') sons.revelation()
+    if (c === 'croustille:vote' || c === 'secrets:secret' || c === 'quiz:question') sons.question()
+    else if (c === 'secrets:reponse' || c === 'quiz:reponse' || c === 'mimes:mime') sons.gong()
+    else if (c === 'croustille:revelation' || c === 'secrets:classement' || c === 'quiz:classement') sons.revelation()
     else if (c === 'croustille:defense') sons.defense()
     else if (c === 'croustille:liste') sons.gong()
-    else if (c === 'secrets:resultat' || (c === 'mimes:resultat')) sons.bravo()
+    else if (c === 'secrets:resultat' || c === 'quiz:resultat' || (c === 'mimes:resultat')) sons.bravo()
     else if (e.phase === 'podium' || c === 'mimes:fin' || c === 'croustille:fin') sons.fanfare()
-    else sons.arrivee()
+    else if (c !== 'quiz:depart') sons.arrivee()
   }, [e])
+  const attente = e?.phase === 'reponse'
+  useEffect(() => { musique(attente); return () => musique(false) }, [attente])
 }
 
 export default function Tv() {
@@ -102,6 +105,7 @@ export default function Tv() {
   // Une nouvelle manche ou un nouveau jeu change de décor ; les phases d'une même manche s'enchaînent sur place.
   const cle = e.jeu === 'croustille' ? `c${e.phase === 'accueil' || e.phase === 'fin' ? e.phase : e.croustille?.manche}${['liste', 'defense', 'bilan'].includes(e.phase) ? e.etape : ''}`
     : e.jeu === 'secrets' ? `s${['accueil', 'classement', 'podium'].includes(e.phase) ? e.phase : e.secrets?.manche}`
+    : e.jeu === 'quiz' ? `q${['accueil', 'depart', 'classement', 'podium', 'question'].includes(e.phase) ? e.phase : e.quiz?.manche}`
     : e.jeu === 'mimes' ? `m${e.phase}${e.mimes?.tour}` : e.jeu
 
   return (
@@ -112,8 +116,9 @@ export default function Tv() {
           transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}>
           {e.jeu === 'lobby' ? <Lobby e={e} />
             : e.jeu === 'killer' ? <KillerTv e={e} />
-            : e.phase === 'accueil' ? <Accueil jeu={e.jeu} n={e.joueurs.length} />
+            : e.phase === 'accueil' ? <Accueil jeu={e.jeu} />
             : e.jeu === 'croustille' ? <Croustille e={e} />
+            : e.jeu === 'quiz' ? <GrandQuiz e={e} />
             : e.jeu === 'secrets' ? <Quiz e={e} />
             : <MimesTv e={e} />}
         </motion.div>

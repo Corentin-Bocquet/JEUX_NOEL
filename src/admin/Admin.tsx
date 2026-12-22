@@ -59,7 +59,7 @@ export default function Admin() {
       <Bulle />
       <nav className="flex shrink-0 gap-1 border-t-2 border-trait px-2 pt-2" style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))' }}>
         {ONGLETS.map(({ id, nom, I }) => (
-          <button key={id} onClick={() => setOnglet(id)} aria-current={onglet === id ? 'page' : undefined} className={`relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-2xl border-2 text-[11px] font-extrabold ${onglet === id ? 'border-[#84D8FF] bg-bleu-c text-bleu-t' : 'border-transparent text-gris'}`}>
+          <button key={id} onClick={() => setOnglet(id)} aria-current={onglet === id ? 'page' : undefined} className={`relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-2xl border-2 text-[12px] font-extrabold ${onglet === id ? 'border-[#84D8FF] bg-bleu-c text-bleu-t' : 'border-transparent text-gris'}`}>
             <I size={25} weight={onglet === id ? 'fill' : 'bold'} />{nom}
             {id === 'jeu' && a.demandes.length > 0 && onglet !== 'jeu' && <span className="absolute top-1 right-3 size-3 rounded-full border-2 border-white bg-rouge" />}
           </button>

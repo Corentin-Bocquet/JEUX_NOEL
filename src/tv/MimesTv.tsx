@@ -1,4 +1,4 @@
-import { EQUIPES, trouver } from '../lib/outils'
+import { ajuster, EQUIPES, tailleCommune, trouver } from '../lib/outils'
 import type { Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Confettis, Congere, Entree } from '../ui/base'
@@ -17,24 +17,25 @@ export function MimesTv({ e }: { e: Etat }) {
       <div className="absolute inset-0 grid grid-cols-2">
         {EQUIPES.map((q, i) => {
           const l = m.equipes.filter((x) => x.equipe === i + 1)
+          const corps = tailleCommune(l.map((x) => trouver(e.joueurs, x.id)?.prenom), l.length > 8 ? 168 : 235, l.length > 8 ? 34 : 42)
           const gagne = fin && (i ? b > a : a > b)
           return (
-            <div key={q.nom} className={`relative flex flex-col items-center gap-10 pt-20 ${gagne ? 'reflet' : ''}`} style={{ background: q.couleur, opacity: fin && !gagne && a !== b ? 0.55 : 1 }}>
+            <div key={q.nom} className={`relative flex flex-col items-center gap-9 pt-16 ${gagne ? 'reflet' : ''}`} style={{ background: q.couleur, opacity: fin && !gagne && a !== b ? 0.55 : 1 }}>
               <h1 className="text-[100px] leading-none font-black text-white">{q.nom}</h1>
               {fin && <span className="rounded-[40px] bg-white px-16 py-4 text-[170px] leading-none font-black tabular-nums" style={{ color: q.couleur }}>{m.scores[i]}</span>}
-              <div className="flex flex-wrap justify-center gap-x-9 gap-y-7 px-16">
+              <div className="flex flex-wrap justify-center gap-y-7 px-14">
                 {l.map(({ id }, k) => {
                   const x = trouver(e.joueurs, id)
-                  const t = l.length > 8 ? 120 : fin ? 130 : 160
-                  return x && <Entree key={id} i={k * 2 + i} y={50} className="grid justify-items-center gap-2"><Avatar a={x.avatar} taille={t} /><span className="text-[40px] font-black text-white">{x.prenom}</span></Entree>
+                  const t = l.length > 8 ? (fin ? 88 : 108) : fin ? 124 : 160
+                  return x && <Entree key={id} i={k * 2 + i} y={50} className="grid content-start justify-items-center gap-4" style={{ width: l.length > 8 ? 200 : 270 }}><Avatar a={x.avatar} taille={t} /><span className="text-center leading-[1.05] font-black text-white" style={{ fontSize: corps }}>{x.prenom}</span></Entree>
                 })}
               </div>
               <Congere hauteur={70} />
             </div>
           )
         })}
-        {!fin && <span className="combo absolute bottom-28 left-1/2 -translate-x-1/2 text-[200px] leading-none">VS</span>}
-        {fin && a === b && <span className="combo absolute bottom-24 left-1/2 -translate-x-1/2 text-[150px] leading-none whitespace-nowrap">Égalité</span>}
+        {!fin && <span className="combo absolute bottom-20 left-1/2 -translate-x-1/2 text-[190px] leading-none">VS</span>}
+        {fin && a === b && <span className="combo absolute bottom-10 left-1/2 -translate-x-1/2 text-[120px] leading-none whitespace-nowrap">Égalité</span>}
         {fin && <Confettis n={220} />}
       </div>
     )
@@ -60,7 +61,7 @@ export function MimesTv({ e }: { e: Etat }) {
         ) : (
           <>
             {j && <Avatar a={j.avatar} taille={e.phase === 'mime' ? 460 : 400} />}
-            <h1 className="text-center text-[200px] leading-none font-black">{j?.prenom}</h1>
+            <h1 className="text-center leading-none font-black" style={{ fontSize: ajuster(j?.prenom, 1700, 190) }}>{j?.prenom}</h1>
             {eq && <span className="rounded-3xl px-12 py-4 text-[54px] font-black text-white" style={{ background: eq.couleur }}>{eq.nom}</span>}
           </>
         )}

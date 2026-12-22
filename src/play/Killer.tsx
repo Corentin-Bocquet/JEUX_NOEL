@@ -5,7 +5,9 @@ import { JEUX, trouver } from '../lib/outils'
 import type { Etat, Moi } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Bouton, Feuille, Info } from '../ui/base'
+import { Boule } from '../ui/Boule'
 import { Pepin } from '../ui/Pepin'
+import { ReglesTel } from '../ui/Regles'
 
 type P = { e: Etat; moi: Moi }
 
@@ -53,7 +55,9 @@ export function CarteKiller({ e, moi }: P) {
       {k?.statut === 'en_cours' && <span className="ml-auto rounded-xl bg-rouge-c px-3 py-1 text-lg font-black text-rouge-t">{vivants} en jeu</span>}
     </div>
   )
-  if (!k || !m) return <div className="p-5">{entete}<div className="grid place-items-center gap-4 pt-24"><Pepin humeur="dort" taille={180} /><span className="text-2xl font-black text-gris">{k?.statut === 'en_cours' ? 'La chasse est déjà lancée' : 'Pas encore lancé'}</span></div></div>
+  if (!k || !m) return <div className="p-5">{entete}{k?.statut === 'en_cours'
+    ? <div className="grid place-items-center gap-6 pt-24"><Pepin humeur="dort" taille={180} /><span className="text-2xl font-black text-gris">La chasse est déjà lancée</span></div>
+    : <div className="grid gap-6 pt-7"><ReglesTel jeu="killer" /><span className="mx-auto rounded-2xl bg-fond px-5 py-3 text-xl leading-none font-black text-gris">Pas encore lancé</span></div>}</div>
   if (k.statut === 'fini') {
     const g = trouver(e.joueurs, k.gagnant)
     return (
@@ -66,7 +70,7 @@ export function CarteKiller({ e, moi }: P) {
       </div>
     )
   }
-  if (!m.vivant) return <div className="p-5">{entete}<div className="grid justify-items-center gap-4 pt-20"><Skull size={130} weight="fill" className="text-gris" /><h2 className="text-4xl font-black">Éliminé</h2></div></div>
+  if (!m.vivant) return <div className="p-5">{entete}<div className="grid justify-items-center gap-7 pt-16"><Boule a={moi.avatar} taille={210} cassee delai={0.7} /><h2 className="mt-3 flex items-center gap-3 rounded-2xl bg-rouge-c px-6 py-3 text-4xl leading-none font-black text-rouge-t"><Skull size={40} weight="fill" />Éliminé</h2></div></div>
   return (
     <div className="grid gap-6 p-5">
       {entete}

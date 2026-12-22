@@ -1,7 +1,7 @@
 import { Check, Crown, X } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
-import { COTES, trouver, useCompteur, useReste } from '../lib/outils'
+import { ajuster, COTES, tailleCommune, trouver, useCompteur, useReste, fr } from '../lib/outils'
 import { sons } from '../lib/sons'
 import type { Camp, Etat, Joueur } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
@@ -41,18 +41,22 @@ export function Chiffre({ fin, max }: { fin: number | null; max: number }) {
   return <span className={`w-[120px] shrink-0 text-right text-[72px] leading-none font-black tabular-nums ${s <= 5 ? 'pulse-doux text-rouge' : 'text-bleu-t'}`}>{s}</span>
 }
 
+/** Qui a répondu. Au-delà de 14 joueurs, les avatars suffisent : des prénoms minuscules ne servent à personne. */
 export function Presence({ joueurs, faits, max = 124 }: { joueurs: Joueur[]; faits: string[]; max?: number }) {
   const l = joueurs.filter((j) => !j.absent || faits.includes(j.id))
-  const t = Math.min(max, l.length > 16 ? 72 : l.length > 11 ? 92 : 124)
+  const large = Math.min(210, 1800 / l.length)
+  const noms = l.length <= 14
+  const t = Math.min(max, large - (noms ? 26 : 12))
   return (
-    <div className="absolute inset-x-14 bottom-9 flex items-end justify-center gap-5">
+    <div className="absolute inset-x-[60px] bottom-9 flex items-end justify-center">
       {l.map((j) => {
         const ok = faits.includes(j.id)
         return (
-          <div key={j.id} className="relative grid justify-items-center gap-1.5 transition-[transform,opacity] duration-300 ease-sortie" style={{ opacity: ok ? 1 : 0.5, transform: ok ? 'translateY(-10px)' : 'none' }}>
-            <Avatar a={j.avatar} taille={t} />
-            <span className="text-[24px] font-black">{j.prenom}</span>
-            {ok && <span className="absolute -top-1 -right-1 grid size-10 place-items-center rounded-full border-4 border-white bg-vert text-white"><Check size={22} weight="bold" /></span>}
+          <div key={j.id} className="relative grid justify-items-center gap-2.5 transition-[transform,opacity] duration-300 ease-sortie" style={{ width: large, opacity: ok ? 1 : 0.5, transform: ok ? 'translateY(-10px)' : 'none' }}>
+            <span className="relative"><Avatar a={j.avatar} taille={t} />
+              {ok && <span className="absolute -top-1 -right-2 grid size-10 place-items-center rounded-full border-4 border-white bg-vert text-white" data-pose><Check size={22} weight="bold" /></span>}
+            </span>
+            {noms && <span className="leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(j.prenom, large - 12, 26) }}>{j.prenom}</span>}
           </div>
         )
       })}
@@ -83,7 +87,7 @@ function Vote({ e }: { e: Etat }) {
           <Pepin humeur="malin" taille={380} />
           <Entree y={40} className="relative max-w-[1240px] rounded-[48px] border-[5px] border-trait bg-white px-16 py-14">
             <span className="absolute top-1/2 -left-[26px] size-11 -translate-y-1/2 rotate-45 border-b-[5px] border-l-[5px] border-trait bg-white" />
-            <h1 className="leading-[1.08] font-black" style={{ fontSize: q.texte.length > 75 ? 84 : 96 }}>{q.texte}</h1>
+            <h1 className="leading-[1.08] font-black" style={{ fontSize: q.texte.length > 75 ? 84 : 96 }}>{fr(q.texte)}</h1>
           </Entree>
         </div>
       )}
@@ -133,7 +137,9 @@ function Colonnes({ e }: { e: Etat }) {
   return (
     <div className="absolute inset-0 grid grid-cols-2">
       {camps.map((x, i) => {
-        const t = x.n > 12 ? 92 : x.n > 6 ? 116 : 144
+        const large = x.n > 12 ? 141 : x.n > 6 ? 200 : 260
+        const t = x.n > 12 ? 78 : x.n > 6 ? 112 : 144
+        const corps = tailleCommune(x.votants.map((id) => trouver(e.joueurs, id)?.prenom), large - 30, 28)
         return (
           <div key={x.cle} className="relative overflow-hidden" style={{ background: i ? '#FDE9E2' : '#DDF4FF' }}>
             <motion.div className="absolute inset-x-0 bottom-0 h-full origin-bottom" style={{ background: COTES[i].c }}
@@ -141,16 +147,16 @@ function Colonnes({ e }: { e: Etat }) {
             <div className="relative flex h-full flex-col items-center px-14 pt-12">
               <div className="grid min-h-[210px] w-full place-items-center rounded-[36px] bg-white px-10 py-6 text-center text-[50px] leading-[1.1] font-black" style={{ boxShadow: `0 10px 0 ${COTES[i].t}` }}>{i ? c.question!.b : c.question!.a}</div>
               <div className="mt-8 rounded-[36px] bg-white px-12 py-3 text-[150px] leading-none font-black" style={{ color: COTES[i].t }}><Pourcent v={x.pct} /></div>
-              <div className="mt-auto flex flex-wrap content-end justify-center gap-x-6 gap-y-3 pb-10">
+              <div className="mt-auto flex flex-wrap content-end justify-center gap-y-5 pb-12">
                 {x.votants.map((id, k) => {
                   const j = trouver(e.joueurs, id)
                   if (!j) return null
                   return (
-                    <motion.div key={id} className="grid justify-items-center"
+                    <motion.div key={id} className="grid content-start justify-items-center" style={{ width: large }}
                       initial={{ opacity: 0, transform: calme ? 'none' : `translate(${(i ? -1 : 1) * 420}px, 220px) scale(0.6)` }} animate={{ opacity: 1, transform: 'translate(0px, 0px) scale(1)' }}
                       transition={{ type: 'spring', duration: 0.8, bounce: 0.25, delay: 1.2 + k * 0.08 }}>
                       <span className="rounded-full border-[6px] border-white"><Avatar a={j.avatar} taille={t} /></span>
-                      <span className="mt-1.5 rounded-xl bg-white px-3 text-[26px] font-black">{j.prenom}</span>
+                      <span className="mt-2 rounded-xl bg-white px-3 py-1.5 text-center leading-[1.05] font-black" style={{ fontSize: corps }}>{j.prenom}</span>
                     </motion.div>
                   )
                 })}
@@ -172,7 +178,7 @@ function Classes({ e, camps }: { e: Etat; camps: Camp[] }) {
   const h = Math.min(168, 760 / vus.length - 26)
   return (
     <div className="absolute inset-0 flex flex-col px-16 pt-12 pb-14">
-      <h1 className="mb-6 text-center text-[58px] leading-[1.08] font-black">{c.question!.texte}</h1>
+      <h1 className="mb-6 text-center text-[58px] leading-[1.08] font-black">{fr(c.question!.texte)}</h1>
       <div className="grid flex-1 content-center gap-[26px]">
         {vus.map((x, i) => {
           const j = trouver(e.joueurs, x.cle)
@@ -182,20 +188,20 @@ function Classes({ e, camps }: { e: Etat; camps: Camp[] }) {
             <Entree key={x.cle} i={i * 2} y={30} className="flex items-center gap-6">
               <div className="relative">
                 <Avatar a={j.avatar} taille={h} />
-                {tete && !c.resultat!.unanime && <motion.span className="absolute -top-9 left-1/2 text-or" style={{ marginLeft: -32 }} initial={{ opacity: 0, transform: 'translateY(-40px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ delay: 2, type: 'spring', duration: 0.6, bounce: 0.4 }}><Crown size={64} weight="fill" /></motion.span>}
+                {tete && !c.resultat!.unanime && <motion.span data-pose className="absolute -top-9 left-1/2 text-or" style={{ marginLeft: -32 }} initial={{ opacity: 0, transform: 'translateY(-40px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ delay: 2, type: 'spring', duration: 0.6, bounce: 0.4 }}><Crown size={64} weight="fill" /></motion.span>}
               </div>
-              <span className="w-[300px] truncate text-[48px] font-black">{j.prenom}</span>
-              <div className="relative flex-1 overflow-hidden rounded-[28px] bg-fond" style={{ height: h }}>
+              <span className="w-[310px] shrink-0 leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(j.prenom, 300, 48) }}>{j.prenom}</span>
+              <div className="relative min-w-0 flex-1 overflow-hidden rounded-[28px] bg-fond" style={{ height: h }}>
                 <motion.div className="absolute inset-0 origin-left rounded-[28px]" style={{ background: tete ? '#FF9600' : '#84D8FF' }}
                   initial={{ transform: calme ? 'translateX(0%)' : 'translateX(-100%)' }} animate={{ transform: `translateX(${(x.n / c.resultat!.total - 1) * 100}%)` }} transition={{ duration: 1.4, delay: 0.4, ease: [0.23, 1, 0.32, 1] }} />
                 <div className="relative flex h-full items-center gap-2 px-5">
                   {x.votants.map((id, k) => {
                     const v = trouver(e.joueurs, id)
-                    return v && <motion.span key={id} className="rounded-full border-4 border-white" initial={{ opacity: 0, transform: calme ? 'none' : 'translateX(300px)' }} animate={{ opacity: 1, transform: 'translateX(0px)' }} transition={{ type: 'spring', duration: 0.7, bounce: 0.2, delay: 1.3 + k * 0.06 }}><Avatar a={v.avatar} taille={Math.min(h * 0.62, 78)} /></motion.span>
+                    return v && <motion.span key={id} className="rounded-full border-4 border-white" initial={{ opacity: 0, transform: calme ? 'none' : 'translateX(300px)' }} animate={{ opacity: 1, transform: 'translateX(0px)' }} transition={{ type: 'spring', duration: 0.7, bounce: 0.2, delay: 1.3 + k * 0.06 }}><Avatar a={v.avatar} taille={Math.min(h * 0.62, 78, 980 / x.votants.length - 18)} /></motion.span>
                   })}
                 </div>
               </div>
-              <span className="w-[190px] text-right text-[72px] leading-none font-black"><Pourcent v={x.pct} /></span>
+              <span className="w-[190px] shrink-0 text-right text-[72px] leading-none font-black"><Pourcent v={x.pct} /></span>
             </Entree>
           )
         })}
@@ -214,7 +220,7 @@ function Liste({ e }: { e: Etat }) {
         <Pepin humeur="malin" taille={440} />
         <h1 className="text-center text-[110px] leading-[0.95] font-black text-white">À la barre</h1>
       </div>
-      <motion.div className="absolute top-1/2 right-24 grid w-[960px] gap-6"
+      <motion.div data-pose={d.length < 6 ? undefined : ''} className="absolute top-1/2 right-24 grid w-[960px] gap-6"
         initial={{ transform: calme || d.length < 6 ? 'translateY(-50%)' : 'translateY(-100%)' }} animate={{ transform: d.length < 6 ? 'translateY(-50%)' : 'translateY(0%)' }}
         transition={{ duration: 2 + d.length * 0.5, ease: 'linear' }} style={d.length < 6 ? undefined : { top: 540 }}>
         {d.map(({ joueur }, i) => {
@@ -249,7 +255,7 @@ function Defense({ e }: { e: Etat }) {
         <motion.div initial={{ transform: 'scale(0.7)', opacity: 0 }} animate={{ transform: 'scale(1)', opacity: 1 }} transition={{ type: 'spring', duration: 0.7, bounce: 0.35 }}>
           <div className={s === 0 ? 'tremble' : ''}><Avatar a={j.avatar} taille={360} /></div>
         </motion.div>
-        <motion.h1 className="text-center leading-none font-black" style={{ fontSize: j.prenom.length > 9 ? 170 : 220 }} initial={{ opacity: 0, transform: 'translateY(60px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ duration: 0.5, delay: 0.15, ease: [0.23, 1, 0.32, 1] }}>{j.prenom}</motion.h1>
+        <motion.h1 className="text-center leading-none font-black" style={{ fontSize: ajuster(j.prenom, c.mots.length ? 1150 : 1700, 210) }} initial={{ opacity: 0, transform: 'translateY(60px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ duration: 0.5, delay: 0.15, ease: [0.23, 1, 0.32, 1] }}>{j.prenom}</motion.h1>
         {s === 0 ? <span className="rounded-3xl bg-rouge px-10 py-3 text-[52px] font-black text-white">Temps écoulé</span>
           : c.defenses.length > 1 && <span className="text-[40px] font-black text-gris tabular-nums">{i + 1} / {c.defenses.length}</span>}
       </div>

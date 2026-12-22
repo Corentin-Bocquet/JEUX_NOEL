@@ -1,5 +1,5 @@
 export type AvatarT = { f: number; p: number; c: number; k: number; y: number; a: number; h: number }
-export type Jeu = 'croustille' | 'secrets' | 'killer' | 'mimes'
+export type Jeu = 'quiz' | 'croustille' | 'secrets' | 'killer' | 'mimes'
 export type Joueur = { id: string; prenom: string; avatar: AvatarT; absent: boolean }
 export type Question = { id: string; type: 'prefere' | 'capable'; texte: string; a: string | null; b: string | null }
 export type Camp = { cle: string; n: number; pct: number; votants: string[] }
@@ -25,6 +25,25 @@ export type VueQuiz = {
   repartition: Record<string, number> | null
   classement: LigneScore[] | null
 }
+export type FormatQuiz = 'choix' | 'vraifaux' | 'curseur'
+export type VueGrandQuiz = {
+  manche: number | null
+  type: FormatQuiz | null
+  texte: string | null
+  double: boolean
+  numero: number
+  restantes: number
+  nombre: number
+  options: string[] | null
+  mini: number | null
+  maxi: number | null
+  unite: string | null
+  repondu: string[]
+  bonne: number | null
+  repartition: Record<string, number> | null
+  valeurs: { id: string; v: number }[] | null
+  classement: LigneScore[] | null
+}
 export type Annonce = { id: number; type: 'elimine' | 'retire' | 'victoire'; joueur: string; restants: number; age: number }
 export type VueKiller = {
   statut: 'en_cours' | 'fini'
@@ -48,6 +67,7 @@ export type Moi = {
   avatar: AvatarT
   vote: string | null
   reponse: { choix: string; juste?: boolean; points?: number } | null
+  quiz: { choix: number; juste?: boolean; points?: number } | null
   secrets: { id: string; texte: string }[]
   mime: string | null
   killer: {
@@ -60,11 +80,16 @@ export type Moi = {
 }
 export type AdminSecret = { id: string; texte: string | null; auteur: string | null; exemple: boolean; envoye: boolean; actif: boolean; joue: boolean }
 export type AdminQuestion = Question & { actif: boolean; jouee: boolean }
+export type AdminGrandQuiz = {
+  id: string; type: FormatQuiz; texte: string; options: string[] | null; bonne: number
+  mini: number | null; maxi: number | null; unite: string | null; double: boolean; actif: boolean; jouee: boolean
+}
 export type AdminJoueur = { id: string; prenom: string; avatar: AvatarT; rejoint: boolean; absent: boolean; vu: number | null }
 export type VueAdmin = {
   joueurs: AdminJoueur[]
   questions: AdminQuestion[]
   secrets: AdminSecret[]
+  quiz: AdminGrandQuiz[]
   demandes: { id: number; chasseur: string; cible: string; mission: string; statut: string }[]
 }
 export type Etat = {
@@ -79,6 +104,7 @@ export type Etat = {
   durees: { vote: number; defense: number; reponse: number; mime: number }
   ordre: Jeu[]
   joueurs: Joueur[]
+  quiz: VueGrandQuiz | null
   croustille: VueCroustille | null
   secrets: VueQuiz | null
   killer: VueKiller | null

@@ -1,12 +1,12 @@
 // Le petit malin de la soirée : il ouvre la console et tente de tricher.
-import { admin, attendre, bilan, CODE, hote, inscrire, lancer, page, rpc, TEL, verifier } from './outils.mjs'
+import { admin, attendre, bilan, CODE, faux, hote, inscrire, lancer, page, rpc, TEL, verifier } from './outils.mjs'
 const nav = await lancer()
 const tel = await page(nav, 'hôte', 'admin', TEL)
 await hote(tel)
 await admin(tel, 'reset', { confirmation: 'EFFACER', tout: true })
 const noms = ['Ana', 'Bob', 'Cléo', 'Dan', 'Eve']
 const J = await Promise.all(noms.map((n) => page(nav, n, 'play', TEL)))
-await Promise.all(J.map((p, i) => inscrire(p, noms[i])))
+const codes = await Promise.all(J.map((p, i) => inscrire(p, noms[i])))
 const [ana, bob, cleo, dan, eve] = J
 const etat = (p, vue = 'play') => rpc(p, 'jn_etat', { p_vue: vue })
 const id = {}
@@ -18,7 +18,7 @@ const http = (p, chemin, o = {}) => p.evaluate(async ([c, { url, cle }, o]) => {
   const r = await fetch(url + c, { ...o, headers: { apikey: cle, authorization: `Bearer ${o.anon ? cle : s.access_token}`, 'content-type': 'application/json', ...o.h } })
   return { code: r.status, corps: await r.text() }
 }, [chemin, p.srv, o])
-for (const t of ['votes', 'secrets', 'killer_cartes', 'joueurs', 'partie', 'admins']) {
+for (const t of ['votes', 'secrets', 'killer_cartes', 'joueurs', 'partie', 'admins', 'quiz_questions', 'quiz_reponses', 'quiz_scores']) {
   const a = await http(ana, `/rest/v1/${t}?select=*`)
   const b = await http(ana, `/rest/v1/${t}?select=*`, { h: { 'accept-profile': 'jeux' } })
   verifier(`table ${t} inaccessible`, a.code >= 400 && b.code >= 400, `${a.code} ${b.code}`)
@@ -27,7 +27,7 @@ verifier('compteur public non modifiable', (await http(ana, '/rest/v1/jn_pulse?i
 verifier('sans session, aucune fonction', (await http(ana, '/rest/v1/rpc/jn_etat', { method: 'POST', body: '{"p_vue":"play"}', anon: true })).code >= 400)
 
 console.log('\nTélécommande')
-for (const [a, x] of [['suite', {}], ['reset', { confirmation: 'EFFACER', tout: true }], ['secret.voir', {}], ['killer.retirer', { id: id.Bob }]]) verifier(`« ${a} » refusé à un invité`, (await admin(ana, a, x)).erreur === 'Accès refusé.')
+for (const [a, x] of [['suite', {}], ['reset', { confirmation: 'EFFACER', tout: true }], ['secret.voir', {}], ['killer.retirer', { id: id.Bob }], ['gq.rejouer', {}], ['gq.supprimer', { id: 'K01' }], ['gq.podium', {}]]) verifier(`« ${a} » refusé à un invité`, (await admin(ana, a, x)).erreur === 'Accès refusé.')
 verifier('la vue hôte ne donne rien à un invité', (await etat(ana, 'admin')).admin === null)
 
 console.log('\nÇa croustille')
@@ -77,6 +77,34 @@ const gain = (n) => e.secrets.classement.find((l) => l.id === id[n]).gain
 verifier('bonne réponse payée, réponse changée ignorée, auteur à zéro', gain('Ana') >= 500 && gain('Bob') === 0 && gain('Dan') === 0, `${gain('Ana')} ${gain('Bob')} ${gain('Dan')}`)
 await admin(tel, 'lobby')
 
+console.log('\nGrand quiz')
+for (const f of ['etat_base', 'admin_base', 'gq_question', 'vue_gq']) verifier(`fonction interne ${f} inaccessible`, (await http(ana, `/rest/v1/rpc/${f}`, { method: 'POST', body: '{}' })).code >= 400 && (await http(ana, `/rest/v1/rpc/${f}`, { method: 'POST', body: '{}', h: { 'content-profile': 'jeux' } })).code >= 400)
+await admin(tel, 'lancer', { jeu: 'quiz' })
+await admin(tel, 'suite')
+verifier('pendant le décompte : pas de question en avance', !(await etat(ana)).quiz.texte)
+await admin(tel, 'suite')
+e = await etat(ana)
+verifier('pendant la lecture : ni choix ni bonne réponse', e.phase === 'question' && !e.quiz.options && e.quiz.bonne === null)
+verifier('répondre avant l\'ouverture est refusé', !(await rpc(ana, 'jn_quiz_repondre', { p_manche: e.quiz.manche, p_choix: 0 })).ok)
+await admin(tel, 'suite')
+e = await etat(ana)
+m = e.quiz.manche
+const vraie = (await etat(tel, 'admin')).admin.quiz.find((x) => x.texte === e.quiz.texte)
+const [ok, ko] = vraie.type === 'curseur' ? [vraie.bonne, vraie.mini] : [vraie.bonne, (vraie.bonne + 1) % vraie.options.length]
+for (const vue of ['play', 'tv', 'admin']) { const x = await etat(ana, vue); verifier(`bonne réponse absente de la vue ${vue} d'un invité`, x.quiz.bonne === null && x.quiz.repartition === null && x.quiz.valeurs === null && !x.admin) }
+verifier('réponse hors limites refusée', !(await rpc(ana, 'jn_quiz_repondre', { p_manche: m, p_choix: 99999 })).ok && !(await rpc(ana, 'jn_quiz_repondre', { p_manche: m, p_choix: -99999 })).ok)
+await rpc(ana, 'jn_quiz_repondre', { p_manche: m, p_choix: ok })
+verifier('sa propre réponse ne dit pas si elle est juste', !('juste' in (await etat(ana)).moi.quiz) && !('points' in (await etat(ana)).moi.quiz))
+await rpc(bob, 'jn_quiz_repondre', { p_manche: m, p_choix: ko })
+await rpc(bob, 'jn_quiz_repondre', { p_manche: m, p_choix: ok })
+await admin(tel, 'suite')
+e = await etat(ana)
+const gq = (n) => e.quiz.classement.find((l) => l.id === id[n])?.gain ?? 0
+verifier('juste payé, réponse changée ignorée', gq('Ana') >= 500 && gq('Bob') === 0, `${gq('Ana')} ${gq('Bob')}`)
+verifier('répondre après la clôture est refusé', !(await rpc(cleo, 'jn_quiz_repondre', { p_manche: m, p_choix: ok })).ok)
+await admin(tel, 'lobby')
+await admin(tel, 'gq.rejouer')
+
 console.log('\nKiller')
 await admin(tel, 'killer.lancer')
 const [a, b] = [await etat(ana), await etat(bob)]
@@ -97,9 +125,9 @@ console.log('\nCodes')
 const voleur = await page(nav, 'voleur', 'play', TEL)
 await attendre(() => voleur.evaluate(() => localStorage.getItem('jeux-noel')))
 let dernier
-for (let i = 0; i < 8; i++) dernier = await rpc(voleur, 'jn_retrouver', { p_prenom: 'Ana', p_code: String(5000 + i) })
+for (let i = 0; i < 8; i++) dernier = await rpc(voleur, 'jn_retrouver', { p_prenom: 'Ana', p_code: faux(codes[0]) })
 verifier('code à 4 chiffres : bloqué après 6 essais', /Trop d'essais/.test(dernier.erreur))
-verifier('même avec le bon code ensuite', !(await rpc(voleur, 'jn_retrouver', { p_prenom: 'Ana', p_code: '1234' })).ok)
+verifier('même avec le bon code ensuite', !(await rpc(voleur, 'jn_retrouver', { p_prenom: 'Ana', p_code: codes[0] })).ok)
 for (let i = 0; i < 8; i++) dernier = await rpc(voleur, 'jn_admin_entrer', { p_code: String(100000 + i) })
 verifier('code de l\'hôte : bloqué après 6 essais', /Trop d'essais/.test(dernier.erreur))
 verifier('le vrai hôte n\'est pas bloqué', (await rpc(eve, 'jn_admin_entrer', { p_code: CODE })).ok)

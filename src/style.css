@@ -93,15 +93,26 @@ h1, h2, h3, p { text-wrap: balance; }
   filter: drop-shadow(0 0.06em 0 var(--color-bleu-f));
 }
 
+/* Curseur du quiz : un pouce énorme, facile à attraper à tout âge. */
+.curseur { appearance: none; width: 100%; height: 72px; background: none; touch-action: pan-y; margin: 0; }
+.curseur::-webkit-slider-runnable-track { height: 22px; border-radius: 99px; background: linear-gradient(90deg, #1cb0f6, #58cc02 50%, #ff9600); }
+.curseur::-moz-range-track { height: 22px; border-radius: 99px; background: linear-gradient(90deg, #1cb0f6, #58cc02 50%, #ff9600); }
+.curseur::-webkit-slider-thumb { appearance: none; width: 64px; height: 64px; margin-top: -21px; border-radius: 50%; border: 7px solid #46a302; background: #fff; box-shadow: 0 5px 0 #377f02; }
+.curseur::-moz-range-thumb { width: 50px; height: 50px; border-radius: 50%; border: 7px solid #46a302; background: #fff; box-shadow: 0 5px 0 #377f02; }
+
 @keyframes flotte { 50% { transform: translateY(-4%); } }
 @keyframes cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
 @keyframes neige { from { transform: translate3d(0, -10vh, 0); } to { transform: translate3d(var(--dx), 110vh, 0); } }
 @keyframes pulse-doux { 50% { transform: scale(1.06); } }
 @keyframes tremble { 20%, 60% { transform: rotate(-3deg); } 40%, 80% { transform: rotate(3deg); } }
 @keyframes reflet { 0%, 60% { transform: translateX(-160%) skewX(-20deg); } 100% { transform: translateX(460%) skewX(-20deg); } }
+@keyframes balance { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+@keyframes lampe { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @keyframes rayons { to { transform: rotate(360deg); } }
 .flotte { animation: flotte 2.6s ease-in-out infinite; }
 .cligne { animation: cligne 4.2s infinite; transform-box: fill-box; transform-origin: center; }
+.balance { transform-origin: 50% 0; animation: balance 4s ease-in-out infinite; }
+.lampe { animation: lampe 2.5s ease-in-out infinite; }
 .pulse-doux { animation: pulse-doux 1s ease-in-out infinite; }
 .tremble { animation: tremble 500ms ease-in-out infinite; }
 .reflet { position: relative; overflow: hidden; }
@@ -110,7 +121,7 @@ h1, h2, h3, p { text-wrap: balance; }
   background: rgb(255 255 255 / 0.35); animation: reflet 3.4s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .flotte, .cligne, .pulse-doux, .tremble, .flocon, .rayons { animation: none !important; }
+  .flotte, .cligne, .pulse-doux, .tremble, .flocon, .rayons, .balance, .lampe { animation: none !important; }
   .flocon { display: none; }
   .reflet::after { display: none; }
 }

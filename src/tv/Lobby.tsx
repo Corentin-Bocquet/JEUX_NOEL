@@ -5,6 +5,7 @@ import type { Etat, Jeu } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Congere, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
+import { ReglesTv } from '../ui/Regles'
 
 export function Lobby({ e }: { e: Etat }) {
   const n = e.joueurs.length
@@ -26,7 +27,7 @@ export function Lobby({ e }: { e: Etat }) {
         <div className="absolute inset-x-16 top-14 flex items-center justify-between">
           <span className="text-[56px] font-black tabular-nums">{n} {n > 1 ? 'joueurs' : 'joueur'}</span>
           <div className="flex gap-3">
-            {e.ordre.map((j) => <span key={j} className="rounded-xl px-5 py-2.5 text-[24px] font-black text-white" style={{ background: JEUX[j].couleur, boxShadow: `0 5px 0 ${JEUX[j].tranche}` }}>{JEUX[j].nom.replace('Le quiz des ', '').replace(/^Les |^Le /, '')}</span>)}
+            {e.ordre.map((j) => <span key={j} className="rounded-xl px-5 py-2.5 text-[24px] font-black text-white" style={{ background: JEUX[j].couleur, boxShadow: `0 5px 0 ${JEUX[j].tranche}` }}>{JEUX[j].court}</span>)}
           </div>
         </div>
         {n === 0 && <div className="absolute inset-x-12 top-44 bottom-24 grid place-items-center"><Pepin humeur="dort" taille={480} /></div>}
@@ -48,17 +49,18 @@ export function Lobby({ e }: { e: Etat }) {
   )
 }
 
-export function Accueil({ jeu, n }: { jeu: Jeu; n: number }) {
+/** Avant chaque jeu : le titre, puis les règles en trois images. */
+export function Accueil({ jeu }: { jeu: Jeu }) {
   const j = JEUX[jeu]
   return (
-    <div className="absolute inset-0 grid place-items-center" style={{ background: j.couleur }}>
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-24 pb-10" style={{ background: j.couleur }}>
       <Neige n={34} />
-      <div className="relative grid justify-items-center gap-10">
-        <Pepin humeur={jeu === 'secrets' ? 'malin' : jeu === 'croustille' ? 'surpris' : 'fete'} taille={420} />
-        <h1 className="text-center text-[170px] leading-none font-black text-white">{j.nom}</h1>
-        <span className="rounded-full bg-white/25 px-10 py-4 text-[40px] font-black text-white">{n} {n > 1 ? 'joueurs' : 'joueur'}</span>
+      <div className="relative flex items-center gap-14">
+        <Pepin humeur={jeu === 'secrets' ? 'malin' : jeu === 'croustille' ? 'surpris' : 'fete'} taille={250} />
+        <h1 className="text-[150px] leading-none font-black text-white">{j.nom}</h1>
       </div>
-      <Congere hauteur={80} />
+      <div className="relative"><ReglesTv jeu={jeu} /></div>
+      <Congere hauteur={70} />
     </div>
   )
 }

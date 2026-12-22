@@ -1,5 +1,5 @@
-// Une soirée complète : 1 télé, 1 télécommande, 10 téléphones, les 4 jeux, et les pépins habituels.
-import { admin, attendre, bilan, cliche, hote, inscrire, lancer, NOMS, page, pause, rates, TEL, verifier } from './outils.mjs'
+// Une soirée complète : 1 télé, 1 télécommande, 10 téléphones, les 5 jeux, et les pépins habituels.
+import { admin, attendre, bilan, cliche, faux, hote, inscrire, lancer, NOMS, page, pause, rates, rpc, TEL, verifier } from './outils.mjs'
 
 const seulement = process.argv[2]?.split(',')
 const veut = (x) => !seulement || seulement.includes(x)
@@ -23,18 +23,9 @@ try {
   await J[0].getByRole('textbox').first().waitFor()
   await pause(400)
   await cliche(J[0], 'tel-01-prenom')
-  await J[0].getByPlaceholder('Ton prénom').fill(NOMS[0])
-  await J[0].getByRole('button', { name: 'Jouer', exact: true }).click()
-  await pause(400)
-  await cliche(J[0], 'tel-02-avatar')
-  await J[0].getByRole('button', { name: 'Continuer' }).click()
-  await J[0].getByLabel('Code', { exact: true }).fill('12')
-  await pause(400)
-  await cliche(J[0], 'tel-03-code')
-  await J[0].getByLabel('Code', { exact: true }).fill('1234')
-  await J[0].getByRole('button', { name: "C'est parti" }).click()
-  await J[0].getByText('tu es dedans').waitFor()
-  await Promise.all(J.slice(1).map((p, i) => inscrire(p, NOMS[i + 1])))
+  await J[0].getByRole('button', { name: "Changer d'avatar" }).click()
+  const codes = await Promise.all(J.map((p, i) => inscrire(p, NOMS[i])))
+  verifier('inscription : un prénom, un bouton, et le code de secours est affiché', await attendre(async () => (await J[0].locator('main').innerText()).replace(/\s+/g, ' ').includes(`Zoé, tu es dedans`) && (await J[0].getByText(codes[0]).isVisible())))
   verifier('10 joueurs inscrits et visibles sur la télé', await attendre(async () => (await Promise.all(NOMS.map((n) => tele.getByText(n, { exact: true }).count()))).every((x) => x > 0)))
   await pause(700)
   await cliche(tele, 'tv-02-lobby-plein')
@@ -53,20 +44,20 @@ try {
     J[4] = await page(nav, 'Emma', 'play', TEL)
     await J[4].getByRole('button', { name: 'Retrouver mon profil' }).click()
     await J[4].getByLabel('Ton prénom').fill('emma')
-    await J[4].getByLabel('Code', { exact: true }).fill('9999')
-    await J[4].getByRole('button', { name: 'Me revoilà' }).click()
+    await J[4].getByLabel('Code', { exact: true }).fill(faux(codes[4]))
     verifier('mauvais code refusé', await attendre(() => J[4].getByText('Prénom ou code incorrect').isVisible()))
     await cliche(J[4], 'tel-05-retrouver')
-    await J[4].getByLabel('Code', { exact: true }).fill('1234')
-    await J[4].getByRole('button', { name: 'Me revoilà' }).click()
+    await J[4].getByLabel('Code', { exact: true }).fill(codes[4])
     verifier('session perdue : profil retrouvé avec prénom et code', await attendre(() => J[4].getByText('Emma, tu es dedans').isVisible()))
     const autre = await page(nav, 'doublon', 'play', TEL)
     await autre.getByPlaceholder('Ton prénom').fill('ZOE')
     await autre.getByRole('button', { name: 'Jouer', exact: true }).click()
-    await autre.getByRole('button', { name: 'Continuer' }).click()
-    await autre.getByLabel('Code', { exact: true }).fill('5555')
-    await autre.getByRole('button', { name: "C'est parti" }).click()
-    verifier('prénom déjà pris : on propose de retrouver le profil', await attendre(() => autre.getByText('déjà dans la partie').isVisible()))
+    verifier('prénom déjà pris : on propose de retrouver le profil', await attendre(() => autre.getByText("C'est toi, ZOE ?").isVisible()))
+    await cliche(autre, 'tel-06-deja-pris')
+    await autre.getByRole('button', { name: 'Choisir un autre prénom' }).click()
+    await inscrire(autre, 'Zoé Bis')
+    verifier('et choisir un autre prénom marche du premier coup', await attendre(() => tele.getByText('Zoé Bis', { exact: true }).isVisible()))
+    await admin(tel, 'joueur.retirer', { id: (await rpc(autre, 'jn_etat', { p_vue: 'play' })).moi.id })
     await autre.context().close()
     // L'hôte lance puis arrête un jeu pendant qu'un invité écrit son secret.
     const champ = J[5].getByLabel('Mon secret')
@@ -302,11 +293,7 @@ try {
     await J[0].getByText('À qui est ce secret').waitFor()
     // Un retardataire arrive en plein quiz.
     const tard = await page(nav, 'Tardif', 'play', TEL)
-    await tard.getByPlaceholder('Ton prénom').fill('Tardif')
-    await tard.getByRole('button', { name: 'Jouer', exact: true }).click()
-    await tard.getByRole('button', { name: 'Continuer' }).click()
-    await tard.getByLabel('Code', { exact: true }).fill('1234')
-    await tard.getByRole('button', { name: "C'est parti" }).click()
+    await inscrire(tard, 'Tardif')
     const tuile = (p) => p.locator('main button[aria-pressed]')
     await attendre(async () => (await tuile(J[0]).count()) === 4, 9000)
     verifier('un retardataire entre directement dans la question', await attendre(async () => (await tuile(tard).count()) === 4))
@@ -352,6 +339,89 @@ try {
     await pause(500)
   }
 
+  if (veut('grandquiz')) {
+    partie('Grand quiz')
+    await tel.getByRole('button', { name: 'Le grand quiz' }).click()
+    await J[0].getByText('Juste et vite').waitFor()
+    await tel.getByRole('button', { name: '5', exact: true }).click()
+    await pause(2600)
+    await cliche(tele, 'tv-70-regles')
+    await cliche(tel, 'adm-12-quiz')
+    // Vrai déroulé : l'hôte appuie une fois, le décompte et l'ouverture des réponses se font seuls.
+    await suite("C'est parti")
+    await pause(900)
+    await cliche(tele, 'tv-71-decompte')
+    const etat = (p, vue = 'play') => rpc(p, 'jn_etat', { p_vue: vue })
+    await attendre(async () => (await etat(J[0])).phase === 'reponse', 14000)
+    verifier('décompte, question puis réponses s\'enchaînent sans toucher à rien', (await etat(J[0])).phase === 'reponse')
+    const totaux = Object.fromEntries(NOMS.map((n) => [n, 0]))
+    const vus = new Set()
+    let vite
+    for (let n = 1; n <= 5; n++) {
+      if (n > 1) { await suite(/^(Question suivante|Dernière question)$/); await suite('Ouvrir les réponses') }
+      const e = await attendre(async () => { const x = await etat(J[0]); return x.phase === 'reponse' && x.quiz.numero === n && x })
+      const q = (await etat(tel, 'admin')).admin.quiz.find((x) => x.texte === e.quiz.texte)
+      vus.add(q.type)
+      const repondre = async (p, juste) => {
+        if (q.type === 'curseur') {
+          const c = p.getByLabel('Ma réponse')
+          await c.waitFor()
+          await c.fill(String(juste ? q.bonne : q.mini))
+          return p.getByRole('button', { name: 'Valider' }).click()
+        }
+        return p.locator('main button[aria-pressed]').nth(juste ? q.bonne : (q.bonne + 1) % q.options.length).click()
+      }
+      await J[0].locator('main button[aria-pressed]').first().or(J[0].getByLabel('Ma réponse')).first().waitFor()
+      await repondre(J[0], true)
+      if (n === 1) { await pause(2500); await cliche(tele, 'tv-72-reponse'); await cliche(J[1], 'tel-70-reponse'); await cliche(tel, 'adm-13-quiz-reponse') }
+      await Promise.all(J.slice(1).map((p, i) => repondre(p, i % 2 === 0)))
+      const r = await attendre(async () => { const x = await etat(J[0]); return x.phase === 'resultat' && x })
+      if (n === 1) {
+        vite = r.quiz.classement
+        verifier('tout le monde a répondu : la révélation part seule', !!r)
+        await pause(1600); await cliche(tele, 'tv-73-resultat'); await cliche(J[0], 'tel-71-juste'); await cliche(J[2], 'tel-72-rate')
+      }
+      for (const l of r.quiz.classement) totaux[r.joueurs.find((j) => j.id === l.id).prenom] += l.gain
+      await suite(n < 5 ? 'Classement' : 'Podium')
+      if (n === 2) { await pause(1900); await cliche(tele, 'tv-74-classement'); await cliche(J[2], 'tel-73-rang') }
+    }
+    const pts = (n) => vite.find((l) => l.id === fiche[n]).gain
+    const fin = await etat(J[0])
+    const fiche = Object.fromEntries(fin.joueurs.map((j) => [j.prenom, j.id]))
+    verifier('le premier à répondre juste marque plus que les suivants', pts('Zoé') > pts('Noa') && pts('Noa') >= 500 && pts('Lina') === 0, `${pts('Zoé')} ${pts('Noa')} ${pts('Lina')}`)
+    verifier('podium après la dernière question, sans étape inutile', fin.phase === 'podium')
+    verifier('total = somme des gains, pour tout le monde', fin.quiz.classement.every((l) => l.total === totaux[fin.joueurs.find((j) => j.id === l.id).prenom]))
+    await pause(6500)
+    await cliche(tele, 'tv-75-podium')
+    await cliche(J[0], 'tel-74-podium')
+    verifier('le téléphone annonce le bon rang', await J[0].getByText('1er', { exact: true }).isVisible())
+    console.log(`  formats vus : ${[...vus].join(', ')}`)
+    await suite('Retour au lobby', { exact: true })
+    if (await tel.getByRole('dialog').count()) await tel.getByRole('dialog').getByRole('button', { name: 'Retour au lobby' }).click()
+    await tel.getByRole('heading', { name: 'On joue à quoi' }).waitFor()
+    // L'éditeur de questions, pour les trois formats.
+    await tel.getByRole('button', { name: 'Questions', exact: true }).click()
+    const creer = async (texte, format, remplir) => {
+      await tel.getByRole('button', { name: 'Ajouter' }).click()
+      await tel.getByRole('button', { name: format }).click()
+      await tel.getByLabel('Question du quiz').fill(texte)
+      await remplir()
+      await tel.getByRole('button', { name: 'Enregistrer' }).click()
+      await tel.getByRole('dialog').waitFor({ state: 'detached' })
+    }
+    await creer('Test à quatre réponses', '4 réponses', async () => { await tel.getByLabel('Réponse 1', { exact: true }).fill('Une'); await tel.getByLabel('Réponse 3', { exact: true }).fill('Trois'); await tel.getByRole('radio', { name: 'Bonne réponse : 3' }).click() })
+    await creer('Test vrai ou faux', 'Vrai / Faux', async () => { await tel.getByRole('radio', { name: 'Bonne réponse : 2' }).click() })
+    await creer('Test au curseur', 'Curseur', async () => { for (const [k, v] of [['Minimum', '0'], ['Maximum', '50'], ['Bonne réponse', '12'], ['Unité', 'kilos']]) await tel.getByLabel(k).fill(v) })
+    const neuves = (await etat(tel, 'admin')).admin.quiz.filter((x) => x.texte.startsWith('Test '))
+    const d = (t) => neuves.find((x) => x.type === t)
+    verifier('questions ajoutées dans les 3 formats, bonne réponse conservée', neuves.length === 3 && d('choix').options[d('choix').bonne] === 'Trois' && d('vraifaux').bonne === 1 && d('curseur').bonne === 12)
+    for (const x of neuves) await admin(tel, 'gq.supprimer', { id: x.id })
+    verifier('et supprimées', (await etat(tel, 'admin')).admin.quiz.length === 30)
+    await admin(tel, 'gq.rejouer')
+    await admin(tel, 'gq.nombre', { nombre: 10 })
+    await tel.getByRole('button', { name: 'Jeu', exact: true }).click()
+  }
+
   if (veut('mimes')) {
     partie('Mimes')
     await tel.getByRole('button', { name: 'Les mimes' }).click()
@@ -387,6 +457,7 @@ try {
   if (veut('admin')) {
     partie('Télécommande')
     await tel.getByRole('button', { name: 'Questions' }).click()
+    await tel.getByRole('tab', { name: 'Ça croustille' }).click()
     await pause(500)
     await cliche(tel, 'adm-08-questions')
     const ordre = async () => (await tel.locator('li').allInnerTexts()).map((x) => x.split('\n')[0])
@@ -406,6 +477,7 @@ try {
     verifier('question déplacée par glisser-déposer', apres[0] === avant[1] && apres.indexOf(avant[0]) > 0, `${apres.slice(0, 3)}`)
     await tel.reload()
     await tel.getByRole('button', { name: 'Questions' }).click()
+    await tel.getByRole('tab', { name: 'Ça croustille' }).click()
     await tel.locator('li').first().waitFor()
     verifier('ordre conservé après rechargement', (await ordre()).slice(0, 4).join() === apres.slice(0, 4).join())
     await tel.getByRole('switch').first().click()

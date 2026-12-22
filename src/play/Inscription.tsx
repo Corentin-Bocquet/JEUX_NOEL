@@ -1,95 +1,99 @@
-import { ArrowLeft } from '@phosphor-icons/react'
+import { ArrowLeft, DiceFive } from '@phosphor-icons/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { appeler } from '../lib/etat'
+import { noterCode } from '../lib/outils'
 import { Bouton, Entree, Neige } from '../ui/base'
-import { hasard } from '../ui/Avatar'
+import { Avatar, hasard } from '../ui/Avatar'
 import { Pepin } from '../ui/Pepin'
-import { EditeurAvatar } from './EditeurAvatar'
 
-export function Code({ v, changer, n = 4, valider, erreur }: { v: string; changer: (v: string) => void; n?: number; valider?: () => void; erreur?: boolean }) {
+function Code({ v, changer, valider, erreur }: { v: string; changer: (v: string) => void; valider?: () => void; erreur?: boolean }) {
   const r = useRef<HTMLInputElement>(null)
   return (
     <div className="relative mx-auto w-fit" onClick={() => r.current?.focus()}>
       <div className="flex gap-3" aria-hidden>
-        {Array.from({ length: n }, (_, i) => (
-          <span key={i} className={`grid place-items-center rounded-2xl border-[3px] font-black ${n > 4 ? 'h-14 w-11 text-2xl' : 'h-18 w-15 text-4xl'} ${erreur ? 'border-rouge bg-rouge-c' : v.length === i ? 'border-bleu bg-bleu-c' : 'border-trait bg-fond'}`}>{v[i] ?? ''}</span>
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className={`grid h-18 w-15 place-items-center rounded-2xl border-[3px] text-4xl font-black ${erreur ? 'border-rouge bg-rouge-c' : v.length === i ? 'border-bleu bg-bleu-c' : 'border-trait bg-fond'}`}>{v[i] ?? ''}</span>
         ))}
       </div>
-      <input ref={r} aria-label="Code" className="absolute inset-0 opacity-0" inputMode="numeric" autoComplete="off" autoFocus maxLength={n} value={v}
-        onChange={(e) => changer(e.target.value.replace(/\D/g, '').slice(0, n))} onKeyDown={(e) => e.key === 'Enter' && valider?.()} />
+      <input ref={r} aria-label="Code" className="absolute inset-0 opacity-0" inputMode="numeric" autoComplete="off" autoFocus maxLength={4} value={v} data-pose
+        onChange={(e) => changer(e.target.value.replace(/\D/g, '').slice(0, 4))} onKeyDown={(e) => e.key === 'Enter' && valider?.()} />
     </div>
   )
 }
 
+// Le code n'est jamais demandé à l'arrivée : l'appli le choisit, puis l'affiche dans « Moi ».
+const tirerCode = () => String(1000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 9000))
+
 export function Inscription() {
-  const [etape, setEtape] = useState<'prenom' | 'avatar' | 'code' | 'retrouver'>('prenom')
+  const calme = useReducedMotion()
+  const [retour, setRetour] = useState<null | 'demande' | 'pris'>(null)
   const [prenom, setPrenom] = useState('')
   const [avatar, setAvatar] = useState(hasard)
+  const [lancers, setLancers] = useState(0)
   const [code, setCode] = useState('')
   const [erreur, setErreur] = useState('')
   const [attente, setAttente] = useState(false)
-  const aller = (x: typeof etape) => { setErreur(''); setCode(''); setEtape(x) }
+  const nom = prenom.trim()
 
-  const envoyer = async () => {
-    if (attente || code.length !== 4) return
+  const entrer = async () => {
+    if (attente || !nom) return
     setAttente(true)
     setErreur('')
-    const r = etape === 'retrouver'
-      ? await appeler('jn_retrouver', { p_prenom: prenom, p_code: code })
-      : await appeler('jn_rejoindre', { p_prenom: prenom, p_avatar: avatar, p_code: code })
+    const neuf = tirerCode()
+    noterCode(neuf)
+    const r = await appeler('jn_rejoindre', { p_prenom: prenom, p_avatar: avatar, p_code: neuf })
     setAttente(false)
     if (r.ok) return
-    if (r.erreur === 'deja_pris') {
-      aller('retrouver')
-      setErreur('Ce prénom est déjà dans la partie.')
-    } else {
-      setCode('')
-      setErreur(r.erreur ?? 'Réessaie.')
-    }
+    if (r.erreur === 'deja_pris') { setCode(''); setRetour('pris') } else setErreur(r.erreur ?? 'Réessaie.')
   }
+  const retrouver = async (c = code) => {
+    if (attente || c.length !== 4 || !nom) return
+    setAttente(true)
+    setErreur('')
+    const r = await appeler('jn_retrouver', { p_prenom: prenom, p_code: c })
+    setAttente(false)
+    if (r.ok) noterCode(c)
+    else { setCode(''); setErreur(r.erreur ?? 'Réessaie.') }
+  }
+  const des = () => { navigator.vibrate?.(10); setAvatar(hasard()); setLancers((x) => x + 1) }
 
-  const rang = { prenom: 1, avatar: 2, code: 3, retrouver: 0 }[etape]
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col bg-white px-5" style={{ paddingTop: 'calc(16px + env(safe-area-inset-top, 0px))', paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}>
-      {etape === 'prenom' && <Neige n={14} />}
-      <div className="relative flex h-11 items-center gap-3">
-        {etape !== 'prenom' && <button aria-label="Retour" className="-ml-2 grid size-11 place-items-center text-gris" onClick={() => aller(etape === 'code' ? 'avatar' : 'prenom')}><ArrowLeft size={26} weight="bold" /></button>}
-        {rang > 0 && <div className="h-4 flex-1 overflow-hidden rounded-full bg-trait"><div className="h-full w-full rounded-full bg-vert transition-transform duration-500 ease-sortie" style={{ transform: `translateX(${(rang / 3 - 1) * 100}%)` }} /></div>}
-      </div>
-      <Entree key={etape} className="relative flex flex-1 flex-col">
-        {etape === 'prenom' && (
-          <form className="flex flex-1 flex-col" onSubmit={(e) => { e.preventDefault(); if (prenom.trim()) aller('avatar') }}>
-            <div className="grid flex-1 content-center justify-items-center gap-6">
-              <Pepin humeur="fete" taille={180} />
-              <h1 className="text-center text-4xl font-black">Les jeux de Noël</h1>
-              <input className="champ text-center text-2xl!" placeholder="Ton prénom" aria-label="Ton prénom" value={prenom} maxLength={14} autoComplete="given-name" enterKeyHint="next" onChange={(e) => setPrenom(e.target.value)} />
-            </div>
-            <div className="mt-6 grid gap-2">
-              <Bouton type="submit" disabled={!prenom.trim()}>Jouer</Bouton>
-              <Bouton type="button" ton="blanc" onClick={() => aller('retrouver')}>Retrouver mon profil</Bouton>
-            </div>
-          </form>
-        )}
-        {etape === 'avatar' && (
-          <>
-            <h1 className="my-4 text-center text-3xl font-black">{prenom.trim()}</h1>
-            <div className="flex-1"><EditeurAvatar a={avatar} changer={setAvatar} /></div>
-            <Bouton className="mt-5" onClick={() => aller('code')}>Continuer</Bouton>
-          </>
-        )}
-        {(etape === 'code' || etape === 'retrouver') && (
-          <>
-            <div className="grid flex-1 content-center justify-items-center gap-7">
-              <Pepin humeur={erreur ? 'surpris' : 'malin'} taille={150} />
-              <h1 className="text-center text-3xl font-black">{etape === 'code' ? 'Choisis ton code secret' : 'Retrouver mon profil'}</h1>
-              {etape === 'retrouver' && <input className="champ text-center text-xl!" placeholder="Ton prénom" aria-label="Ton prénom" value={prenom} maxLength={14} onChange={(e) => setPrenom(e.target.value)} />}
-              <Code v={code} changer={(v) => { setErreur(''); setCode(v) }} valider={envoyer} erreur={!!erreur && etape === 'retrouver' && !code} />
-              <p role="alert" className="min-h-6 text-center font-extrabold text-rouge-t">{erreur}</p>
-            </div>
-            <Bouton disabled={code.length !== 4 || !prenom.trim() || attente} onClick={envoyer}>{attente ? 'Un instant' : etape === 'code' ? 'C\'est parti' : 'Me revoilà'}</Bouton>
-          </>
-        )}
-      </Entree>
+    <div className="mx-auto flex min-h-dvh max-w-lg flex-col bg-white px-6" style={{ paddingTop: 'calc(16px + env(safe-area-inset-top, 0px))', paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}>
+      {!retour && <Neige n={14} />}
+      {retour ? (
+        <Entree key="retour" className="relative flex flex-1 flex-col">
+          <button aria-label="Retour" className="-ml-2 grid size-12 place-items-center text-gris" onClick={() => { setErreur(''); setRetour(null) }}><ArrowLeft size={28} weight="bold" /></button>
+          <div className="grid flex-1 content-center justify-items-center gap-7 py-4">
+            <Pepin humeur={erreur ? 'surpris' : 'malin'} taille={Math.min(130, Math.round(innerHeight * 0.14))} />
+            <h1 className="text-center text-3xl font-black">{retour === 'pris' ? `C'est toi, ${nom} ?` : 'Retrouver mon profil'}</h1>
+            {retour === 'demande' && <input className="champ text-center text-2xl!" placeholder="Ton prénom" aria-label="Ton prénom" value={prenom} maxLength={14} onChange={(e) => setPrenom(e.target.value)} />}
+            <div className="grid gap-3"><span className="text-center text-xl font-black text-gris">Ton code</span>
+              <Code v={code} changer={(v) => { setErreur(''); setCode(v); if (v.length === 4) void retrouver(v) }} valider={() => void retrouver()} erreur={!!erreur && !code} /></div>
+            <p role="alert" className="min-h-6 text-center text-lg font-extrabold text-rouge-t">{erreur}</p>
+          </div>
+          <div className="grid gap-3">
+            <Bouton disabled={code.length !== 4 || !nom || attente} onClick={() => void retrouver()}>{attente ? 'Un instant' : 'Me revoilà'}</Bouton>
+            {retour === 'pris' && <Bouton ton="blanc" onClick={() => { setPrenom(''); setErreur(''); setRetour(null) }}>Choisir un autre prénom</Bouton>}
+          </div>
+        </Entree>
+      ) : (
+        <form className="relative flex flex-1 flex-col" onSubmit={(e) => { e.preventDefault(); void entrer() }}>
+          <div className="grid flex-1 content-center justify-items-center gap-8 py-4">
+            <h1 className="text-center text-[38px] leading-none font-black">Les jeux de Noël</h1>
+            <button type="button" aria-label="Changer d'avatar" onClick={des} className="relative rounded-full">
+              <motion.span key={lancers} className="block" initial={lancers ? { transform: calme ? 'none' : 'scale(0.86) rotate(-10deg)' } : false} animate={{ transform: 'scale(1) rotate(0deg)' }} transition={{ type: 'spring', duration: 0.45, bounce: 0.4 }}><Avatar a={avatar} taille={184} /></motion.span>
+              <span className="absolute -right-1 bottom-1 grid size-14 place-items-center rounded-2xl border-4 border-white bg-violet-f text-white" data-pose><DiceFive size={32} weight="fill" /></span>
+            </button>
+            <input className="champ py-[18px]! text-center text-[26px]!" placeholder="Ton prénom" aria-label="Ton prénom" value={prenom} maxLength={14} autoComplete="given-name" autoCapitalize="words" enterKeyHint="go" onChange={(e) => { setErreur(''); setPrenom(e.target.value) }} />
+            {erreur && <p role="alert" className="text-center text-lg font-extrabold text-rouge-t">{erreur}</p>}
+          </div>
+          <div className="grid gap-3">
+            <Bouton type="submit" className="min-h-[72px]! text-[24px]!" disabled={!nom || attente}>{attente ? 'Un instant' : 'Jouer'}</Bouton>
+            <button type="button" className="min-h-12 text-[17px] font-extrabold text-bleu-t" onClick={() => { setErreur(''); setCode(''); setRetour('demande') }}>Retrouver mon profil</button>
+          </div>
+        </form>
+      )}
     </div>
   )
 }

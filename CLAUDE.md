@@ -14,11 +14,13 @@ React, Vite, TypeScript, Tailwind, Motion, Supabase gratuit, GitHub Pages. Tout 
 - `jn_etat(vue)` renvoie l'état filtré selon qui demande. `jn_pulse` prévient les écrans qu'il faut relire.
 - Les chronos avancent quand un écran relit l'état après l'échéance (`jeux.tic`). Il faut donc au moins un écran ouvert.
 - `etape` accompagne chaque action de l'hôte : un double appui ne saute jamais d'étape.
-- `src/tv`, `src/play`, `src/admin` : les trois écrans. `src/ui` : Pépin, avatars, boutons. `src/lib/etat.ts` : synchronisation.
+- Les 5 jeux : le grand quiz (`quiz`, migration 4), Ça croustille, le quiz des secrets, le Killer, les mimes. `jn_etat` et `jn_admin` enveloppent `jeux.etat_base` et `jeux.admin_base`.
+- `src/tv`, `src/play`, `src/admin` : les trois écrans. `src/ui` : Pépin, avatars, boules du Killer, règles en images, boutons. `src/lib/etat.ts` : synchronisation.
 - `src/config.ts` : adresse et clé publique de Supabase.
 
 ## Vérifier
 - `npm run build`
 - `CODE_HOTE=... BASE_URL=... npm run test:e2e` : soirée à 10 joueurs. **Efface les joueurs et les parties.**
 - `CODE_HOTE=... BASE_URL=... npm run test:securite` : tentatives de triche. Même avertissement.
+- `node tests/mise-en-page.mjs [écrans] [vues]` : chaque écran avec un faux serveur, à 3, 10 et 24 joueurs. Repère chevauchements, textes coupés, éléments collés. Ne touche pas à la base. `data-pose` marque une superposition voulue, `data-dessin` un dessin.
 - Regarder ensuite les captures dans `tests/captures/` (ignorées par git).

@@ -23,7 +23,7 @@ export default function Play() {
   useEveil()
   // Une nouvelle manche ramène tout le monde sur l'écran de jeu. Un retour au lobby, lui, ne déplace personne :
   // sinon la fenêtre « Mission réussie » ou le secret en cours d'écriture se ferment sous les doigts.
-  const manche = `${e?.jeu}${e?.croustille?.manche ?? e?.secrets?.manche ?? e?.mimes?.tour ?? ''}`
+  const manche = `${e?.jeu}${e?.croustille?.manche ?? e?.secrets?.manche ?? e?.quiz?.manche ?? e?.mimes?.tour ?? ''}`
   const inscrit = !!e?.moi
   useEffect(() => {
     if (!inscrit) setOnglet('jeu')
@@ -47,7 +47,7 @@ export default function Play() {
         {onglet === 'profil' && <Neige n={10} />}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={onglet} className="relative flex w-full flex-1 flex-col" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
-            {onglet === 'jeu' ? <Jeu e={e} moi={e.moi} /> : onglet === 'killer' ? <CarteKiller e={e} moi={e.moi} /> : <Profil e={e} moi={e.moi} />}
+            {onglet === 'jeu' ? <Jeu e={e} moi={e.moi} versMoi={() => setOnglet('profil')} /> : onglet === 'killer' ? <CarteKiller e={e} moi={e.moi} /> : <Profil e={e} moi={e.moi} />}
           </motion.div>
         </AnimatePresence>
       </main>
@@ -56,7 +56,7 @@ export default function Play() {
           const actif = onglet === id
           return (
             <button key={id} onClick={() => setOnglet(id)} aria-current={actif ? 'page' : undefined}
-              className={`relative flex h-14 flex-1 flex-col items-center justify-center rounded-2xl border-2 text-[12px] font-extrabold ${actif ? 'border-[#84D8FF] bg-bleu-c' : 'border-transparent'}`} style={{ color: actif ? c : '#6F6F6F' }}>
+              className={`relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 text-[14px] font-extrabold ${actif ? 'border-[#84D8FF] bg-bleu-c' : 'border-transparent'}`} style={{ color: actif ? c : '#6F6F6F' }}>
               <I size={27} weight={actif ? 'fill' : 'bold'} />{nom}
               {id === 'killer' && alerte && !actif && <span className="absolute top-1 right-[calc(50%-20px)] size-3 rounded-full border-2 border-white bg-rouge" />}
             </button>

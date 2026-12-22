@@ -51,14 +51,15 @@ export const rpc = (p, fonction, args = {}) => p.evaluate(async ([f, a, { url, c
   return r.json()
 }, [fonction, args, p.srv])
 
-export async function inscrire(p, prenom, code = '1234') {
+/** Inscription en un seul geste. Renvoie le code de secours, choisi par l'appli et relu à l'écran. */
+export async function inscrire(p, prenom) {
   await p.getByPlaceholder('Ton prénom').fill(prenom)
   await p.getByRole('button', { name: 'Jouer', exact: true }).click()
-  await p.getByRole('button', { name: 'Continuer' }).click()
-  await p.getByLabel('Code', { exact: true }).fill(code)
-  await p.getByRole('button', { name: "C'est parti" }).click()
-  await p.getByText('tu es dedans').waitFor({ timeout: 10000 })
+  await p.getByRole('button', { name: 'Moi', exact: true }).waitFor()
+  return p.evaluate(() => localStorage.getItem('jeux-noel-code'))
 }
+/** Un code à 4 chiffres forcément faux. */
+export const faux = (code) => String(1000 + ((Number(code) - 1000 + 1) % 9000))
 export async function hote(p) {
   await p.getByLabel("Code de l'hôte").fill(CODE)
   await p.getByRole('button', { name: 'Entrer' }).click()

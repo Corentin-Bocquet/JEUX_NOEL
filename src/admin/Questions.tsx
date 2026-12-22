@@ -2,7 +2,9 @@ import { PencilSimple, Play, Plus, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
 import type { AdminQuestion, Etat, VueAdmin } from '../lib/types'
 import { Bouton, Feuille, Plaque } from '../ui/base'
+import { JEUX } from '../lib/outils'
 import { agir } from './agir'
+import { GrandQuizAdmin } from './GrandQuiz'
 import { Bascule, Tri } from './Tri'
 
 type Brouillon = { id?: string; type: 'prefere' | 'capable'; texte: string; a: string; b: string }
@@ -30,6 +32,20 @@ function Editeur({ b, changer, fermer }: { b: Brouillon | null; changer: (b: Bro
 }
 
 export function Questions({ e, a }: { e: Etat; a: VueAdmin }) {
+  const [jeu, setJeu] = useState<'quiz' | 'croustille'>(e.jeu === 'croustille' ? 'croustille' : 'quiz')
+  const l = jeu === 'quiz' ? a.quiz : a.questions
+  return (
+    <div className="grid gap-5">
+      <div className="flex items-center gap-2"><h1 className="flex-1 text-3xl font-black">Questions</h1><Plaque clair="#D7FFB8" couleur="#2F6B02">{l.filter((q) => q.actif).length} / {l.length}</Plaque></div>
+      <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F0F0F0] p-1.5" role="tablist">
+        {(['quiz', 'croustille'] as const).map((k) => <button key={k} role="tab" aria-selected={jeu === k} onClick={() => setJeu(k)} className={`min-h-12 rounded-xl text-[17px] font-black ${jeu === k ? 'text-white' : 'text-gris'}`} style={{ background: jeu === k ? JEUX[k].couleur : 'transparent' }}>{k === 'quiz' ? 'Grand quiz' : JEUX[k].nom}</button>)}
+      </div>
+      {jeu === 'quiz' ? <GrandQuizAdmin a={a} /> : <Croustilles e={e} a={a} />}
+    </div>
+  )
+}
+
+function Croustilles({ e, a }: { e: Etat; a: VueAdmin }) {
   // Pendant un autre jeu, on ne peut pas lancer une question par erreur.
   const libre = e.jeu === 'lobby' || e.jeu === 'croustille'
   const [b, setB] = useState<Brouillon | null>(null)
@@ -37,12 +53,11 @@ export function Questions({ e, a }: { e: Etat; a: VueAdmin }) {
   const jouees = a.questions.filter((q) => q.jouee).length
   return (
     <div className="grid gap-4">
-      <div className="flex items-center gap-2"><h1 className="flex-1 text-3xl font-black">Questions</h1><Plaque clair="#D7FFB8" couleur="#2F6B02">{actives} / {a.questions.length}</Plaque></div>
       <div className="grid grid-cols-2 gap-2">
         <Bouton petit onClick={() => setB(VIDE)}><Plus weight="bold" />Ajouter</Bouton>
         <Bouton petit ton="blanc" onClick={() => agir('question.toutes', { actif: actives < a.questions.length })}>{actives < a.questions.length ? 'Tout activer' : 'Tout couper'}</Bouton>
       </div>
-      {jouees > 0 && <Bouton petit ton="blanc" onClick={() => agir('question.rejouer')}>Remettre les {jouees} déjà jouées</Bouton>}
+      {jouees > 0 && <Bouton petit ton="blanc" onClick={() => agir('question.rejouer')}>{jouees > 1 ? `Remettre les ${jouees} déjà jouées` : 'Remettre celle déjà jouée'}</Bouton>}
       <Tri<AdminQuestion> items={a.questions} cle={(q) => q.id} enregistrer={(ids) => agir('question.ordre', { ids })} rendre={(q) => (
         <>
           <button className={`min-w-0 flex-1 py-3 text-left leading-snug ${q.actif ? '' : 'text-gris'}`} onClick={() => setB({ id: q.id, type: q.type, texte: q.texte, a: q.a ?? '', b: q.b ?? '' })}>

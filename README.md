@@ -10,7 +10,7 @@
 - [ ] Ouvre la télécommande sur ton téléphone et entre ton code. Change-le dans Réglages si tu veux.
 - [ ] Joueurs : réserve les prénoms des invités (facultatif). Secrets : ajoute les tiens, supprime les exemples.
 - [ ] Envoie l'adresse Invités à tes proches : chacun crée son profil et dépose ses secrets dans l'onglet Moi. Tu ne les vois pas, tu peux donc jouer.
-- [ ] Questions : coupe celles qui fâchent, glisse les meilleures en haut.
+- [ ] Questions : deux listes, Grand quiz et Ça croustille. Coupe celles qui fâchent, glisse les meilleures en haut, ajoute les tiennes.
 - [ ] Fais une partie d'essai avec deux téléphones, puis Réglages, Tout remettre à zéro, « Votes, scores et Killer ».
 
 ## Une heure avant
@@ -21,6 +21,18 @@
 - [ ] Lance le Killer dès que tout le monde a scanné. Les retardataires jouent aux autres jeux, mais ne peuvent plus entrer dans la chasse.
 
 ## Pendant la soirée
+Pour entrer, un invité scanne, tape son prénom et appuie sur Jouer. C'est tout. Son code de secours s'affiche tout seul et reste dans l'onglet Moi.
+Chaque jeu s'ouvre sur ses règles en trois images : lis-les à voix haute, puis lance.
+Pas à l'aise avec le téléphone ? Deux personnes peuvent jouer ensemble sous un seul prénom, par exemple « Papi et Mamie ».
+
+| Jeu | Durée | Bon moment |
+|---|---|---|
+| Le grand quiz | 10 questions, environ 10 minutes | Pour commencer, tout le monde comprend |
+| Ça croustille | 3 à 5 minutes par question | Quand l'ambiance est lancée |
+| Le quiz des secrets | 1 minute par secret | Au dessert |
+| Les mimes | 1 minute par tour | Pour faire lever tout le monde |
+| Le Killer | Toute la soirée, en parallèle | À lancer dès que tout le monde a scanné |
+
 Le gros bouton de la télécommande fait toujours l'étape suivante. Un double appui ne saute rien.
 La maison ramène au lobby sans rien effacer.
 

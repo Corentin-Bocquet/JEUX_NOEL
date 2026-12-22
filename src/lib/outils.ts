@@ -2,32 +2,50 @@ import { useEffect, useRef, useState } from 'react'
 import { heure } from './etat'
 import type { Joueur, Jeu } from './types'
 
-export const JEUX: Record<Jeu, { nom: string; couleur: string; tranche: string; regles: string }> = {
+/** etapes : les règles en trois images, quelques mots chacune. regles : le détail, dans la bulle (i). */
+export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tranche: string; etapes: [string, string, string]; regles: string }> = {
+  quiz: {
+    nom: 'Le grand quiz',
+    court: 'Quiz',
+    couleur: '#46A302',
+    tranche: '#377F02',
+    etapes: ['Lis la question sur la télé', 'Réponds sur ton téléphone', 'Juste et vite : plus de points'],
+    regles:
+      'De 500 à 1000 points par bonne réponse, selon ta rapidité. Tu enchaînes les bonnes réponses : bonus à chaque fois. Avec le curseur, la vitesse ne compte pas : le plus proche gagne le plus.',
+  },
   croustille: {
     nom: 'Ça croustille',
-    couleur: '#FF9600',
-    tranche: '#DC7F00',
+    court: 'Croustille',
+    couleur: '#D96C00',
+    tranche: '#A85300',
+    etapes: ['Vote en secret', 'La minorité doit se défendre', '30 secondes, sans les mots interdits'],
     regles:
       'Tu préfères : la minorité se défend. Plus capable de : la personne la plus désignée se défend. Égalité : tout le monde y passe. Unanimité : personne. Chaque défense dure 30 secondes, sans prononcer les mots interdits.',
   },
   secrets: {
     nom: 'Le quiz des secrets',
+    court: 'Secrets',
     couleur: '#A35FD4',
     tranche: '#8446B5',
+    etapes: ['Un secret s\'affiche', 'Devine à qui il est', 'Juste et vite : plus de points'],
     regles:
       'À qui appartient ce secret ? Plus tu réponds vite et juste, plus tu marques : de 500 à 1000 points, avec un bonus quand tu enchaînes. L\'auteur du secret ne marque rien sur sa question.',
   },
   killer: {
     nom: 'Le Killer',
-    couleur: '#FF4B4B',
-    tranche: '#E02F2F',
+    court: 'Killer',
+    couleur: '#E02F2F',
+    tranche: '#B51F1F',
+    etapes: ['Reçois ta cible en secret', 'Fais-lui faire ta mission', 'Le dernier en jeu gagne'],
     regles:
       'Tu as une cible et une mission. Pousse ta cible à le faire sans qu\'elle se doute de rien. Si elle confirme, elle est éliminée et tu récupères sa cible et sa mission. Le dernier en jeu gagne.',
   },
   mimes: {
     nom: 'Les mimes',
-    couleur: '#1CB0F6',
-    tranche: '#1899D6',
+    court: 'Mimes',
+    couleur: '#1899D6',
+    tranche: '#1379AD',
+    etapes: ['Un joueur découvre le mot', 'Il mime, sans un bruit', 'Son équipe a 45 secondes'],
     regles: 'Deux équipes, 45 secondes par mime. Pas un mot, pas un bruit. Un point par mime trouvé par son équipe.',
   },
 }
@@ -46,6 +64,20 @@ export const EQUIPES = [
   { nom: 'Les Sapins', couleur: '#46A302', tranche: '#377F02', clair: '#D7FFB8' },
   { nom: 'Les Flocons', couleur: '#1899D6', tranche: '#1379AD', clair: '#DDF4FF' },
 ] as const
+
+/** Plus grande taille de texte qui tient dans la largeur : aucun prénom coupé, même à 14 lettres. */
+export const ajuster = (texte: string | undefined, largeur: number, max: number) =>
+  Math.min(max, Math.floor(largeur / (Math.max(3, texte?.length ?? 0) * 0.64)))
+
+/** Idem quand le texte peut passer à la ligne entre deux mots : seul le plus long compte. */
+export const ajusterMots = (texte: string | undefined, largeur: number, max: number) =>
+  Math.max(12, ajuster((texte ?? '').split(/[\s-]/).sort((a, b) => b.length - a.length)[0], largeur, max))
+
+/** Une seule taille pour tout un groupe de prénoms : une rangée aux lettres inégales fait brouillon. */
+export const tailleCommune = (noms: (string | undefined)[], largeur: number, max: number) => Math.min(max, ...noms.map((n) => ajusterMots(n, largeur, max)))
+
+/** Espaces insécables à la française : jamais un « ? » ou un guillemet seul à la ligne. */
+export const fr = (t: string | null | undefined) => (t ?? '').replace(/« /g, '«\u00a0').replace(/ ([»?!:;])/g, '\u00a0$1')
 
 export const trouver = (l: Joueur[], id: string | null | undefined) => l.find((j) => j.id === id)
 
@@ -107,3 +139,8 @@ export function useEveil() {
 }
 
 export const adressePlay = () => `${location.origin}${location.pathname}#/play`
+
+/* Le code de secours, gardé sur le téléphone pour pouvoir le réafficher. */
+const CLE_CODE = 'jeux-noel-code'
+export const noterCode = (c: string | null) => { try { if (c) localStorage.setItem(CLE_CODE, c); else localStorage.removeItem(CLE_CODE) } catch { /* stockage refusé */ } }
+export const monCode = () => { try { return localStorage.getItem(CLE_CODE) } catch { return null } }

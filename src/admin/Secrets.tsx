@@ -22,7 +22,7 @@ export function Secrets({ a }: { a: VueAdmin }) {
       <div className="grid gap-2">
         <Bouton petit ton="violet" onClick={() => setB({ texte: '', auteur: null })}><Plus weight="bold" />Ajouter</Bouton>
         {exemples > 0 && <Bouton petit ton="blanc" onClick={() => agir('secret.exemples')}><Trash weight="bold" />Supprimer les {exemples} exemples</Bouton>}
-        {joues > 0 && <Bouton petit ton="blanc" onClick={() => agir('secret.rejouer')}>Remettre les {joues} déjà joués</Bouton>}
+        {joues > 0 && <Bouton petit ton="blanc" onClick={() => agir('secret.rejouer')}>{joues > 1 ? `Remettre les ${joues} déjà joués` : 'Remettre celui déjà joué'}</Bouton>}
       </div>
       <Tri<AdminSecret> items={a.secrets} cle={(s) => s.id} enregistrer={(ids) => agir('secret.ordre', { ids })} rendre={(s) => (
         <>

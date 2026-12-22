@@ -1,6 +1,6 @@
 import { ArrowCounterClockwise, CaretRight, Check, Crosshair, Eye, HouseLine, Plus, Shuffle, Skull, Trophy, X } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
-import { EQUIPES, JEUX, trouver, useReste } from '../lib/outils'
+import { ajusterMots, EQUIPES, JEUX, trouver, useReste, fr } from '../lib/outils'
 import type { Etat, Jeu, VueAdmin } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Bouton, Feuille, Info, Plaque, type Ton } from '../ui/base'
@@ -96,11 +96,11 @@ function Croustille({ e }: { e: Etat }) {
   const j = trouver(e.joueurs, actif?.joueur)
   const place = 4 - c.mots.length
   return (
-    <div className="grid gap-4">
-      {q && e.phase !== 'accueil' && e.phase !== 'fin' && <div className="rounded-2xl bg-fond p-4 text-lg leading-tight font-black">{q.type === 'prefere' ? <>{q.a} <span className="text-orange-f">ou</span> {q.b}</> : q.texte}</div>}
+    <div className="grid grid-cols-1 gap-5">
+      {q && e.phase !== 'accueil' && e.phase !== 'fin' && <div className="rounded-2xl bg-fond p-4 text-lg leading-tight font-black">{q.type === 'prefere' ? <>{q.a} <span className="text-orange-f">ou</span> {q.b}</> : fr(q.texte)}</div>}
       {e.phase === 'vote' && <div className="flex items-center justify-between"><span className="text-4xl font-black tabular-nums">{c.votants.length}<span className="text-2xl text-gris"> / {presents.length}</span></span><Temps e={e} /></div>}
       {e.phase === 'defense' && j && <>
-        <div className="flex items-center gap-3"><Avatar a={j.avatar} taille={72} /><span className="min-w-0 flex-1 truncate text-3xl font-black">{j.prenom}</span><Temps e={e} /></div>
+        <div className="flex items-center gap-3"><Avatar a={j.avatar} taille={60} /><span className="min-w-0 flex-1 leading-[1.1] font-black" style={{ fontSize: ajusterMots(j.prenom, 100, 28) }}>{j.prenom}</span><Temps e={e} /></div>
         {suivant && place > 0 && (
           <div className="grid gap-2">
             <div className="flex items-center gap-1"><h3 className="font-black">Mots interdits</h3><Info texte="Un ou deux mots que le prochain défenseur n'aura pas le droit de prononcer. Quatre au maximum par question." /></div>
@@ -129,8 +129,8 @@ function Quiz({ e, a }: P) {
   const auteur = trouver(e.joueurs, s.auteur)
   const jouables = a.secrets.filter((x) => x.actif && !x.joue).length
   return (
-    <div className="grid gap-4">
-      {s.texte && e.phase !== 'accueil' && e.phase !== 'podium' && <div className="rounded-2xl bg-violet-c p-4 text-lg leading-tight font-black">{s.texte}</div>}
+    <div className="grid grid-cols-1 gap-5">
+      {s.texte && e.phase !== 'accueil' && e.phase !== 'podium' && <div className="rounded-2xl bg-violet-c p-4 text-lg leading-tight font-black">{fr(s.texte)}</div>}
       {e.phase === 'accueil' && <div className="flex justify-center"><Plaque clair="#F3E3FF" couleur="#8A3FC4" className="text-lg!">{jouables} secret{jouables > 1 ? 's' : ''}</Plaque></div>}
       {e.phase === 'reponse' && <div className="flex items-center justify-between"><span className="text-4xl font-black tabular-nums">{s.repondu.length}<span className="text-2xl text-gris"> / {presents.length}</span></span><Temps e={e} /></div>}
       {auteur && e.phase === 'resultat' && <div className="flex items-center gap-3"><Avatar a={auteur.avatar} taille={64} /><span className="text-2xl font-black">{auteur.prenom}</span></div>}
@@ -145,11 +145,39 @@ function Quiz({ e, a }: P) {
   )
 }
 
+const LONGUEURS = [5, 10, 15, 20]
+
+function GrandQuiz({ e, a }: P) {
+  const q = e.quiz!
+  const presents = e.joueurs.filter((j) => !j.absent)
+  const actives = a.quiz.filter((x) => x.actif).length
+  const finie = q.restantes === 0
+  return (
+    <div className="grid grid-cols-1 gap-5">
+      {q.texte && ['question', 'reponse', 'resultat'].includes(e.phase) && <div className="rounded-2xl bg-vert-c p-4 text-lg leading-tight font-black">{fr(q.texte)}</div>}
+      {e.phase === 'accueil' && (
+        <div className="grid gap-2.5"><h2 className="font-black">Combien de questions ?</h2>
+          <div className="grid grid-cols-4 gap-2">{LONGUEURS.map((n) => <Bouton key={n} petit className="text-xl!" ton={q.nombre === n ? 'vert' : 'blanc'} disabled={n > actives} aria-pressed={q.nombre === n} onClick={() => agir('gq.nombre', { nombre: n })}>{n}</Bouton>)}</div>
+        </div>
+      )}
+      {e.phase === 'reponse' && <div className="flex items-center justify-between"><span className="text-4xl font-black tabular-nums">{q.repondu.length}<span className="text-2xl text-gris"> / {presents.length}</span></span><Temps e={e} /></div>}
+      {e.phase === 'accueil' && <Suite e={e} nom="C'est parti" />}
+      {e.phase === 'depart' && <Suite e={e} nom="Première question" />}
+      {e.phase === 'question' && <Suite e={e} nom="Ouvrir les réponses" />}
+      {e.phase === 'reponse' && <Suite e={e} nom="Révéler" ton="bleu" />}
+      {e.phase === 'resultat' && <Suite e={e} nom={finie ? 'Podium' : 'Classement'} />}
+      {e.phase === 'classement' && <Suite e={e} nom={q.restantes === 1 ? 'Dernière question' : 'Question suivante'} />}
+      {e.phase === 'podium' && <Suite e={e} nom="Retour au lobby" />}
+      {(e.phase === 'classement' || e.phase === 'resultat') && !finie && <Bouton ton="blanc" onClick={() => agir('gq.podium', { etape: e.etape })}><Trophy weight="bold" />Finir maintenant</Bouton>}
+    </div>
+  )
+}
+
 function Mimes({ e }: { e: Etat }) {
   const m = e.mimes!
   const mimeur = trouver(e.joueurs, m.mimeur)
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-5">
       <div className="grid grid-cols-2 gap-3">
         {EQUIPES.map((q, i) => (
           <div key={q.nom} className="rounded-2xl p-3 text-center" style={{ background: q.clair }}>
@@ -157,7 +185,7 @@ function Mimes({ e }: { e: Etat }) {
           </div>
         ))}
       </div>
-      {mimeur && <div className="flex items-center gap-3"><Avatar a={mimeur.avatar} taille={64} /><span className="min-w-0 flex-1 truncate text-2xl font-black">{mimeur.prenom}</span>{e.phase === 'mime' && <Temps e={e} />}</div>}
+      {mimeur && <div className="flex items-center gap-3"><Avatar a={mimeur.avatar} taille={60} /><span className="min-w-0 flex-1 leading-[1.1] font-black" style={{ fontSize: ajusterMots(mimeur.prenom, 100, 26) }}>{mimeur.prenom}</span>{e.phase === 'mime' && <Temps e={e} />}</div>}
       {e.phase === 'resultat' && m.mot && <div className="rounded-2xl bg-fond p-4 text-center text-2xl font-black">{m.mot}</div>}
       {e.phase === 'accueil' && <Suite e={e} nom="Former les équipes" ton="bleu" />}
       {e.phase === 'equipes' && <><Suite e={e} nom="Premier mime" ton="bleu" /><Bouton ton="blanc" onClick={() => agir('mimes.melanger', { etape: e.etape })}><Shuffle weight="bold" />Mélanger</Bouton></>}
@@ -178,13 +206,13 @@ export function Telecommande({ e, a }: P) {
   const jeu = e.jeu
   const lancer = (j: Jeu) => agir('lancer', { jeu: j, etape: e.etape })
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       {jeu === 'lobby' ? (
         <>
           <div className="flex items-center gap-2"><h1 className="flex-1 text-3xl font-black">On joue à quoi ?</h1><Plaque clair="#D7FFB8" couleur="#2F6B02">{e.joueurs.filter((j) => !j.absent).length} joueurs</Plaque></div>
           <div className="grid gap-3">
             {e.ordre.filter((j) => j !== 'killer').map((j) => (
-              <button key={j} onClick={() => lancer(j)} className="relief flex min-h-20 items-center gap-3 rounded-3xl px-5 text-left text-2xl font-black text-white" style={{ background: j === 'croustille' ? '#D96C00' : j === 'mimes' ? '#1899D6' : '#A35FD4', ['--tranche' as string]: j === 'croustille' ? '#A85300' : j === 'mimes' ? '#1379AD' : '#8446B5', ['--prof' as string]: '6px' }}>
+              <button key={j} onClick={() => lancer(j)} className="relief flex min-h-20 items-center gap-3 rounded-3xl px-5 text-left text-2xl font-black text-white" style={{ background: JEUX[j].couleur, ['--tranche' as string]: JEUX[j].tranche, ['--prof' as string]: '6px' }}>
                 <span className="flex-1">{JEUX[j].nom}</span><CaretRight size={28} weight="bold" />
               </button>
             ))}
@@ -196,7 +224,7 @@ export function Telecommande({ e, a }: P) {
             <h1 className="min-w-0 text-2xl font-black">{JEUX[jeu].nom}</h1><Info texte={JEUX[jeu].regles} />
             {jeu !== 'killer' && !['fin', 'podium'].includes(e.phase) && <button aria-label="Retour au lobby" onClick={() => setQuitter(true)} className="ml-auto grid size-11 place-items-center text-gris"><HouseLine size={28} weight="bold" /></button>}
           </div>
-          {jeu === 'croustille' ? <Croustille e={e} /> : jeu === 'secrets' ? <Quiz e={e} a={a} /> : jeu === 'mimes' ? <Mimes e={e} /> : <Bouton ton="blanc" onClick={() => agir('lobby')}><ArrowCounterClockwise weight="bold" />Retour au lobby</Bouton>}
+          {jeu === 'quiz' ? <GrandQuiz e={e} a={a} /> : jeu === 'croustille' ? <Croustille e={e} /> : jeu === 'secrets' ? <Quiz e={e} a={a} /> : jeu === 'mimes' ? <Mimes e={e} /> : <Bouton ton="blanc" onClick={() => agir('lobby')}><ArrowCounterClockwise weight="bold" />Retour au lobby</Bouton>}
         </>
       )}
       <Killer e={e} a={a} />
