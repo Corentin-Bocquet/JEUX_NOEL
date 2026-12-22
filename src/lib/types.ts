@@ -1,4 +1,5 @@
-export type AvatarT = { f: number; p: number; c: number; k: number; y: number; a: number; h: number }
+/** e : le personnage est encore en création, l'invité n'a pas validé. */
+export type AvatarT = { f: number; p: number; c: number; k: number; y: number; a: number; h: number; e?: 1 }
 export type Jeu = 'quiz' | 'croustille' | 'secrets' | 'killer' | 'mimes'
 export type Joueur = { id: string; prenom: string; avatar: AvatarT; absent: boolean }
 export type Question = { id: string; type: 'prefere' | 'capable'; texte: string; a: string | null; b: string | null }

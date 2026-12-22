@@ -1,4 +1,4 @@
-import { ArrowsOut, CaretRight, Confetti, GearSix, HouseLine, Plus, Shuffle, Warning } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowsOut, CaretRight, Check, Confetti, GearSix, HouseLine, Plus, Shuffle, Warning, X } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { agir, Bulle } from '../admin/agir'
 import { fr, JEUX, trouver } from '../lib/outils'
@@ -52,7 +52,9 @@ function etapeSuivante(e: Etat): Action | null {
     if (e.phase === 'accueil') return presents < 2 ? { nom: 'Il faut 2 joueurs', bloque: true } : { nom: 'Former les équipes' }
     if (e.phase === 'equipes') return { nom: 'Premier mime' }
     if (e.phase === 'pret') return { nom: 'Lancer le chrono' }
-    if (e.phase === 'mime' || (e.phase === 'resultat' && e.mimes!.trouve === null)) return { nom: 'Trouvé', action: 'mimes.verdict', extra: { trouve: true } }
+    if (e.phase === 'roue') return { nom: 'Passer la roue', ton: 'bleu' }
+    // Trouvé ou pas : deux boutons de même poids, plus bas. La barre d'espace ne tranche jamais à la place de l'hôte.
+    if (e.phase === 'mime' || (e.phase === 'resultat' && e.mimes!.trouve === null)) return null
     if (e.phase === 'resultat') return { nom: 'Mime suivant', extra: { trouve: e.mimes!.trouve } }
     return retour
   }
@@ -71,6 +73,14 @@ export function Barre({ e }: { e: Etat }) {
   const [mots, setMots] = useState(['', ''])
   const gros = useRef<HTMLButtonElement>(null)
   useEffect(() => { setAtt(false); setMots(['', '']) }, [e.etape])
+  // Après le verdict, « Mime suivant » prend la place du bouton : un double clic ne doit pas l'atteindre.
+  const verdict = e.mimes?.trouve
+  useEffect(() => {
+    if (verdict == null) return
+    setAtt(true)
+    const t = setTimeout(() => setAtt(false), 700)
+    return () => clearTimeout(t)
+  }, [verdict])
   const s = etapeSuivante(e)
   const litige = e.admin?.demandes[0]
   const fermer = () => setFeuille(null)
@@ -126,12 +136,15 @@ export function Barre({ e }: { e: Etat }) {
           )}
           {[0, 1].slice(0, Math.max(0, place)).map((i) => <input key={i} className="champ w-36! min-w-0 py-2.5!" aria-label={`Mot interdit ${i + 1}`} placeholder="Mot interdit" maxLength={24} autoComplete="off" value={mots[i]} onChange={(x) => setMots(i === 0 ? [x.target.value, mots[1]] : [mots[0], x.target.value])} />)}
           {!!e.fin && ['vote', 'reponse', 'defense', 'mime'].includes(e.phase) && petit(<><Plus weight="bold" />15 s</>, 'rallonge')}
-          {e.jeu === 'croustille' && !['accueil', 'fin', 'bilan', 'defense'].includes(e.phase) && petit('Passer', 'croustille.question')}
+          {e.jeu === 'croustille' && !['accueil', 'fin', 'bilan', 'defense'].includes(e.phase) && !(e.phase === 'revelation' && !c!.defenses.length) && petit('Passer', 'croustille.question')}
           {e.jeu === 'quiz' && ['resultat', 'classement'].includes(e.phase) && e.quiz!.restantes > 0 && petit('Finir', 'gq.podium')}
           {e.jeu === 'secrets' && ['resultat', 'classement'].includes(e.phase) && e.secrets!.restants > 0 && petit('Finir', 'quiz.podium')}
           {e.jeu === 'mimes' && e.phase === 'equipes' && petit(<><Shuffle weight="bold" />Mélanger</>, 'mimes.melanger')}
           {e.jeu === 'mimes' && (e.phase === 'pret' || (e.phase === 'resultat' && e.mimes!.trouve !== null)) && petit('Finir', 'mimes.fin')}
-          {e.jeu === 'mimes' && (e.phase === 'mime' || (e.phase === 'resultat' && e.mimes!.trouve === null)) && petit('Raté', 'mimes.verdict', { trouve: false })}
+          {e.jeu === 'mimes' && e.phase === 'resultat' && e.mimes!.trouve !== null && petit(<><ArrowCounterClockwise weight="bold" />{e.mimes!.trouve ? 'En fait, pas trouvé' : 'En fait, trouvé'}</>, 'mimes.verdict', { trouve: !e.mimes!.trouve })}
+          {e.jeu === 'mimes' && (e.phase === 'mime' || (e.phase === 'resultat' && e.mimes!.trouve === null)) && [false, true].map((x) => (
+            <Bouton key={String(x)} plein={false} ton={x ? 'vert' : 'rouge'} className="min-w-52 shrink-0 text-[19px]! whitespace-nowrap" onClick={() => agir('mimes.verdict', { etape: e.etape, trouve: x })}>{x ? <Check weight="bold" size={24} /> : <X weight="bold" size={24} />}{x ? 'Trouvé' : 'Pas trouvé'}</Bouton>
+          ))}
           {e.jeu === 'killer' && e.killer?.statut === 'en_cours' && <Bouton petit plein={false} ton="blanc" onClick={() => setFeuille('killer')}>Arrêter</Bouton>}
           {s && <Bouton ref={gros} plein={false} ton={s.ton} disabled={att || s.bloque} className="min-w-64 shrink-0 text-[19px]! whitespace-nowrap" onClick={avancer}>{s.nom}{!s.bloque && <CaretRight weight="bold" size={22} />}</Bouton>}
           <Icone nom="Plein écran" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {})}><ArrowsOut size={26} weight="bold" /></Icone>

@@ -51,10 +51,13 @@ export const rpc = (p, fonction, args = {}) => p.evaluate(async ([f, a, { url, c
   return r.json()
 }, [fonction, args, p.srv])
 
-/** Inscription en un seul geste. Renvoie le code de secours, choisi par l'appli et relu à l'écran. */
+/** Prénom, puis personnage. Renvoie le code de secours, choisi par l'appli et relu à l'écran. */
 export async function inscrire(p, prenom) {
   await p.getByPlaceholder('Ton prénom').fill(prenom)
   await p.getByRole('button', { name: 'Jouer', exact: true }).click()
+  // Un profil retrouvé, ou une arrivée en plein jeu, passe directement au jeu.
+  await p.getByRole('button', { name: "C'est moi !" }).or(p.getByRole('button', { name: 'Moi', exact: true })).first().waitFor()
+  if (await p.getByRole('button', { name: "C'est moi !" }).count()) await p.getByRole('button', { name: "C'est moi !" }).click()
   await p.getByRole('button', { name: 'Moi', exact: true }).waitFor()
   return p.evaluate(() => localStorage.getItem('jeux-noel-code'))
 }

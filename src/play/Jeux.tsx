@@ -1,12 +1,13 @@
 import { CheckCircle, Fire, HandPalm, Microphone, Play as IconePlay, Prohibit, Television, XCircle } from '@phosphor-icons/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { appeler } from '../lib/etat'
-import { ajusterMots, COTES, EQUIPES, JEUX, monCode, SUSPENSE, trouver, useApres, useReste, fr } from '../lib/outils'
+import { ajusterMots, COTES, elus, EQUIPES, JEUX, monCode, SUSPENSE, SUSPENSE_ELU, trouver, useApres, useReste, fr } from '../lib/outils'
 import type { Etat, Jeu as NomJeu, Joueur, Moi } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Bouton, Entree, Info, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { ReglesTel } from '../ui/Regles'
+import { MonAvatar } from './EditeurAvatar'
 import { Fin, GrandQuizTel, Rang } from './GrandQuiz'
 
 type P = { e: Etat; moi: Moi }
@@ -76,6 +77,7 @@ function Visages({ joueurs, choix, choisir, fige }: { joueurs: Joueur[]; choix: 
 function Croustille({ e, moi }: P) {
   const c = e.croustille!
   const q = c.question
+  const nomme = useApres(e.debut, SUSPENSE_ELU + 500)
   const { choix, choisir, erreur } = useChoix(c.manche, moi.vote, (x) => appeler('jn_voter', { p_manche: c.manche, p_choix: x }))
 
   if (!q) return <Calme humeur="malin"><Titre>{JEUX.croustille.nom}</Titre></Calme>
@@ -109,6 +111,8 @@ function Croustille({ e, moi }: P) {
     )
   }
 
+  if (q.type === 'capable' && e.phase === 'revelation') return <Elu e={e} moi={moi} nomme={nomme} />
+
   const rang = c.defenses.findIndex((d) => d.joueur === moi.id)
   const mienne = c.defenses[rang]
   if (e.phase === 'defense' && mienne?.statut === 'en_cours') return <MaDefense e={e} />
@@ -127,6 +131,25 @@ function Croustille({ e, moi }: P) {
   }
   const actif = trouver(e.joueurs, c.defenses.find((d) => d.statut === 'en_cours')?.joueur)
   return <Calme humeur="malin">{actif && <Titre>{actif.prenom} se défend</Titre>}{mots}</Calme>
+}
+
+/** « Qui est le plus... » : la télé d'abord, puis chacun voit qui est désigné. Personne n'a à se défendre. */
+function Elu({ e, moi, nomme }: P & { nomme: boolean }) {
+  const { ids, voix } = elus(e.croustille!.resultat)
+  if (!voix) return <Calme humeur="dort"><Titre>Personne n'a voté</Titre></Calme>
+  if (!nomme) return <Calme humeur="surpris"><Titre>Regarde la télé</Titre></Calme>
+  const l = ids.map((id) => trouver(e.joueurs, id)).filter((j) => !!j)
+  const pour = <span className="rounded-2xl bg-orange-c px-5 py-2.5 text-2xl leading-none font-black text-[#8A4B00] tabular-nums">{voix} voix</span>
+  return (
+    <div className="absolute inset-0 grid place-items-center overflow-hidden px-6">
+      <Neige n={12} />
+      <Entree className="relative grid justify-items-center gap-6 text-center">
+        <span className="flex justify-center -space-x-5">{(ids.includes(moi.id) ? l.filter((j) => j.id === moi.id) : l.slice(0, 3)).map((j) => <span key={j.id} className="rounded-full border-4 border-white"><Avatar a={j.avatar} taille={l.length > 1 && !ids.includes(moi.id) ? 112 : 170} /></span>)}</span>
+        <Titre>{ids.includes(moi.id) ? (ids.length > 1 ? 'Tu es dans le lot' : "C'est toi !") : l.length > 3 ? `${l.length} ex aequo` : l.map((j) => j.prenom).join(l.length > 2 ? ', ' : ' et ')}</Titre>
+        {pour}
+      </Entree>
+    </div>
+  )
 }
 
 function MaDefense({ e }: { e: Etat }) {
@@ -190,14 +213,18 @@ function Mimes({ e, moi }: P) {
   const [occupe, setOccupe] = useState(false)
   useEffect(() => setOccupe(false), [e.etape])
 
-  if (m.mimeur === moi.id && moi.mime && (e.phase === 'pret' || e.phase === 'mime')) {
+  // La télé garde le suspense : personne ne sait qui passe avant que la roue s'arrête.
+  if (e.phase === 'roue') return <Calme humeur="surpris">{E && <span className="rounded-2xl px-5 py-2 text-3xl font-black text-white" style={{ background: E.couleur }}>{E.nom}</span>}<Titre>{m.equipe === eq ? 'Et si ça tombait sur toi ?' : 'La roue tourne'}</Titre></Calme>
+  const attend = e.phase === 'resultat' && m.trouve === null
+
+  if (m.mimeur === moi.id && moi.mime) {
     return (
       <div className="flex flex-1 flex-col gap-5 p-5" style={{ background: E?.clair }}>
         {e.phase === 'mime' && <Chrono e={e} duree={e.durees.mime} />}
         <div className="grid flex-1 content-center justify-items-center gap-5 text-center">
           <HandPalm size={64} weight="fill" style={{ color: E?.couleur }} />
-          <h1 className="text-5xl leading-tight font-black break-words">{moi.mime}</h1>
-          <span className="rounded-2xl bg-white px-5 py-2.5 text-xl leading-tight font-black text-gris">Fais-le deviner sans parler</span>
+          <h1 className={`${moi.mime.length > 34 ? 'text-4xl' : 'text-5xl'} leading-tight font-black break-words`}>{moi.mime}</h1>
+          <span className={`rounded-2xl px-5 py-2.5 text-xl leading-tight font-black ${attend ? 'bg-rouge-t text-white' : 'bg-white text-gris'}`}>{attend ? 'Temps écoulé' : 'Fais-le deviner sans parler'}</span>
         </div>
         {e.phase === 'pret' && <Bouton disabled={occupe} onClick={() => { setOccupe(true); void appeler('jn_mime_demarrer').then((r) => !r.ok && setOccupe(false)) }}><IconePlay weight="fill" />Je commence</Bouton>}
       </div>
@@ -207,7 +234,8 @@ function Mimes({ e, moi }: P) {
     <Calme humeur={e.phase === 'fin' ? 'fete' : 'content'}>
       {E && <span className="rounded-2xl px-5 py-2 text-3xl font-black text-white" style={{ background: E.couleur }}>{E.nom}</span>}
       {mimeur && (e.phase === 'pret' || e.phase === 'mime') && <><Titre>{m.equipe === eq ? `Que mime ${mimeur.prenom} ?` : `Chut, ${mimeur.prenom} mime`}</Titre><span className="text-xl leading-snug font-extrabold text-gris">{m.equipe === eq ? 'Crie ta réponse' : `C'est aux ${EQUIPES[(m.equipe ?? 1) - 1].nom.replace('Les ', '')} de deviner`}</span></>}
-      {e.phase === 'resultat' && m.mot && <Titre>{m.mot}</Titre>}
+      {attend && <Titre>Temps écoulé</Titre>}
+      {e.phase === 'resultat' && m.mot && <><Titre>{m.mot}</Titre><span className="rounded-2xl px-5 py-2.5 text-xl leading-none font-black text-white" style={{ background: m.trouve ? '#377F02' : '#C81E1E' }}>{m.trouve ? 'Trouvé' : 'Pas trouvé'}</span></>}
       {!E && !mimeur && <Titre>{JEUX.mimes.nom}</Titre>}
     </Calme>
   )
@@ -232,7 +260,7 @@ function Attente({ moi }: { moi: Moi }) {
     <div className="relative flex flex-1 flex-col overflow-hidden px-6 py-6">
       <Neige n={14} />
       <Entree className="relative grid flex-1 content-center justify-items-center gap-7 text-center">
-        <Avatar a={moi.avatar} taille={184} />
+        <MonAvatar moi={moi} taille={184} />
         <h1 className="text-[34px] leading-[1.12] font-black">{moi.prenom}, tu es dedans</h1>
         <span className="inline-flex items-center gap-3 rounded-2xl bg-vert-c px-5 py-3 text-xl leading-none font-black text-[#2F6B02]"><Television size={30} weight="fill" />Regarde la télé</span>
         {code && <span className="text-lg font-extrabold text-gris">Ton code : <b className="text-2xl font-black text-encre tabular-nums">{code}</b></span>}

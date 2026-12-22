@@ -1,16 +1,20 @@
+import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useState } from 'react'
 import type { AvatarT } from '../lib/types'
 
 export const FONDS = ['#58CC02', '#1CB0F6', '#FF4B4B', '#FF9600', '#CE82FF', '#FFC800', '#2B70C9', '#FF86D0', '#00CD9C', '#84D8FF']
 export const PEAUX = ['#FFD9C2', '#F6BE9A', '#E0A070', '#B97747', '#8A5230', '#5E3620']
 export const CHEVEUX = ['#2B2118', '#5B3A1E', '#A8652A', '#E8B04A', '#D9482B', '#C9C9C9', '#FF86D0', '#4B7BE5']
 export const PULLS = ['#D33131', '#2F8F3A', '#2B70C9', '#7A4FB5', '#F2A900', '#3C3C3C']
-export const NB = { c: 9, y: 8, a: 9 }
+export const NB = { c: 9, y: 8, a: 15 }
+/** Les décos dans l'ordre où on les propose : rien, puis Noël d'abord. */
+export const DECOS = [0, 1, 9, 10, 2, 7, 11, 14, 12, 5, 13, 3, 8, 4, 6]
 
 const nb = (v: unknown, max: number) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < max ? v : 0)
 
 export const hasard = (): AvatarT => {
   const r = (n: number) => Math.floor(Math.random() * n)
-  return { f: r(FONDS.length), p: r(PEAUX.length), c: r(NB.c), k: r(CHEVEUX.length), y: r(NB.y), a: r(NB.a), h: r(PULLS.length) }
+  return { f: r(FONDS.length), p: r(PEAUX.length), c: r(NB.c), k: r(CHEVEUX.length), y: r(NB.y), a: 1 + r(NB.a - 1), h: r(PULLS.length) }
 }
 
 // Têtes un peu carrées, aplats de couleur, une seule ombre : dessin original.
@@ -55,6 +59,15 @@ function Accessoire({ a }: { a: number }) {
     case 6: return <g><path d="M31 43h38c2 12-4 15-10 15-5 0-7-4-9-7-2 3-4 7-9 7-6 0-12-3-10-15z" fill="#2F2A26" /><path d="M37 47l5 5" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" /></g>
     case 7: return <g><path d="M27 34C30 14 42 5 50 2c8 3 20 12 23 32z" fill="#46A302" /><path d="M22 36l7-9 7 7 7-7 7 7 7-7 7 7 7-7 7 9z" fill="#FF4B4B" /><circle cx="50" cy="4" r="5" fill="#FFC800" /></g>
     case 8: return <g fill="#FF86D0"><path d="M66 24c-9-9-14-6-13 1 0 6 6 8 13 3zM68 24c9-9 14-6 13 1 0 6-6 8-13 3z" /><circle cx="67" cy="26" r="4" fill="#D94FA4" /></g>
+    // Le Père Noël en entier : bonnet et barbe.
+    case 9: return <g><path d="M27 48c-2 28 8 42 23 42s25-14 23-42c-2 7-6 10-11 10-4-4-9-4-12-1-3-3-8-3-12 1-5 0-9-3-11-10z" fill="#fff" /><path d="M44 66q6 5 12 0" stroke="#D98A8A" strokeWidth="3" fill="none" strokeLinecap="round" /><Accessoire a={1} /></g>
+    // Rodolphe : des bois et le nez qui brille.
+    case 10: return <g><Accessoire a={2} /><circle cx="50" cy="55" r="6.5" fill="#FF2E2E" /><circle cx="48" cy="53" r="2" fill="#fff" /></g>
+    case 11: return <g><path d="M50 1l12 14h-5l15 18H28l15-18h-5z" fill="#2F8F3A" stroke="#246E2D" strokeWidth="2" strokeLinejoin="round" /><circle cx="46" cy="19" r="2.8" fill="#FF4B4B" /><circle cx="56" cy="26" r="2.8" fill="#FFC800" /><circle cx="39" cy="28" r="2.8" fill="#84D8FF" /><path d="M50-6l2.4 5 5.4.6-4 3.8 1 5.4L50 6.2l-4.8 2.6 1-5.4-4-3.8 5.4-.6z" fill="#FFC800" /></g>
+    case 12: return <g><rect x="33" y="-1" width="34" height="30" rx="4" fill="#2F2A26" /><rect x="33" y="18" width="34" height="8" fill="#E02F2F" /><rect x="22" y="26" width="56" height="8" rx="4" fill="#2F2A26" /><path d="M60 20c5-6 10-5 11-1-3 4-7 4-11 1z" fill="#58CC02" /><circle cx="59" cy="21" r="3" fill="#FFC800" /></g>
+    case 13: return <g><path d="M24 46C22 22 36 14 50 14s28 8 26 32" stroke="#C81E1E" strokeWidth="5" fill="none" strokeLinecap="round" /><circle cx="24" cy="51" r="11" fill="#FF4B4B" /><circle cx="76" cy="51" r="11" fill="#FF4B4B" /><circle cx="22" cy="48" r="4" fill="#FF9C9C" /><circle cx="74" cy="48" r="4" fill="#FF9C9C" /></g>
+    // Une guirlande allumée autour de la tête.
+    case 14: return <g><path d="M25 33q8 8 13-1 6 8 12-1 6 9 12 1 6 9 13 1" stroke="#246E2D" strokeWidth="3.5" fill="none" strokeLinecap="round" />{['#FF4B4B', '#FFC800', '#1CB0F6', '#FF86D0', '#FF9600'].map((c, i) => <ellipse key={c} cx={27 + i * 11.5} cy={i % 2 ? 40 : 38} rx="4" ry="5.5" fill={c} />)}</g>
     default: return null
   }
 }
@@ -62,7 +75,7 @@ function Accessoire({ a }: { a: number }) {
 export function Avatar({ a, taille = 64, gris = false, cadre = true }: { a: Partial<AvatarT>; taille?: number; gris?: boolean; cadre?: boolean }) {
   const peau = PEAUX[nb(a.p, PEAUX.length)]
   const acc = nb(a.a, NB.a)
-  const chapeau = acc === 1 || acc === 5 || acc === 7
+  const chapeau = [1, 5, 7, 9, 11, 12].includes(acc)
   const c = nb(a.c, NB.c)
   return (
     <svg viewBox="0 0 100 100" width={taille} height={taille} aria-hidden style={{ flexShrink: 0, filter: gris ? 'grayscale(1) opacity(.45)' : undefined, borderRadius: cadre ? '50%' : 0 }}>
@@ -80,5 +93,23 @@ export function Avatar({ a, taille = 64, gris = false, cadre = true }: { a: Part
         <Accessoire a={acc} />
       </g>
     </svg>
+  )
+}
+
+// Une même frimousse par ligne, qui change de tenue : l'exemple vaut mieux qu'une consigne.
+const DEFILE: AvatarT[] = [
+  { f: 4, p: 1, c: 3, k: 3, y: 1, a: 1, h: 0 }, { f: 1, p: 4, c: 2, k: 0, y: 2, a: 10, h: 4 }, { f: 3, p: 0, c: 1, k: 5, y: 3, a: 9, h: 0 },
+  { f: 6, p: 2, c: 7, k: 1, y: 0, a: 11, h: 0 }, { f: 7, p: 3, c: 5, k: 6, y: 2, a: 14, h: 3 }, { f: 2, p: 5, c: 0, k: 0, y: 1, a: 12, h: 2 },
+  { f: 8, p: 1, c: 4, k: 4, y: 4, a: 7, h: 1 }, { f: 5, p: 0, c: 3, k: 7, y: 6, a: 13, h: 2 },
+]
+/** Un personnage qui change de tête toutes les deux secondes. */
+export function AvatarVivant({ taille, depart = 0, bord = 0 }: { taille: number; depart?: number; bord?: number }) {
+  const calme = useReducedMotion()
+  const [i, setI] = useState(depart)
+  useEffect(() => { const t = setInterval(() => setI((x) => x + 1), 1900 + depart * 130); return () => clearInterval(t) }, [depart])
+  return (
+    <motion.span key={i} className="block shrink-0 rounded-full" style={bord ? { border: `${bord}px solid #fff` } : undefined} initial={i === depart || calme ? false : { transform: 'scale(0.86) rotate(-7deg)' }} animate={{ transform: 'scale(1) rotate(0deg)' }} transition={{ type: 'spring', duration: 0.5, bounce: 0.45 }}>
+      <Avatar a={DEFILE[i % DEFILE.length]} taille={taille} />
+    </motion.span>
   )
 }

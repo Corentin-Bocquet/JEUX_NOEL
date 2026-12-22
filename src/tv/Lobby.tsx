@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { PencilSimple } from '@phosphor-icons/react'
 import { QRCodeSVG } from 'qrcode.react'
 import { agir } from '../admin/agir'
 import { adressePlay, JEUX } from '../lib/outils'
 import type { Etat, Jeu } from '../lib/types'
-import { Avatar } from '../ui/Avatar'
+import { Avatar, AvatarVivant } from '../ui/Avatar'
 import { Congere, Entree, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { ReglesTv, Vignette } from '../ui/Regles'
@@ -14,30 +15,41 @@ export function Lobby({ e, choisir }: { e: Etat; choisir: (id: string) => void }
   const hote = e.est_admin
   // Les avatars rapetissent quand la salle se remplit, sans jamais déborder.
   const taille = n <= 6 ? 190 : n <= 10 ? 150 : n <= 15 ? 112 : n <= 18 ? 92 : 80
+  const enCours = e.joueurs.filter((j) => j.avatar.e).length
   const chasse = e.killer?.statut === 'en_cours' ? e.killer.joueurs.filter((j) => j.vivant).length : 0
   return (
     <div className="absolute inset-0 flex" data-fond="linear-gradient(90deg, #58CC02 calc(50% - 280px * var(--k)), #fff 0)">
-      <div className="relative flex w-[680px] shrink-0 flex-col items-center justify-center gap-10 bg-vert">
+      <div className="relative flex w-[680px] shrink-0 flex-col items-center justify-center gap-9 bg-vert pb-8">
         <Neige n={18} />
         <h1 className="relative text-center text-[84px] leading-[0.95] font-black text-white">Les jeux<br />de Noël</h1>
         <div className="relative rounded-[44px] bg-white p-10" style={{ boxShadow: '0 12px 0 #46A302' }}>
           <Congere haut hauteur={46} />
           <QRCodeSVG value={adressePlay()} size={450} level="M" fgColor="#3C3C3C" />
         </div>
+        <div className="relative flex items-center gap-6">
+          <AvatarVivant taille={128} bord={7} />
+          <span className="text-[50px] leading-[1.05] font-black text-white">Scanne et crée<br />ton personnage</span>
+        </div>
         <Congere hauteur={60} bords="g" />
       </div>
       <div className="relative flex min-w-0 flex-1 flex-col bg-white px-12 pt-12 pb-20">
         <Neige n={22} />
-        <span className="text-[52px] leading-none font-black tabular-nums">{n} {n > 1 ? 'joueurs' : 'joueur'}</span>
+        <div className="relative flex h-[68px] items-center justify-between">
+          <span className="text-[52px] leading-none font-black tabular-nums">{n} {n > 1 ? 'joueurs' : 'joueur'}</span>
+          {enCours > 0 && <Entree className="flex items-center gap-4 rounded-2xl bg-violet-c px-6 py-3 text-[34px] leading-none font-black text-violet-t"><PencilSimple size={38} weight="fill" />{enCours} {enCours > 1 ? 'personnages' : 'personnage'} en création</Entree>}
+        </div>
         <div className="relative flex min-h-0 flex-1 flex-wrap content-center items-center justify-center gap-x-7 gap-y-5">
-          {n === 0 && <Pepin humeur="dort" taille={400} />}
+          {n === 0 && <span className="flex items-end gap-14"><AvatarVivant taille={230} depart={1} /><AvatarVivant taille={320} depart={3} /><AvatarVivant taille={230} depart={5} /></span>}
           <AnimatePresence>
             {e.joueurs.map((j) => (
               <motion.div key={j.id}
                 initial={{ opacity: 0, transform: 'translateY(60px) scale(0.7)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }} exit={{ opacity: 0, transform: 'scale(0.8)' }}
                 transition={{ type: 'spring', duration: 0.6, bounce: 0.35 }}>
                 <button disabled={!hote} aria-label={`Fiche de ${j.prenom}`} onClick={() => choisir(j.id)} className="grid justify-items-center gap-2 disabled:cursor-default">
-                  <Avatar a={j.avatar} taille={taille} gris={j.absent} />
+                  <span className="relative">
+                    <Avatar a={j.avatar} taille={taille} gris={j.absent} />
+                    {j.avatar.e && <span data-pose className="pulse-doux absolute right-0 bottom-0 grid place-items-center rounded-full border-4 border-white bg-violet-f text-white" style={{ width: Math.max(38, taille * 0.32), height: Math.max(38, taille * 0.32) }}><PencilSimple size={Math.max(20, taille * 0.17)} weight="fill" /></span>}
+                  </span>
                   <span className="leading-tight font-black" style={{ fontSize: Math.max(24, taille / 5) }}>{j.prenom}</span>
                 </button>
               </motion.div>

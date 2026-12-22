@@ -176,6 +176,7 @@ function GrandQuiz({ e, a }: P) {
 function Mimes({ e }: { e: Etat }) {
   const m = e.mimes!
   const mimeur = trouver(e.joueurs, m.mimeur)
+  const attend = e.phase === 'resultat' && m.trouve === null
   return (
     <div className="grid grid-cols-1 gap-5">
       <div className="grid grid-cols-2 gap-3">
@@ -185,15 +186,20 @@ function Mimes({ e }: { e: Etat }) {
           </div>
         ))}
       </div>
-      {mimeur && <div className="flex items-center gap-3"><Avatar a={mimeur.avatar} taille={60} /><span className="min-w-0 flex-1 leading-[1.1] font-black" style={{ fontSize: ajusterMots(mimeur.prenom, 100, 26) }}>{mimeur.prenom}</span>{e.phase === 'mime' && <Temps e={e} />}</div>}
+      {mimeur && e.phase !== 'roue' && <div className="flex items-center gap-3"><Avatar a={mimeur.avatar} taille={60} /><span className="min-w-0 flex-1 leading-[1.1] font-black" style={{ fontSize: ajusterMots(mimeur.prenom, 100, 26) }}>{mimeur.prenom}</span>{e.phase === 'mime' && <Temps e={e} />}</div>}
       {e.phase === 'resultat' && m.mot && <div className="rounded-2xl bg-fond p-4 text-center text-2xl font-black">{m.mot}</div>}
       {e.phase === 'accueil' && <Suite e={e} nom="Former les équipes" ton="bleu" />}
       {e.phase === 'equipes' && <><Suite e={e} nom="Premier mime" ton="bleu" /><Bouton ton="blanc" onClick={() => agir('mimes.melanger', { etape: e.etape })}><Shuffle weight="bold" />Mélanger</Bouton></>}
       {e.phase === 'pret' && <Suite e={e} nom="Lancer le chrono" ton="bleu" />}
-      {e.phase === 'mime' && <Suite e={e} nom="Terminé" ton="bleu" />}
-      {e.phase === 'resultat' && <>
-        <Suite e={e} nom="Trouvé" extra={{ trouve: true }} /><Suite e={e} nom="Raté" ton="rouge" extra={{ trouve: false }} />
-        <div className="grid grid-cols-2 gap-2"><Bouton petit ton="blanc" onClick={() => agir('mimes.fin', { etape: e.etape, trouve: true })}>Trouvé et fin</Bouton><Bouton petit ton="blanc" onClick={() => agir('mimes.fin', { etape: e.etape, trouve: false })}>Raté et fin</Bouton></div>
+      {e.phase === 'roue' && <Suite e={e} nom="Passer la roue" ton="bleu" />}
+      {(e.phase === 'mime' || attend) && <>
+        <Bouton onClick={() => agir('mimes.verdict', { etape: e.etape, trouve: true })}>Trouvé</Bouton>
+        <Bouton ton="rouge" onClick={() => agir('mimes.verdict', { etape: e.etape, trouve: false })}>Pas trouvé</Bouton>
+      </>}
+      {e.phase === 'resultat' && !attend && <>
+        <Suite e={e} nom="Mime suivant" extra={{ trouve: m.trouve }} />
+        <Bouton ton="blanc" onClick={() => agir('mimes.verdict', { etape: e.etape, trouve: !m.trouve })}>{m.trouve ? 'En fait, pas trouvé' : 'En fait, trouvé'}</Bouton>
+        <Bouton ton="blanc" onClick={() => agir('mimes.fin', { etape: e.etape })}>Finir la partie</Bouton>
       </>}
       {(e.phase === 'pret' || e.phase === 'mime') && <Bouton ton="blanc" onClick={() => agir('mimes.fin', { etape: e.etape })}>Finir la partie</Bouton>}
       {e.phase === 'fin' && <Suite e={e} nom="Retour au lobby" />}

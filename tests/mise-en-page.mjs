@@ -13,16 +13,16 @@ mkdirSync(D, { recursive: true })
 const COURTS = ['Zoé', 'Noa', 'Lina', 'Tom', 'Emma', 'Hugo', 'Jade', 'Max', 'Rose', 'Léo']
 const LONGS = ['Marie-Mathilde', 'Papi et Mamie', 'Jean-Alexandre', 'Oncle Bernard', 'Emma', 'Anne-Charlotte', 'Tata Françoise', 'Max', 'Maximilien', 'Léo', 'Wilhelmina', 'Jo', 'Christopher', 'Marguerite', 'Tom', 'Augustin', 'Gwendoline', 'Victoria', 'Barthélemy', 'Lou', 'Constance', 'Emmanuelle', 'Ted', 'Rose-Marie']
 const id = (i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`
-const av = (i) => ({ f: i % 10, p: i % 6, c: i % 9, k: (i * 3) % 8, y: i % 8, a: (i * 2) % 9, h: i % 6 })
+const av = (i) => ({ f: i % 10, p: i % 6, c: i % 9, k: (i * 3) % 8, y: i % 8, a: (i * 2 + 1) % 15, h: i % 6 })
 const salle = (n, longs) => Array.from({ length: n }, (_, i) => ({ id: id(i), prenom: (longs ? LONGS : COURTS)[i], avatar: av(i), absent: false }))
 
 const base = (J) => ({ ok: true, v: 1, jeu: 'lobby', phase: 'accueil', debut: Date.now(), fin: null, durees: { vote: 30, defense: 30, reponse: 30, mime: 45 }, ordre: ['quiz', 'croustille', 'secrets', 'killer', 'mimes'], joueurs: J, croustille: null, secrets: null, quiz: null, killer: null, mimes: null, est_admin: true, moi: null, admin: null })
 const scores = (J) => J.map((j, i) => ({ id: j.id, total: 14500 - i * 517, gain: i % 3 ? 900 - i * 13 : 0, serie: i % 4 === 1 ? 3 : 0 })).sort((a, b) => b.total - a.total)
-const pref = { id: 'Q', type: 'prefere', texte: 'Tu préfères', a: "Que quelqu'un d'ici choisisse tes tenues pendant un an", b: "Que quelqu'un d'ici choisisse tes rendez-vous pendant un an" }
-const cap = { id: 'Q', type: 'capable', texte: 'Qui est le plus capable de critiquer quelqu\'un dès qu\'il a quitté la pièce ?', a: null, b: null }
+const pref = { id: 'Q', type: 'prefere', texte: 'Tu préfères', a: 'Recevoir des chaussettes à chaque Noël, à vie', b: 'Recevoir un cadeau génial, mais le partager avec ton voisin de gauche' }
+const cap = { id: 'Q', type: 'capable', texte: 'Qui est le plus susceptible de dire « il ne fallait pas » en pensant qu\'il ne fallait vraiment pas ?', a: null, b: null }
 const camps = (J, k) => { const g = Math.ceil(J.length * k); return [{ cle: 'A', n: g, pct: Math.round((100 * g) / J.length), votants: J.slice(0, g).map((j) => j.id) }, { cle: 'B', n: J.length - g, pct: 100 - Math.round((100 * g) / J.length), votants: J.slice(g).map((j) => j.id) }] }
 const parJoueur = (J) => { const v = J.slice(0, Math.min(6, J.length)); const c = v.map((j, i) => ({ cle: j.id, votants: J.filter((_, k) => k % v.length === i || (i === 0 && k > 8)).map((x) => x.id) })); return c.map((x) => ({ ...x, n: x.votants.length, pct: Math.round((100 * x.votants.length) / J.length) })) }
-const cr = (J, o) => ({ manche: 1, question: pref, numero: 3, total: 40, votants: J.slice(0, 4).map((j) => j.id), resultat: null, defenses: [], mots: [], ...o })
+const cr = (J, o) => ({ manche: 1, question: pref, numero: 3, total: 50, votants: J.slice(0, 4).map((j) => j.id), resultat: null, defenses: [], mots: [], ...o })
 const def = (J, k) => J.map((j, i) => ({ joueur: j.id, statut: i < k ? 'fait' : i === k ? 'en_cours' : 'attente' }))
 const gq = (J, o) => ({ manche: 1, type: 'choix', texte: "Comment s'appelle le bonhomme de neige de « La Reine des neiges » ?", double: false, numero: 4, restantes: 6, nombre: 10, options: ['À SOS Détresse Amitié', 'Dans un hôtel', 'Dans un grand magasin', 'Au commissariat'], mini: null, maxi: null, unite: null, repondu: J.slice(0, 5).map((j) => j.id), bonne: null, repartition: null, valeurs: null, classement: null, ...o })
 const cur = { type: 'curseur', texte: 'Combien de jours séparent Noël de la Saint-Valentin ?', options: null, mini: 20, maxi: 100, unite: 'jours' }
@@ -30,12 +30,15 @@ const sec = (J, o) => ({ manche: 1, texte: "J'ai déjà fait semblant d'être ma
 const eq = (J) => J.map((j, i) => ({ id: j.id, equipe: 1 + (i % 2) }))
 const mi = (J, o) => ({ tour: 1, mimeur: J[0].id, equipe: 1, trouve: null, mot: null, equipes: eq(J), scores: [3, 2], ...o })
 const ki = (J, morts = [1, 4, 5], o = {}) => ({ statut: 'en_cours', gagnant: null, joueurs: J.map((j, i) => ({ id: j.id, vivant: !morts.includes(i) })), annonces: [], recap: null, ...o })
-const MISSION = 'avouer un mensonge à ses parents'
+const MISSION = "avouer un cadeau refilé à quelqu'un d'autre"
+const LONG_MIME = "Se brûler avec la raclette et faire comme si de rien n'était"
 const f = (o, s) => ({ ...o, _fin: s })
 
 /** nom -> état ; chaque écran est décrit une seule fois pour la télé, le téléphone et la télécommande. */
 const ECRANS = (J) => ({
   lobby: {},
+  'lobby-vide': { joueurs: [] },
+  'lobby-creation': { joueurs: J.map((j, i) => (i % 3 ? j : { ...j, avatar: { ...j.avatar, e: 1 } })), _moi: { avatar: { ...J[0].avatar, e: 1 } } },
   'lobby-chasse': { killer: ki(J) },
   'quiz-regles': { jeu: 'quiz', quiz: gq(J, { manche: null, texte: null, type: null, numero: 0, restantes: 10 }), _pause: 3400 },
   'quiz-depart': f({ jeu: 'quiz', phase: 'depart', quiz: gq(J, { manche: null, texte: null }) }, 3),
@@ -54,7 +57,10 @@ const ECRANS = (J) => ({
   'croustille-prefere': f({ jeu: 'croustille', phase: 'vote', croustille: cr(J) }, 22),
   'croustille-capable': f({ jeu: 'croustille', phase: 'vote', croustille: cr(J, { question: cap }) }, 22),
   'croustille-colonnes': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { resultat: { camps: camps(J, 0.65), total: J.length, unanime: false }, defenses: def(J, -1).slice(0, 3) }), _pause: 4200 },
-  'croustille-barres': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { question: cap, resultat: { camps: parJoueur(J), total: J.length, unanime: false }, defenses: def(J, -1).slice(0, 1) }), _pause: 4200 },
+  'croustille-barres': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { question: cap, resultat: { camps: parJoueur(J), total: J.length, unanime: false } }), _pause: 9000 },
+  'croustille-elu': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { question: cap, resultat: { camps: parJoueur(J), total: J.length, unanime: false } }), _pause: 4300 },
+  'croustille-egalite': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { question: cap, resultat: { camps: [1, 2, 0].map((i) => ({ cle: J[i].id, n: 1, pct: 33, votants: [J[(i + 1) % 3].id] })), total: 3, unanime: false } }), _pause: 4300 },
+  'croustille-plebiscite': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { question: cap, resultat: { camps: [{ cle: J[1].id, n: J.length, pct: 100, votants: J.map((j) => j.id) }], total: J.length, unanime: true } }), _pause: 4300 },
   'croustille-unanime': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { resultat: { camps: camps(J, 1), total: J.length, unanime: true } }), _pause: 4500 },
   'croustille-liste': f({ jeu: 'croustille', phase: 'liste', croustille: cr(J, { defenses: def(J.slice(0, 12), -1) }), _pause: 6500 }, 9),
   'croustille-defense': f({ jeu: 'croustille', phase: 'defense', croustille: cr(J, { defenses: def(J.slice(0, 5), 0), mots: ['anniversaire', 'belle-mère', 'champagne', 'jamais'] }) }, 25),
@@ -70,10 +76,14 @@ const ECRANS = (J) => ({
   'secrets-podium': { jeu: 'secrets', phase: 'podium', secrets: sec(J, { manche: null, classement: scores(J) }), _pause: 5200 },
   'mimes-regles': { jeu: 'mimes', mimes: mi(J, { tour: null, mimeur: null, equipe: null, equipes: [] }), _pause: 3400 },
   'mimes-equipes': { jeu: 'mimes', phase: 'equipes', mimes: mi(J, { tour: null, mimeur: null, equipe: null }) },
-  'mimes-pret': { jeu: 'mimes', phase: 'pret', mimes: mi(J), _moi: { mime: 'Emballer un cadeau trop grand' } },
-  'mimes-mime': f({ jeu: 'mimes', phase: 'mime', mimes: mi(J), _moi: { mime: 'Emballer un cadeau trop grand' } }, 40),
-  'mimes-resultat': { jeu: 'mimes', phase: 'resultat', mimes: mi(J, { mot: 'Emballer un cadeau trop grand' }) },
-  'mimes-trouve': { jeu: 'mimes', phase: 'resultat', mimes: mi(J, { mot: 'Emballer un cadeau trop grand', trouve: true }) },
+  'mimes-roue': f({ jeu: 'mimes', phase: 'roue', mimes: mi(J), _pause: 2200 }, 7),
+  'mimes-elu': f({ jeu: 'mimes', phase: 'roue', mimes: mi(J), _pause: 6400 }, 7),
+  'mimes-pret': { jeu: 'mimes', phase: 'pret', mimes: mi(J), _moi: { mime: LONG_MIME } },
+  'mimes-mime': f({ jeu: 'mimes', phase: 'mime', mimes: mi(J), _moi: { mime: LONG_MIME } }, 40),
+  'mimes-temps': { jeu: 'mimes', phase: 'resultat', mimes: mi(J), _moi: { mime: LONG_MIME } },
+  'mimes-temps-equipe': { jeu: 'mimes', phase: 'resultat', mimes: mi(J, { mimeur: J[1].id, equipe: 2 }) },
+  'mimes-rate': { jeu: 'mimes', phase: 'resultat', mimes: mi(J, { mot: LONG_MIME, trouve: false }) },
+  'mimes-trouve': { jeu: 'mimes', phase: 'resultat', mimes: mi(J, { mot: LONG_MIME, trouve: true }) },
   'mimes-fin': { jeu: 'mimes', phase: 'fin', mimes: mi(J, { mimeur: null, equipe: null }) },
   'mimes-egalite': { jeu: 'mimes', phase: 'fin', mimes: mi(J, { mimeur: null, equipe: null, scores: [3, 3] }) },
   'killer-regles': { jeu: 'killer', _moi: { killer: null }, _pause: 3400 },

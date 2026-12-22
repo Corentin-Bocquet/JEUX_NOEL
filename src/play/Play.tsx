@@ -8,6 +8,7 @@ import { Pepin } from '../ui/Pepin'
 import { Inscription } from './Inscription'
 import { Jeu } from './Jeux'
 import { CarteKiller, DemandeRecue } from './Killer'
+import { enCreation, Personnage } from './Personnage'
 import { Profil } from './Profil'
 
 const ONGLETS = [
@@ -39,6 +40,8 @@ export default function Play() {
   )
   if (!e) return <>{bandeau}<div className="grid min-h-dvh place-items-center"><Pepin humeur="dort" taille={150} /></div></>
   if (!e.moi) return <>{bandeau}<Inscription /></>
+
+  if (enCreation(e)) return <>{bandeau}<Personnage key={e.moi.id} moi={e.moi} /><DemandeRecue e={e} moi={e.moi} /></>
 
   const alerte = e.killer?.statut === 'en_cours' && !!e.moi.killer?.vivant
   return (

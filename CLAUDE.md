@@ -16,6 +16,8 @@ React, Vite, TypeScript, Tailwind, Motion, Supabase gratuit, GitHub Pages. Tout 
 - `etape` accompagne chaque action de l'hôte : un double appui ne saute jamais d'étape.
 - Les 5 jeux : le grand quiz (`quiz`, migration 4), Ça croustille, le quiz des secrets, le Killer, les mimes. `jn_etat` et `jn_admin` enveloppent `jeux.etat_base` et `jeux.admin_base`.
 - Migration 6 : une enveloppe de plus, `jeux.etat_quiz` et `jeux.admin_quiz` (nouvelle soirée, verdict des mimes, secrets par prénom, vote parmi tous les joueurs).
+- Migration 8 : « Qui est le plus » (type `capable`) n'a plus de défense, la télé nomme l'élu (`SUSPENSE_ELU`). Mimes : phase `roue` (`src/tv/Roue.tsx`) avant `pret`, et à la fin du temps `trouve` reste nul tant que l'hôte n'a pas tranché. Le mot ne passe sur la télé qu'après le verdict.
+- `src/play/Personnage.tsx` : à la première arrivée, l'avatar porte `e: 1` tant que l'invité n'a pas validé. Un jeu lancé passe toujours devant.
 - `src/tv/Barre.tsx` : la barre de l'hôte, sous l'image et jamais dessus. Rien de secret ne passe par la vue `tv`.
 - Révélation d'un secret : la télé d'abord, les téléphones attendent (`SUSPENSE`).
 - `src/tv`, `src/play`, `src/admin` : les trois écrans. `src/ui` : Pépin, avatars, boules du Killer, règles en images, boutons. `src/lib/etat.ts` : synchronisation.

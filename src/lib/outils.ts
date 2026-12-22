@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { heure } from './etat'
-import type { Joueur, Jeu } from './types'
+import type { Joueur, Jeu, VueCroustille } from './types'
 
 /** etapes : les règles en trois images, quelques mots chacune. regles : le détail, dans la bulle (i). */
 export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tranche: string; etapes: [string, string, string]; regles: string }> = {
@@ -18,9 +18,9 @@ export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tr
     court: 'Croustille',
     couleur: '#D96C00',
     tranche: '#A85300',
-    etapes: ['Vote en secret', 'La minorité doit se défendre', '30 secondes, sans les mots interdits'],
+    etapes: ['Vote en secret', 'Tu préfères : la minorité se défend', 'Qui est le plus : la télé nomme l\'élu'],
     regles:
-      'Tu préfères : la minorité se défend. Plus capable de : la personne la plus désignée se défend. Égalité : tout le monde y passe. Unanimité : personne. Chaque défense dure 30 secondes, sans prononcer les mots interdits.',
+      'Tu préfères : la minorité se défend, 30 secondes chacun, sans prononcer les mots interdits. Égalité : tout le monde y passe. Unanimité : personne. Qui est le plus : pas de défense, la télé montre qui a été désigné et par qui.',
   },
   secrets: {
     nom: 'Le quiz des secrets',
@@ -45,8 +45,8 @@ export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tr
     court: 'Mimes',
     couleur: '#1899D6',
     tranche: '#1379AD',
-    etapes: ['Le mimeur lit son mot sur son téléphone', 'Il le mime, sans parler', 'Son équipe devine en 45 secondes'],
-    regles: 'Deux équipes, chacune son tour. Seul le mimeur voit le mot, sur son téléphone. Il le mime sans parler et son équipe crie des réponses. Trouvé en 45 secondes : un point.',
+    etapes: ['La roue désigne le mimeur', 'Il lit son mot et le mime sans parler', 'Son équipe devine en 45 secondes'],
+    regles: 'Deux équipes, chacune son tour. La roue tire quelqu\'un au sort, et tout le monde passe avant qu\'une personne repasse. Seul le mimeur voit le mot, sur son téléphone. Il le mime sans parler et son équipe crie des réponses. Trouvé dans les 45 secondes : un point. C\'est l\'hôte qui tranche.',
   },
 }
 
@@ -97,6 +97,15 @@ export function useReste(fin: number | null, max = Infinity) {
 
 /** Le suspense de la télé avant de révéler l'auteur d'un secret. Les téléphones se taisent jusque-là. */
 export const SUSPENSE = 3400
+
+/** « Qui est le plus » : le temps que les barres montent sur la télé avant de nommer l'élu. */
+export const SUSPENSE_ELU = 2800
+
+/** Les plus désignés, tous ex aequo compris. */
+export const elus = (r: VueCroustille['resultat']) => {
+  const voix = Math.max(0, ...(r?.camps ?? []).map((c) => c.n))
+  return { voix, ids: voix ? r!.camps.filter((c) => c.n === voix).map((c) => c.cle) : [] }
+}
 
 /** Vrai quand ce délai est passé depuis le début de la phase, à l'heure du serveur. */
 export function useApres(debut: number | null, ms: number) {

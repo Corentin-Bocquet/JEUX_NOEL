@@ -42,7 +42,7 @@ export function Inscription() {
     setErreur('')
     const neuf = tirerCode()
     noterCode(neuf)
-    const r = await appeler('jn_rejoindre', { p_prenom: prenom, p_avatar: avatar, p_code: neuf })
+    const r = await appeler('jn_rejoindre', { p_prenom: prenom, p_avatar: { ...avatar, e: 1 }, p_code: neuf })
     setAttente(false)
     if (r.ok) return
     if (r.erreur === 'deja_pris') { setCode(''); setRetour('pris') } else setErreur(r.erreur ?? 'Réessaie.')

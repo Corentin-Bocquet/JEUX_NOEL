@@ -17,7 +17,7 @@ function Editeur({ b, changer, fermer }: { b: Brouillon | null; changer: (b: Bro
       {b && (
         <div className="grid gap-3">
           <div className="grid grid-cols-2 gap-2">
-            {([['prefere', 'Tu préfères'], ['capable', 'Plus capable']] as const).map(([k, n]) => <Bouton key={k} petit type="button" ton={b.type === k ? 'bleu' : 'blanc'} aria-pressed={b.type === k} onClick={() => changer({ ...b, type: k, texte: k === 'capable' && !b.texte.startsWith('Qui') ? 'Qui est le plus capable de ' : b.texte })}>{n}</Bouton>)}
+            {([['prefere', 'Tu préfères'], ['capable', 'Qui est le plus']] as const).map(([k, n]) => <Bouton key={k} petit type="button" ton={b.type === k ? 'bleu' : 'blanc'} aria-pressed={b.type === k} onClick={() => changer({ ...b, type: k, texte: k === 'capable' && !b.texte.startsWith('Qui') ? 'Qui est le plus susceptible de ' : b.texte })}>{n}</Bouton>)}
           </div>
           {b.type === 'prefere' ? <>
             <textarea className="champ" rows={2} maxLength={120} placeholder="Choix A" aria-label="Choix A" value={b.a} onChange={(e) => changer({ ...b, a: e.target.value })} />
@@ -62,7 +62,7 @@ function Croustilles({ e, a }: { e: Etat; a: VueAdmin }) {
         <>
           <button className={`min-w-0 flex-1 py-3 text-left leading-snug ${q.actif ? '' : 'text-gris'}`} onClick={() => setB({ id: q.id, type: q.type, texte: q.texte, a: q.a ?? '', b: q.b ?? '' })}>
             {q.type === 'prefere' ? <>{q.a} <b className="font-black text-[#A85500]">ou</b> {q.b}</> : q.texte}
-            <span className="mt-1 flex items-center gap-1.5 text-xs text-gris"><PencilSimple weight="bold" />{q.type === 'prefere' ? 'Tu préfères' : 'Plus capable'}{q.jouee && <Plaque className="text-xs!">Jouée</Plaque>}</span>
+            <span className="mt-1 flex items-center gap-1.5 text-xs text-gris"><PencilSimple weight="bold" />{q.type === 'prefere' ? 'Tu préfères' : 'Qui est le plus'}{q.jouee && <Plaque className="text-xs!">Jouée</Plaque>}</span>
           </button>
           <div className="flex shrink-0 flex-col items-center justify-center py-1 pr-1">
             <Bascule v={q.actif} nom={`Activer la question ${q.id}`} changer={(v) => agir('question.actif', { id: q.id, actif: v })} />

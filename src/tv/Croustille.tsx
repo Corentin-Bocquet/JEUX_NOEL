@@ -1,8 +1,8 @@
 import { Check, Crown, X } from '@phosphor-icons/react'
-import { motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { agir } from '../admin/agir'
-import { ajuster, COTES, tailleCommune, trouver, useCompteur, useReste, fr } from '../lib/outils'
+import { ajuster, COTES, elus, SUSPENSE_ELU, tailleCommune, trouver, useApres, useCompteur, useReste, fr } from '../lib/outils'
 import { sons } from '../lib/sons'
 import type { Camp, Etat, Joueur } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
@@ -105,7 +105,7 @@ function Revelation({ e }: { e: Etat }) {
   return (
     <div className="absolute inset-0">
       {c.question!.type === 'prefere' ? <Colonnes e={e} /> : <Classes e={e} camps={r.camps} />}
-      {r.unanime && <Unanimite />}
+      {c.question!.type === 'capable' ? <Elu e={e} /> : r.unanime && <Unanimite />}
     </div>
   )
 }
@@ -122,6 +122,47 @@ function Unanimite() {
         </motion.div>
       </motion.div>
       <Confettis n={220} />
+    </>
+  )
+}
+
+/** « Qui est le plus... » : l'élu en plein écran, puis on retrouve le détail des votes. Au-delà de quatre ex aequo, les barres suffisent. */
+function Elu({ e }: { e: Etat }) {
+  const calme = useReducedMotion()
+  const ouvert = useApres(e.debut, SUSPENSE_ELU)
+  const ferme = useApres(e.debut, SUSPENSE_ELU + 5000)
+  const r = e.croustille!.resultat!
+  const { ids, voix } = elus(r)
+  const l = ids.map((id) => trouver(e.joueurs, id)).filter((j) => !!j)
+  const montrer = ouvert && !ferme && l.length > 0 && l.length < 5
+  useEffect(() => { if (montrer) sons.bravo() }, [montrer])
+  const seul = l.length === 1
+  const t = seul ? 430 : l.length === 2 ? 350 : 270
+  const large = seul ? 1600 : 1700 / l.length
+  return (
+    <>
+      <AnimatePresence>
+        {montrer && (
+          <motion.div data-elu className="absolute -inset-x-[300px] inset-y-0 z-30 grid place-items-center overflow-hidden bg-orange-f" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+            <div className="rayons absolute size-[2600px]" style={{ background: 'repeating-conic-gradient(#ffffff26 0 10deg, transparent 10deg 20deg)', animation: 'rayons 40s linear infinite' }} />
+            <motion.div className="relative grid justify-items-center gap-10 pt-16" initial={{ transform: calme ? 'none' : 'scale(0.6)' }} animate={{ transform: 'scale(1)' }} transition={{ type: 'spring', duration: 0.7, bounce: 0.4 }}>
+              <div className="flex items-start justify-center">
+                {l.map((j) => (
+                  <div key={j.id} className="grid justify-items-center gap-8" style={{ width: large }}>
+                    <span className="relative">
+                      <span className="block rounded-full border-[14px] border-white"><Avatar a={j.avatar} taille={t} /></span>
+                      <motion.span data-pose className="absolute left-1/2 text-or" style={{ top: -t * 0.31, marginLeft: -t * 0.24 }} initial={{ opacity: 0, transform: calme ? 'none' : 'translateY(-260px) rotate(-14deg)' }} animate={{ opacity: 1, transform: 'translateY(0px) rotate(0deg)' }} transition={{ delay: 0.35, type: 'spring', duration: 0.7, bounce: 0.45 }}><Crown size={t * 0.48} weight="fill" /></motion.span>
+                    </span>
+                    <span className="text-center leading-none font-black whitespace-nowrap text-white" style={{ fontSize: Math.min(...l.map((x) => ajuster(x.prenom, large - 60, seul ? 200 : 110))) }}>{j.prenom}</span>
+                  </div>
+                ))}
+              </div>
+              <span className="rounded-3xl bg-white px-12 py-4 text-[60px] leading-tight font-black text-[#8A4B00] tabular-nums">{r.unanime ? "À l'unanimité" : seul ? `${voix} voix sur ${r.total}` : `Égalité, ${voix} voix chacun`}</span>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {montrer && <Confettis n={150} />}
     </>
   )
 }
@@ -170,17 +211,19 @@ function Colonnes({ e }: { e: Etat }) {
   )
 }
 
-/** "Plus capable de" : barres horizontales, le plus désigné en tête. */
+/** « Qui est le plus » : barres horizontales, le plus désigné en tête. */
 function Classes({ e, camps }: { e: Etat; camps: Camp[] }) {
   const c = e.croustille!
   const calme = useReducedMotion()
   const vus = camps.slice(0, 6)
   const max = vus[0].n
-  const h = Math.min(168, 760 / vus.length - 26)
+  // Deux couronnes l'une sous l'autre ont besoin d'air.
+  const air = vus[1]?.n === max ? 46 : 26
+  const h = Math.min(168, 760 / vus.length - air)
   return (
     <div className="absolute inset-0 flex flex-col px-16 pt-12 pb-14">
       <h1 className="mb-6 text-center text-[58px] leading-[1.08] font-black">{fr(c.question!.texte)}</h1>
-      <div className="grid flex-1 content-center gap-[26px]">
+      <div className="grid flex-1 content-center" style={{ gap: air }}>
         {vus.map((x, i) => {
           const j = trouver(e.joueurs, x.cle)
           if (!j) return null
@@ -189,7 +232,7 @@ function Classes({ e, camps }: { e: Etat; camps: Camp[] }) {
             <Entree key={x.cle} i={i * 2} y={30} className="flex items-center gap-6">
               <div className="relative">
                 <Avatar a={j.avatar} taille={h} />
-                {tete && !c.resultat!.unanime && <motion.span data-pose className="absolute -top-9 left-1/2 text-or" style={{ marginLeft: -32 }} initial={{ opacity: 0, transform: 'translateY(-40px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ delay: 2, type: 'spring', duration: 0.6, bounce: 0.4 }}><Crown size={64} weight="fill" /></motion.span>}
+                {tete && <motion.span data-pose className="absolute -top-9 left-1/2 text-or" style={{ marginLeft: -32 }} initial={{ opacity: 0, transform: 'translateY(-40px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ delay: 2, type: 'spring', duration: 0.6, bounce: 0.4 }}><Crown size={64} weight="fill" /></motion.span>}
               </div>
               <span className="w-[310px] shrink-0 leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(j.prenom, 300, 48) }}>{j.prenom}</span>
               <div className="relative min-w-0 flex-1 overflow-hidden rounded-[28px] bg-fond" style={{ height: h }}>

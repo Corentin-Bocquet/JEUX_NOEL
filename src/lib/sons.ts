@@ -54,6 +54,8 @@ export const sons = {
   arrivee: () => jouer([{ f: 523, d: 0.12 }, { f: 784, t: 0.09, d: 0.2 }]),
   question: () => { souffle(0.35, 0.25); jouer([{ f: 392, t: 0.1 }, { f: 523, t: 0.2 }, { f: 659, t: 0.3, d: 0.3 }]) },
   tic: () => jouer([{ f: 1150, d: 0.05, v: 0.18, type: 'square' }]),
+  cran: () => jouer([{ f: 1500, vers: 700, d: 0.035, v: 0.2, type: 'square' }]),
+  rate: () => jouer([{ f: 330, d: 0.25, v: 0.35 }, { f: 262, t: 0.22, d: 0.25, v: 0.35 }, { f: 196, t: 0.44, d: 0.6, v: 0.4 }]),
   compte: () => jouer([{ f: 440, d: 0.18, v: 0.4 }, { f: 880, d: 0.18, v: 0.2 }]),
   gong: () => jouer([{ f: 196, d: 0.9, v: 0.5 }, { f: 147, t: 0.02, d: 1.1, v: 0.4, type: 'sine' }]),
   revelation: () => jouer([...Array(10)].map((_, i) => ({ f: 262 * 2 ** (i / 7), t: i * 0.09, d: 0.12, v: 0.22 }))),

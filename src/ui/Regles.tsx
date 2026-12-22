@@ -1,4 +1,4 @@
-import { EyeSlash, Fire, HandPalm, HandPointing, Prohibit } from '@phosphor-icons/react'
+import { Crown, Fire, HandPalm, HandPointing } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { COTES, FORMES, JEUX } from '../lib/outils'
@@ -57,7 +57,7 @@ const VIGNETTES: Record<Jeu, [ReactNode, ReactNode, ReactNode]> = {
       <Pose x={8} y={8}><Avatar a={A} taille={66} /></Pose><Pose x={78} y={8}><Avatar a={B} taille={66} /></Pose><Pose x={43} y={80}><Avatar a={C} taille={66} /></Pose>
       <span className="absolute block rounded-full bg-orange" style={{ left: 156, top: 38, width: 100, height: 100 }} /><Pose x={164} y={46}><Avatar a={D} taille={84} /></Pose>
     </>,
-    <><Pose x={14} y={32}><Montre n="30" c="#D96C00" /></Pose><Pose x={152} y={18}><Bulle><Prohibit size={44} weight="bold" className="text-rouge" /></Bulle></Pose><Pose x={166} y={98}><Avatar a={D} taille={66} /></Pose></>,
+    <Tele fond="#FFEFD1"><span className="relative mt-6"><Avatar a={A} taille={78} /><Crown size={44} weight="fill" className="absolute -top-[30px] left-[17px] text-or" /></span></Tele>,
   ],
   secrets: [
     <Tele fond="#F3E3FF"><span className="grid w-[150px] gap-3">{[100, 82, 56].map((w) => <span key={w} className="block h-4 rounded-full bg-violet-f" style={{ width: `${w}%` }} />)}</span></Tele>,
@@ -70,7 +70,11 @@ const VIGNETTES: Record<Jeu, [ReactNode, ReactNode, ReactNode]> = {
     <><Pose x={0} y={44}><Boule a={A} taille={76} cassee /></Pose><Pose x={91} y={18}><Boule a={D} taille={102} /></Pose><Pose x={207} y={52}><Boule a={B} taille={52} cassee /></Pose></>,
   ],
   mimes: [
-    <><Telephone><span className="grid content-center justify-items-center gap-2 text-center text-[22px] leading-none font-black text-bleu-t"><EyeSlash size={44} weight="fill" />Dinde</span></Telephone></>,
+    <>
+      <span className="absolute block rounded-full border-[9px] border-[#C81E1E]" style={{ left: 40, top: 2, width: 166, height: 166, background: `conic-gradient(from 30deg, ${['#E02F2F', '#46A302', '#D96C00', '#1899D6', '#8446B5', '#46A302'].map((c, i) => `${c} ${i * 60}deg ${i * 60 + 58}deg, #fff ${i * 60 + 58}deg ${i * 60 + 60}deg`).join(', ')})` }} />
+      {[A, B, C, D, B, C].map((a, i) => <Pose key={i} x={123 + 49 * Math.cos((i * Math.PI) / 3) - 19} y={85 + 49 * Math.sin((i * Math.PI) / 3) - 19}><Avatar a={a} taille={38} /></Pose>)}
+      <Pose x={186} y={60}><svg width="54" height="50" viewBox="0 0 54 50" aria-hidden><path d="M6 25L44 6v38z" fill="#FFC800" stroke="#fff" strokeWidth="6" strokeLinejoin="round" /></svg></Pose>
+    </>,
     <><Pose x={74} y={30}><Avatar a={B} taille={112} /></Pose><Pose x={4} y={40} r={-18}><HandPalm size={74} weight="fill" className="text-bleu-f" /></Pose><Pose x={182} y={40} r={18}><HandPalm size={74} weight="fill" className="text-bleu-f" /></Pose></>,
     <><Pose x={12} y={32}><Montre n="45" c="#1899D6" /></Pose><Pose x={158} y={14}><Avatar a={A} taille={68} /></Pose><Pose x={186} y={88}><Avatar a={C} taille={68} /></Pose></>,
   ],

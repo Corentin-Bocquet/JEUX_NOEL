@@ -22,7 +22,7 @@ Fais tout ça sans diffuser sur la télé : la page Préparer montre les secrets
 - [ ] Lance le Killer dès que tout le monde a scanné. Les retardataires jouent aux autres jeux, mais ne peuvent plus entrer dans la chasse.
 
 ## Pendant la soirée
-Pour entrer, un invité scanne, tape son prénom et appuie sur Jouer. C'est tout.
+Pour entrer, un invité scanne, tape son prénom, crée son personnage et appuie sur C'est moi. La télé montre les personnages en direct et compte ceux qui sont encore en création : laisse-leur une minute avant de lancer le premier jeu.
 Sur la télé, clique sur un jeu, puis sur le gros bouton en bas à droite : il fait toujours l'étape suivante. La barre d'espace fait pareil. Un double appui ne saute rien.
 Chaque jeu s'ouvre sur ses règles en trois images : lis-les à voix haute, puis lance.
 La maison, en bas à gauche, ramène au menu.
@@ -31,10 +31,12 @@ Pas à l'aise avec le téléphone ? Deux personnes peuvent jouer ensemble sous u
 | Jeu | Durée | Bon moment |
 |---|---|---|
 | Le grand quiz | 10 questions, environ 10 minutes | Pour commencer, tout le monde comprend |
-| Ça croustille | 3 à 5 minutes par question | Quand l'ambiance est lancée |
+| Ça croustille | 1 minute par « Qui est le plus », 2 à 5 minutes par « Tu préfères » | Quand l'ambiance est lancée |
 | Le quiz des secrets | 1 minute par secret | Au dessert |
 | Les mimes | 1 minute par tour | Pour faire lever tout le monde |
 | Le Killer | Toute la soirée, en parallèle | À lancer dès que tout le monde a scanné |
+
+Aux mimes, la roue tire le mimeur au sort. Le chrono n'est qu'une indication : tu cliques sur Trouvé ou Pas trouvé, pendant ou après, et tu peux corriger tant que le mime suivant n'est pas lancé.
 
 ## Si ça plante
 

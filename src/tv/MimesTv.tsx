@@ -1,10 +1,12 @@
-import { DeviceMobile } from '@phosphor-icons/react'
+import { Check, DeviceMobile, X } from '@phosphor-icons/react'
+import { agir } from '../admin/agir'
 import { ajuster, EQUIPES, tailleCommune, trouver } from '../lib/outils'
 import type { Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Confettis, Congere, Entree } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { Chiffre } from './Croustille'
+import { Roue } from './Roue'
 
 export function MimesTv({ e }: { e: Etat }) {
   const m = e.mimes!
@@ -42,6 +44,11 @@ export function MimesTv({ e }: { e: Etat }) {
     )
   }
 
+  if (e.phase === 'roue') return <Roue e={e} />
+  // Le chrono n'est qu'une indication : c'est l'hôte qui dit si c'est trouvé, et le mot reste caché jusque-là.
+  const attend = e.phase === 'resultat' && m.trouve === null
+  const verdict = (trouve: boolean) => () => void agir('mimes.verdict', { etape: e.etape, trouve })
+
   const score = (
     <div className="flex shrink-0 gap-4">
       {EQUIPES.map((q, i) => <span key={q.nom} className="rounded-2xl px-7 py-3 text-[40px] leading-none font-black text-white tabular-nums" style={{ background: q.couleur, boxShadow: `0 6px 0 ${q.tranche}` }}>{q.nom.replace('Les ', '')} {m.scores[i]}</span>)}
@@ -54,11 +61,23 @@ export function MimesTv({ e }: { e: Etat }) {
         {score}
       </div>
       <div className="absolute inset-x-0 top-[150px] bottom-0 grid place-content-center justify-items-center gap-8">
-        {e.phase === 'resultat' ? (
+        {attend ? (
+          <Entree className="grid justify-items-center gap-10">
+            <span className="rounded-3xl bg-rouge-t px-12 py-4 text-[54px] leading-tight font-black text-white">Temps écoulé</span>
+            {j && <Avatar a={j.avatar} taille={270} />}
+            <h1 className="text-[130px] leading-none font-black">Alors, trouvé ?</h1>
+            {e.est_admin && (
+              <div className="flex gap-12 pt-2">
+                <button onClick={verdict(false)} className="relief flex h-[170px] w-[560px] items-center justify-center gap-6 rounded-[44px] bg-rouge-f text-[66px] font-black text-white" style={{ ['--tranche' as string]: '#A81414', ['--prof' as string]: '14px' }}><X size={84} weight="bold" />Pas trouvé</button>
+                <button onClick={verdict(true)} className="relief flex h-[170px] w-[560px] items-center justify-center gap-6 rounded-[44px] bg-vert-f text-[66px] font-black text-white" style={{ ['--tranche' as string]: '#377F02', ['--prof' as string]: '14px' }}><Check size={84} weight="bold" />Trouvé</button>
+              </div>
+            )}
+          </Entree>
+        ) : e.phase === 'resultat' ? (
           <>
             <Pepin humeur={m.trouve ? 'fete' : 'surpris'} taille={300} />
             <h1 className="max-w-[1600px] text-center text-[130px] leading-[1.02] font-black">{m.mot}</h1>
-            {eq && m.trouve !== null && <span className="rounded-3xl px-12 py-4 text-[54px] leading-tight font-black text-white" style={{ background: m.trouve ? eq.couleur : '#C81E1E' }}>{m.trouve ? `Un point pour ${eq.nom.replace('Les', 'les')}` : 'Raté'}</span>}
+            {eq && <span className="rounded-3xl px-12 py-4 text-[54px] leading-tight font-black text-white" data-verdict style={{ background: m.trouve ? eq.couleur : '#C81E1E' }}>{m.trouve ? `Un point pour ${eq.nom.replace('Les', 'les')}` : 'Pas trouvé'}</span>}
             {m.trouve && <Confettis n={120} cle={m.tour ?? 0} />}
           </>
         ) : (

@@ -93,25 +93,30 @@ export function QrCoin({ taille = 132 }: { taille?: number }) {
 }
 
 function useSonsDePhase(e: Etat | null) {
-  const avant = useRef<{ etape: string; n: number; votes: number } | null>(null)
+  const avant = useRef<{ etape: string; n: number; votes: number; verdict: boolean | null } | null>(null)
   useEffect(() => {
     if (!e) return
     const votes = e.croustille?.votants.length ?? e.secrets?.repondu.length ?? e.quiz?.repondu.length ?? 0
     const p = avant.current
-    avant.current = { etape: e.etape, n: e.joueurs.length, votes }
+    const verdict = e.mimes?.trouve ?? null
+    avant.current = { etape: e.etape, n: e.joueurs.length, votes, verdict }
     if (!p) return
     if (e.joueurs.length > p.n) sons.arrivee()
+    if (e.jeu === 'mimes' && e.phase === 'resultat') {
+      if (verdict !== null && verdict !== p.verdict) (verdict ? sons.bravo : sons.rate)()
+      return
+    }
     if (p.etape === e.etape) {
       if (votes > p.votes) sons.pop()
       return
     }
     const c = `${e.jeu}:${e.phase}`
-    if (c === 'croustille:vote' || c === 'secrets:secret' || c === 'quiz:question') sons.question()
+    if (c === 'croustille:vote' || c === 'secrets:secret' || c === 'quiz:question' || c === 'mimes:roue') sons.question()
     else if (c === 'secrets:reponse' || c === 'quiz:reponse' || c === 'mimes:mime') sons.gong()
     else if (c === 'croustille:revelation' || c === 'secrets:classement' || c === 'quiz:classement') sons.revelation()
     else if (c === 'croustille:defense') sons.defense()
     else if (c === 'croustille:liste') sons.gong()
-    else if (c === 'quiz:resultat' || c === 'mimes:resultat') sons.bravo()
+    else if (c === 'quiz:resultat') sons.bravo()
     else if (e.phase === 'podium' || c === 'mimes:fin' || c === 'croustille:fin') sons.fanfare()
     else if (c !== 'quiz:depart' && c !== 'secrets:resultat') sons.arrivee()
   }, [e])
