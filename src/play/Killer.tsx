@@ -29,9 +29,10 @@ function Carte({ e, moi }: P) {
       {/* Le recto n'existe dans la page que doigt posé. */}
       {vue && cible ? (
         <div className="absolute inset-0 grid content-center justify-items-center gap-3 rounded-[28px] border-4 border-rouge bg-white p-5 text-center" data-carte="recto">
+          <span className="text-xl leading-none font-black text-gris">Fais faire ça à</span>
           <Avatar a={cible.avatar} taille={120} />
-          <span className="text-4xl font-black">{cible.prenom}</span>
-          <span className="mt-2 text-2xl leading-tight font-black text-rouge-t first-letter:uppercase inline-block">{k.mission}</span>
+          <span data-cible className="text-4xl font-black">{cible.prenom}</span>
+          <span data-mission className="mt-2 text-2xl leading-tight font-black text-rouge-t first-letter:uppercase inline-block">{k.mission}</span>
         </div>
       ) : (
         <div className="absolute inset-0 grid content-center justify-items-center gap-5 rounded-[28px] bg-[#C81E1E] text-white" style={{ boxShadow: '0 8px 0 #971212' }} data-carte="verso">

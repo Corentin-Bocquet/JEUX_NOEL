@@ -45,7 +45,7 @@ const Points = () => (
   </>
 )
 
-const VIGNETTES: Record<Jeu, [ReactNode, ReactNode, ReactNode]> = {
+const VIGNETTES: Record<Jeu, [ReactNode, ReactNode, ReactNode, ReactNode?]> = {
   quiz: [
     <Tele fond="#D7FFB8"><span className="text-[92px] leading-none font-black text-vert-f">?</span></Tele>,
     <><Telephone><Tuiles /></Telephone><Doigt x={146} y={92} /></>,
@@ -65,9 +65,11 @@ const VIGNETTES: Record<Jeu, [ReactNode, ReactNode, ReactNode]> = {
     <Tele fond="#8446B5"><Avatar a={B} taille={92} /></Tele>,
   ],
   killer: [
+    <><Telephone><span className="grid content-center justify-items-center gap-2.5"><Avatar a={C} taille={62} /><span className="rounded-lg bg-rouge-c px-1.5 py-1.5 text-center text-[15px] leading-[1.1] whitespace-nowrap font-black text-rouge-t">Dire<br />« ho ho »</span></span></Telephone></>,
+    <><Pose x={4} y={84}><Avatar a={D} taille={84} /></Pose><Pose x={164} y={76}><Avatar a={C} taille={92} /></Pose><Pose x={92} y={6}><Bulle><span className="whitespace-nowrap">« Ho ho »</span></Bulle></Pose></>,
+    <><Pose x={14} y={36}><Boule a={C} taille={92} cassee /></Pose><Pose x={132} y={18}><Boule a={D} taille={112} /></Pose></>,
+    // Au menu seulement.
     <><Pose x={71} y={2}><Boule a={C} taille={118} /></Pose><Pose x={55} y={2}><Viseur taille={150} couleur="#E02F2F" /></Pose></>,
-    <><Pose x={12} y={50}><Avatar a={C} taille={104} /></Pose><Pose x={124} y={22}><Bulle><span className="text-[27px] whitespace-nowrap">« Tu as<br />raison »</span></Bulle></Pose></>,
-    <><Pose x={0} y={44}><Boule a={A} taille={76} cassee /></Pose><Pose x={91} y={18}><Boule a={D} taille={102} /></Pose><Pose x={207} y={52}><Boule a={B} taille={52} cassee /></Pose></>,
   ],
   mimes: [
     <>
@@ -80,7 +82,7 @@ const VIGNETTES: Record<Jeu, [ReactNode, ReactNode, ReactNode]> = {
   ],
 }
 
-export function Vignette({ jeu, i, largeur }: { jeu: Jeu; i: 0 | 1 | 2; largeur: number }) {
+export function Vignette({ jeu, i, largeur }: { jeu: Jeu; i: 0 | 1 | 2 | 3; largeur: number }) {
   const k = largeur / 260
   return (
     <span className="relative block shrink-0" style={{ width: largeur, height: 170 * k }} aria-hidden data-dessin>

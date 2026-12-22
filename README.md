@@ -44,7 +44,7 @@ Aux mimes, la roue tire le mimeur au sort. Le chrono n'est qu'une indication : t
 |---|---|
 | Télé figée ou noire | Recharge la page (F5), clique sur Démarrer. La partie reprend au même endroit. |
 | Le cast coupe | Arrête puis relance le cast, ou branche le HDMI. Les téléphones continuent sans la télé. |
-| Un invité a perdu son profil | Il rescanne, puis Retrouver mon profil, avec son prénom et son code. |
+| Un invité a perdu son profil | Il rescanne : son téléphone le reconnaît tout seul. S'il a changé de téléphone : Retrouver mon profil, avec son prénom et le code de secours de l'onglet Moi. |
 | Il a oublié son code | Préparer, Joueurs, son nom, Nouveau code. |
 | « Trop d'essais » | Attends 5 minutes, ou donne-lui un nouveau code dans Joueurs. |
 | Quelqu'un est parti, ou un profil en trop | Au menu, clique sur son avatar : Absent un moment, ou Retirer de la soirée. |

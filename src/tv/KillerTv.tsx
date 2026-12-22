@@ -1,4 +1,4 @@
-import { ArrowRight, Crosshair, Skull } from '@phosphor-icons/react'
+import { ArrowRight, Check, Crosshair, Eye, Skull, UsersThree } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { ajuster, trouver } from '../lib/outils'
@@ -22,9 +22,30 @@ export function KillerTv({ e }: { e: Etat }) {
   return (
     <div className="absolute inset-0">
       <Neige n={26} />
-      <EnTete e={e}><span className="flex items-center gap-4 text-[52px] font-black text-rouge-t tabular-nums"><Crosshair weight="bold" />{vivants} en jeu</span></EnTete>
+      <EnTete e={e}><span className="flex items-center gap-4 text-[52px] font-black text-rouge-t tabular-nums"><Crosshair weight="bold" />{vivants} en jeu</span><Rappel /></EnTete>
       {Array.from({ length: rangees }, (_, r) => <Guirlande key={r} e={e} l={k.joueurs.slice(r * par, (r + 1) * par)} haut={190 + (r * 880) / rangees} h={880 / rangees} rang={r * par} />)}
     </div>
+  )
+}
+
+const RAPPELS = [
+  { I: Eye, t: 'Onglet Killer : garde le doigt sur ta carte' },
+  { I: UsersThree, t: "Fais faire la mission à ta cible, l'air de rien" },
+  { I: Check, t: "C'est fait ? Appuie sur Mission réussie" },
+]
+
+/** La partie dure toute la soirée : les règles restent à l'écran, une à la fois. */
+function Rappel() {
+  const calme = useReducedMotion()
+  const [i, setI] = useState(0)
+  useEffect(() => { const t = setInterval(() => setI((x) => (x + 1) % RAPPELS.length), 6000); return () => clearInterval(t) }, [])
+  const { I, t } = RAPPELS[i]
+  return (
+    <span className="ml-auto flex min-h-[116px] w-[840px] shrink-0 items-center overflow-hidden rounded-[30px] bg-rouge-c px-9 text-rouge-t">
+      <motion.span key={i} className="flex items-center gap-7" initial={{ opacity: 0, transform: calme ? 'none' : 'translateY(24px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}>
+        <I size={62} weight="bold" className="shrink-0" /><span className="text-[40px] leading-[1.1] font-black" style={{ textWrap: 'balance' }}>{t}</span>
+      </motion.span>
+    </span>
   )
 }
 

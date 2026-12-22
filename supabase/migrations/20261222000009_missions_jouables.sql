@@ -1,0 +1,27 @@
+-- Killer : que des missions qu'on peut provoquer à table, sans gêner personne et sans dépendre du hasard.
+insert into jeux.missions (id, texte) values
+  (1, 'raconter ses pires vacances'),
+  (2, 'raconter son pire cadeau reçu'),
+  (3, 'chanter une phrase d''une chanson de Noël'),
+  (4, 'dire « tu as raison »'),
+  (5, 'regarder sous la table'),
+  (6, 'prendre quelqu''un en photo'),
+  (7, 'proposer de trinquer'),
+  (8, 'aller chercher quelque chose pour quelqu''un'),
+  (9, 'goûter dans l''assiette de quelqu''un'),
+  (10, 'échanger sa place avec quelqu''un'),
+  (11, 'imiter quelqu''un de la famille'),
+  (12, 'raconter une blague'),
+  (13, 'raconter une bêtise de son enfance'),
+  (14, 'expliquer une recette'),
+  (15, 'faire un compliment sur une tenue'),
+  (16, 'se mettre un objet sur la tête'),
+  (17, 'faire trois pas de danse'),
+  (18, 'avouer une de ses peurs'),
+  (19, 'compter les invités à voix haute'),
+  (20, 'parler dans une langue étrangère'),
+  (21, 'faire une grimace'),
+  (22, 'deviner l''âge de quelqu''un'),
+  (23, 'tenir un objet pour quelqu''un'),
+  (24, 'jouer à pierre, feuille, ciseaux')
+on conflict (id) do update set texte = excluded.texte;

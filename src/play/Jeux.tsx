@@ -1,7 +1,7 @@
 import { CheckCircle, Fire, HandPalm, Microphone, Play as IconePlay, Prohibit, Television, XCircle } from '@phosphor-icons/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { appeler } from '../lib/etat'
-import { ajusterMots, COTES, elus, EQUIPES, JEUX, monCode, SUSPENSE, SUSPENSE_ELU, trouver, useApres, useReste, fr } from '../lib/outils'
+import { ajusterMots, COTES, elus, EQUIPES, JEUX, SUSPENSE, SUSPENSE_ELU, trouver, useApres, useReste, fr } from '../lib/outils'
 import type { Etat, Jeu as NomJeu, Joueur, Moi } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Bouton, Entree, Info, Neige } from '../ui/base'
@@ -255,7 +255,6 @@ function Presentation({ jeu }: { jeu: NomJeu }) {
 }
 
 function Attente({ moi }: { moi: Moi }) {
-  const code = monCode()
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden px-6 py-6">
       <Neige n={14} />
@@ -263,7 +262,6 @@ function Attente({ moi }: { moi: Moi }) {
         <MonAvatar moi={moi} taille={184} />
         <h1 className="text-[34px] leading-[1.12] font-black">{moi.prenom}, tu es dedans</h1>
         <span className="inline-flex items-center gap-3 rounded-2xl bg-vert-c px-5 py-3 text-xl leading-none font-black text-[#2F6B02]"><Television size={30} weight="fill" />Regarde la télé</span>
-        {code && <span className="text-lg font-extrabold text-gris">Ton code : <b className="text-2xl font-black text-encre tabular-nums">{code}</b></span>}
       </Entree>
     </div>
   )

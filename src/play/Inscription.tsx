@@ -1,8 +1,8 @@
 import { ArrowLeft, DiceFive } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { appeler } from '../lib/etat'
-import { noterCode } from '../lib/outils'
+import { monCode, monPrenom, noterCode } from '../lib/outils'
 import { Bouton, Entree, Neige } from '../ui/base'
 import { Avatar, hasard } from '../ui/Avatar'
 import { Pepin } from '../ui/Pepin'
@@ -28,7 +28,8 @@ const tirerCode = () => String(1000 + (crypto.getRandomValues(new Uint32Array(1)
 export function Inscription() {
   const calme = useReducedMotion()
   const [retour, setRetour] = useState<null | 'demande' | 'pris'>(null)
-  const [prenom, setPrenom] = useState('')
+  const [prenom, setPrenom] = useState(monPrenom)
+  const [auto, setAuto] = useState(() => !!monCode() && !!monPrenom())
   const [avatar, setAvatar] = useState(hasard)
   const [lancers, setLancers] = useState(0)
   const [code, setCode] = useState('')
@@ -45,7 +46,7 @@ export function Inscription() {
     const r = await appeler('jn_rejoindre', { p_prenom: prenom, p_avatar: { ...avatar, e: 1 }, p_code: neuf })
     setAttente(false)
     if (r.ok) return
-    if (r.erreur === 'deja_pris') { setCode(''); setRetour('pris') } else setErreur(r.erreur ?? 'Réessaie.')
+    if (r.erreur === 'deja_pris') { noterCode(null); setCode(''); setRetour('pris') } else setErreur(r.erreur ?? 'Réessaie.')
   }
   const retrouver = async (c = code) => {
     if (attente || c.length !== 4 || !nom) return
@@ -56,8 +57,20 @@ export function Inscription() {
     if (r.ok) noterCode(c)
     else { setCode(''); setErreur(r.erreur ?? 'Réessaie.') }
   }
+  // Session perdue sur le même téléphone : l'appli se reconnecte seule. Un seul essai, puis l'accueil normal.
+  const tente = useRef(false)
+  useEffect(() => {
+    if (!auto || tente.current) return
+    tente.current = true
+    void appeler('jn_retrouver', { p_prenom: monPrenom(), p_code: monCode() }).then((r) => {
+      if (r.ok) return
+      if (r.erreur === 'Prénom ou code incorrect.') noterCode(null)
+      setAuto(false)
+    })
+  }, [auto])
   const des = () => { navigator.vibrate?.(10); setAvatar(hasard()); setLancers((x) => x + 1) }
 
+  if (auto) return <div className="grid min-h-dvh place-items-center"><Pepin humeur="dort" taille={150} /></div>
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col bg-white px-6" style={{ paddingTop: 'calc(16px + env(safe-area-inset-top, 0px))', paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}>
       {!retour && <Neige n={14} />}

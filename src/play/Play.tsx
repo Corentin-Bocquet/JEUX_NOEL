@@ -2,7 +2,7 @@ import { Crosshair, GameController, UserCircle, WifiSlash } from '@phosphor-icon
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { demarrer, useMagasin } from '../lib/etat'
-import { useEveil } from '../lib/outils'
+import { noterPrenom, useEveil } from '../lib/outils'
 import { Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { Inscription } from './Inscription'
@@ -26,6 +26,8 @@ export default function Play() {
   // sinon la fenêtre « Mission réussie » se ferme sous les doigts.
   const manche = `${e?.jeu}${e?.croustille?.manche ?? e?.secrets?.manche ?? e?.quiz?.manche ?? e?.mimes?.tour ?? ''}`
   const inscrit = !!e?.moi
+  const prenom = e?.moi?.prenom
+  useEffect(() => { if (prenom) noterPrenom(prenom) }, [prenom])
   useEffect(() => {
     if (!inscrit) setOnglet('jeu')
     else if (e?.jeu === 'killer') setOnglet('killer')

@@ -30,7 +30,7 @@ const sec = (J, o) => ({ manche: 1, texte: "J'ai déjà fait semblant d'être ma
 const eq = (J) => J.map((j, i) => ({ id: j.id, equipe: 1 + (i % 2) }))
 const mi = (J, o) => ({ tour: 1, mimeur: J[0].id, equipe: 1, trouve: null, mot: null, equipes: eq(J), scores: [3, 2], ...o })
 const ki = (J, morts = [1, 4, 5], o = {}) => ({ statut: 'en_cours', gagnant: null, joueurs: J.map((j, i) => ({ id: j.id, vivant: !morts.includes(i) })), annonces: [], recap: null, ...o })
-const MISSION = "avouer un cadeau refilé à quelqu'un d'autre"
+const MISSION = 'aller chercher quelque chose pour quelqu\'un'
 const LONG_MIME = "Se brûler avec la raclette et faire comme si de rien n'était"
 const f = (o, s) => ({ ...o, _fin: s })
 

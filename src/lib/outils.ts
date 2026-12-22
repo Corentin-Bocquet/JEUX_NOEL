@@ -36,9 +36,9 @@ export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tr
     court: 'Killer',
     couleur: '#E02F2F',
     tranche: '#B51F1F',
-    etapes: ['Reçois ta cible en secret', 'Fais-lui faire ta mission', 'Le dernier en jeu gagne'],
+    etapes: ['Ton téléphone te donne une cible et une mission', 'Fais faire la mission à ta cible, l\'air de rien', 'Elle est éliminée. Le dernier en jeu gagne'],
     regles:
-      'Tu as une cible et une mission. Pousse ta cible à le faire sans qu\'elle se doute de rien. Si elle confirme, elle est éliminée et tu récupères sa cible et sa mission. Le dernier en jeu gagne.',
+      'Garde le doigt sur ta carte pour voir ta cible et ta mission. C\'est ta cible qui doit faire la mission, pas toi : pousse-la à le faire sans qu\'elle se doute de rien. Puis appuie sur Mission réussie. Si elle confirme, elle est éliminée et tu récupères sa cible et sa mission. Le dernier en jeu gagne.',
   },
   mimes: {
     nom: 'Les mimes',
@@ -167,7 +167,10 @@ export function useEveil() {
 
 export const adressePlay = () => `${location.origin}${location.pathname}#/play`
 
-/* Le code de secours, gardé sur le téléphone pour pouvoir le réafficher. */
+/* Prénom et code gardés sur le téléphone : si la session se perd, l'appli s'en sert toute seule, sans rien demander. */
 const CLE_CODE = 'jeux-noel-code'
 export const noterCode = (c: string | null) => { try { if (c) localStorage.setItem(CLE_CODE, c); else localStorage.removeItem(CLE_CODE) } catch { /* stockage refusé */ } }
+const CLE_PRENOM = 'jeux-noel-prenom'
+export const noterPrenom = (p: string) => { try { localStorage.setItem(CLE_PRENOM, p) } catch { /* stockage refusé */ } }
+export const monPrenom = () => { try { return localStorage.getItem(CLE_PRENOM) ?? '' } catch { return '' } }
 export const monCode = () => { try { return localStorage.getItem(CLE_CODE) } catch { return null } }

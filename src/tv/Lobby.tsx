@@ -74,7 +74,7 @@ export function Lobby({ e, choisir }: { e: Etat; choisir: (id: string) => void }
 }
 
 /** L'image la plus parlante de chaque jeu. */
-const MENU: Record<Jeu, 0 | 1 | 2> = { quiz: 0, croustille: 1, secrets: 1, killer: 0, mimes: 1 }
+const MENU: Record<Jeu, 0 | 1 | 2 | 3> = { quiz: 0, croustille: 1, secrets: 1, killer: 3, mimes: 1 }
 
 /** Avant chaque jeu : le titre, puis les règles en trois images. */
 export function Accueil({ jeu }: { jeu: Jeu }) {

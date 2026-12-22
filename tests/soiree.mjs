@@ -44,7 +44,7 @@ try {
   verifier('personnage validé : gardé, et la télé le sait', await attendre(async () => { const a = await avatar(); return a.a === 10 && a.p === 2 && !a.e }) && await attendre(async () => !(await tele.getByText('en création').count())))
   await J[0].getByRole('button', { name: 'Moi', exact: true }).waitFor()
   const codes = [await J[0].evaluate(() => localStorage.getItem('jeux-noel-code')), ...await Promise.all(J.slice(1).map((p, i) => inscrire(p, NOMS[i + 1])))]
-  verifier('inscription : un prénom, un bouton, et le code de secours est affiché', await attendre(async () => (await J[0].locator('main').innerText()).replace(/\s+/g, ' ').includes(`Zoé, tu es dedans`) && (await J[0].getByText(codes[0]).isVisible())))
+  verifier('inscription : un prénom, un bouton, et aucun code à retenir', await attendre(async () => (await J[0].locator('main').innerText()).replace(/\s+/g, ' ').includes(`Zoé, tu es dedans`) && !(await J[0].getByText(codes[0]).count())))
   verifier('10 joueurs inscrits et visibles sur la télé', await attendre(async () => (await Promise.all(NOMS.map((n) => tele.getByText(n, { exact: true }).count()))).every((x) => x > 0)))
   await pause(700)
   await cliche(tele, 'tv-02-lobby-plein')
@@ -59,6 +59,9 @@ try {
     await J[3].context().close()
     J[3] = await page(nav, 'Tom', 'play', TEL, etat)
     verifier('Chrome fermé puis rouvert : même profil sans rien saisir', await attendre(() => J[3].getByText('Tom, tu es dedans').isVisible()))
+    await J[4].evaluate(() => localStorage.removeItem('jeux-noel'))
+    await J[4].reload()
+    verifier('session effacée sur le même téléphone : reconnexion sans rien saisir', await attendre(() => J[4].getByText('Emma, tu es dedans').isVisible()))
     await J[4].context().close()
     J[4] = await page(nav, 'Emma', 'play', TEL)
     await J[4].getByRole('button', { name: 'Retrouver mon profil' }).click()
@@ -101,7 +104,7 @@ try {
     await p.mouse.down()
     const r = p.locator('[data-carte=recto]')
     await r.waitFor()
-    const [cible, mission] = await r.locator('span').allInnerTexts()
+    const [cible, mission] = [await r.locator('[data-cible]').innerText(), await r.locator('[data-mission]').innerText()]
     if (photo) await cliche(p, photo)
     await p.mouse.up()
     return { cible, mission, cachee: await attendre(async () => (await r.count()) === 0, 1500) }
