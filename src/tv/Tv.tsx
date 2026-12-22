@@ -29,8 +29,8 @@ function Scene({ children, barre, fond = '#fff' }: { children: ReactNode; barre?
   }, [bas]) // eslint-disable-line
   return (
     <div className="fixed inset-0 overflow-hidden bg-white">
-      <div className="absolute inset-x-0 top-0 overflow-hidden" style={{ bottom: bas, background: fond, transition: 'background-color 300ms ease' }}>
-        <div data-scene className="absolute top-1/2 left-1/2" style={{ width: 1920, height: 1080, transform: `translate(-50%, -50%) scale(${k})` }}>{children}</div>
+      <div className="absolute inset-x-0 top-0 overflow-hidden" style={{ bottom: bas, ['--k' as string]: k, background: fond, transition: 'background-color 300ms ease' }}>
+        <div data-scene className="absolute left-1/2" style={{ width: 1920, height: 1080, ...(barre ? { bottom: 0, transformOrigin: '50% 100%', transform: `translateX(-50%) scale(${k})` } : { top: '50%', transform: `translate(-50%, -50%) scale(${k})` }) }}>{children}</div>
       </div>
       {barre}
     </div>

@@ -16,7 +16,7 @@ export function Lobby({ e, choisir }: { e: Etat; choisir: (id: string) => void }
   const taille = n <= 6 ? 190 : n <= 10 ? 150 : n <= 15 ? 112 : n <= 18 ? 92 : 80
   const chasse = e.killer?.statut === 'en_cours' ? e.killer.joueurs.filter((j) => j.vivant).length : 0
   return (
-    <div className="absolute inset-0 flex" data-fond="linear-gradient(90deg, #58CC02 50%, #fff 50%)">
+    <div className="absolute inset-0 flex" data-fond="linear-gradient(90deg, #58CC02 calc(50% - 280px * var(--k)), #fff 0)">
       <div className="relative flex w-[680px] shrink-0 flex-col items-center justify-center gap-10 bg-vert">
         <Neige n={18} />
         <h1 className="relative text-center text-[84px] leading-[0.95] font-black text-white">Les jeux<br />de Noël</h1>
