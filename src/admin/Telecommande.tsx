@@ -1,6 +1,6 @@
 import { ArrowCounterClockwise, CaretRight, Check, Crosshair, Eye, HouseLine, Plus, Shuffle, Skull, Trophy, X } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
-import { ajusterMots, EQUIPES, JEUX, trouver, useReste, fr } from '../lib/outils'
+import { ajusterMots, EQUIPES, JEUX, trouver, useReste, fr, mission } from '../lib/outils'
 import type { Etat, Jeu, VueAdmin } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Bouton, Feuille, Info, Plaque, type Ton } from '../ui/base'
@@ -56,7 +56,7 @@ function Killer({ e, a }: P) {
               {!vu && <Bouton petit plein={false} ton="blanc" onClick={() => setVues([...vues, d.id])}><Eye weight="bold" />Voir</Bouton>}
             </div>
             {vu && <>
-              <p className="text-lg leading-tight font-black">{trouver(e.joueurs, d.chasseur)?.prenom} contre {trouver(e.joueurs, d.cible)?.prenom} : {d.mission}</p>
+              <p className="text-lg leading-tight font-black">{trouver(e.joueurs, d.chasseur)?.prenom} contre {trouver(e.joueurs, d.cible)?.prenom} : {mission(d.mission, trouver(e.joueurs, d.cible)?.prenom)}</p>
               <div className="grid grid-cols-2 gap-2"><Bouton petit ton="rouge" onClick={() => agir('killer.trancher', { id: d.id, oui: true })}><Skull weight="fill" />Éliminé</Bouton><Bouton petit ton="blanc" onClick={() => agir('killer.trancher', { id: d.id, oui: false })}>Refuser</Bouton></div>
             </>}
           </div>

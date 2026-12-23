@@ -7,6 +7,7 @@ import type { Etat, VueGrandQuiz } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Confettis, Congere, Entree, Forme, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
+import { Vignette } from '../ui/Vignette'
 import { Chiffre, Presence } from './Croustille'
 import { Classement, Podium } from './Quiz'
 import { EnTete } from './Tv'
@@ -59,9 +60,12 @@ function Annonce({ q, e }: { q: VueGrandQuiz; e: Etat }) {
       </div>
       <div className="absolute inset-x-24 top-[190px] bottom-[190px] grid content-center justify-items-center gap-14">
         {q.double && <motion.span className="flex items-center gap-5 rounded-3xl bg-encre px-12 py-5 text-[64px] leading-none font-black text-white" initial={{ opacity: 0, transform: calme ? 'none' : 'scale(1.8) rotate(-8deg)' }} animate={{ opacity: 1, transform: 'scale(1) rotate(-2deg)' }} transition={{ type: 'spring', duration: 0.6, bounce: 0.4, delay: 0.35 }}><Star weight="fill" className="text-or" />Points doublés</motion.span>}
-        <Entree y={60} className="rounded-[52px] bg-white px-20 py-16 text-center" style={{ boxShadow: `0 16px 0 ${q.double ? '#E5A800' : JEUX.quiz.tranche}` }}>
-          <h1 className="max-w-[1480px] leading-[1.1] font-black" style={{ fontSize: t.length > 80 ? 82 : 104, textWrap: 'balance' }}>{t}</h1>
-        </Entree>
+        <div className="flex items-center gap-14">
+          {q.image && <Entree i={2} y={60}><Vignette nom={q.image} taille={q.double ? 400 : 480} tranche={q.double ? '#E5A800' : JEUX.quiz.tranche} /></Entree>}
+          <Entree y={60} className={`rounded-[52px] bg-white py-16 text-center ${q.image ? 'px-14' : 'px-20'}`} style={{ boxShadow: `0 16px 0 ${q.double ? '#E5A800' : JEUX.quiz.tranche}` }}>
+            <h1 className="leading-[1.1] font-black" style={{ maxWidth: q.image ? 1060 : 1480, fontSize: q.image ? (t.length > 60 ? 72 : 86) : t.length > 80 ? 82 : 104, textWrap: 'balance' }}>{t}</h1>
+          </Entree>
+        </div>
       </div>
       <div className="absolute inset-x-[420px] bottom-[100px]"><BarreTemps fin={e.fin} duree={5} hauteur={34} /></div>
       <Congere hauteur={60} bords="gd" />
@@ -81,11 +85,13 @@ function Question({ e, q }: { e: Etat; q: VueGrandQuiz }) {
           ? <><BarreTemps fin={e.fin} duree={e.durees.reponse} hauteur={44} /><Chiffre fin={e.fin} max={e.durees.reponse} /></>
           : <span className="text-[40px] font-black text-gris tabular-nums">{q.numero} / {q.numero + q.restantes}</span>}
       </EnTete>
-      <div className="absolute inset-x-24 top-[190px] grid h-[200px] place-items-center text-center">
-        <h1 className="leading-[1.12] font-black" style={{ fontSize: t.length > 80 ? 58 : 70, textWrap: 'balance' }}>{t}</h1>
+      <div className="absolute inset-x-24 top-[190px] flex h-[210px] items-center justify-center gap-12 text-center">
+        {!fini && <Vignette nom={q.image} taille={204} tranche="#D5D5D5" />}
+        <h1 className="leading-[1.12] font-black" style={{ fontSize: t.length > (q.image && !fini ? 66 : 80) ? 58 : 70, textWrap: 'balance' }}>{t}</h1>
       </div>
       {curseur ? <Regle e={e} q={q} fini={fini} /> : <>
         {fini && <Barres q={q} total={total} />}
+        {fini && q.explication && <Explication q={q} className="absolute top-[424px] right-24 left-[900px] h-[250px]" />}
         <div className={`absolute inset-x-14 grid gap-7 ${q.type === 'vraifaux' ? 'grid-cols-2 grid-rows-1' : 'grid-cols-2'}`} style={fini ? { top: 736, bottom: 56 } : { top: 440, bottom: 230 }}>
           {q.options?.map((o, i) => {
             const f = FORMES[forme(q.type, i)]
@@ -108,12 +114,26 @@ function Question({ e, q }: { e: Etat; q: VueGrandQuiz }) {
   )
 }
 
+/** Ce qu'on apprend, une fois la bonne réponse tombée. */
+function Explication({ q, className, delai = 1.4 }: { q: VueGrandQuiz; className: string; delai?: number }) {
+  const calme = useReducedMotion()
+  const t = fr(q.explication)
+  const bas = q.type === 'curseur'
+  return (
+    <motion.div data-explication className={`flex items-center gap-8 rounded-[36px] bg-[#FFF4D6] ${bas ? 'px-8' : 'pr-9 pl-7'} ${className}`} style={{ boxShadow: '0 8px 0 #F2D88A' }}
+      initial={{ opacity: 0, transform: calme ? 'none' : 'translateY(40px) scale(0.96)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }} transition={{ type: 'spring', duration: 0.6, bounce: 0.25, delay: delai }}>
+      {!bas && <Vignette nom={q.image} taille={196} tranche="#E5C66A" />}
+      <p className="min-w-0 flex-1 leading-[1.22] font-extrabold" style={{ fontSize: bas ? 34 : t.length > 130 ? 35 : 39 }}>{t}</p>
+    </motion.div>
+  )
+}
+
 /** Les réponses de la salle, en colonnes : la bonne se couronne après coup. */
 function Barres({ q, total }: { q: VueGrandQuiz; total: number }) {
   const n = q.options?.length ?? 0
   const max = Math.max(1, ...Object.values(q.repartition ?? {}))
   return (
-    <div className="absolute top-[400px] left-1/2 flex h-[290px] -translate-x-1/2 items-end gap-10 border-b-[6px] border-trait px-10">
+    <div className={`absolute top-[400px] flex h-[290px] items-end border-b-[6px] border-trait ${q.explication ? 'left-14 w-[790px] justify-center gap-5 px-4' : 'left-1/2 -translate-x-1/2 gap-10 px-10'}`}>
       {Array.from({ length: n }, (_, i) => <Barre key={i} i={forme(q.type, i)} n={q.repartition?.[i] ?? 0} h={total ? (q.repartition?.[i] ?? 0) / max : 0} bon={i === q.bonne} />)}
     </div>
   )
@@ -165,6 +185,9 @@ function Regle({ e, q, fini }: { e: Etat; q: VueGrandQuiz; fini: boolean }) {
   const premier = q.valeurs?.[0] && trouver(e.joueurs, q.valeurs[0].id)
   const u = q.unite ? ` ${q.unite}` : ''
   const B = 790 // hauteur de la règle à l'écran
+  // La réponse et l'explication se partagent le bas : chacune son côté.
+  const x = 210 + pos(q.bonne ?? 0)
+  const gauche = q.explication ? (x > 960 ? Math.min(1220, Math.max(960, x - 310)) : Math.max(30, Math.min(330, x - 310))) : Math.min(1920 - 730, Math.max(30, x - 350))
   return (
     <>
       {!fini && <div className="absolute inset-x-0 top-[430px] grid justify-items-center"><Pepin humeur="malin" taille={270} /></div>}
@@ -178,12 +201,13 @@ function Regle({ e, q, fini }: { e: Etat; q: VueGrandQuiz; fini: boolean }) {
         )
       })}
       {fini && q.bonne !== null && (
-        <motion.div className="absolute grid w-[700px] justify-items-center" style={{ left: Math.min(1920 - 730, Math.max(30, 210 + pos(q.bonne) - 350)), top: B + 56 }}
+        <motion.div className="absolute grid justify-items-center" style={{ width: q.explication ? 620 : 700, left: gauche, top: B + 56 }}
           initial={{ opacity: 0, transform: calme ? 'none' : 'translateY(60px) scale(0.8)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }} transition={{ type: 'spring', duration: 0.6, bounce: 0.4, delay: 1.5 }}>
           <span className="flex items-center gap-5 rounded-[30px] bg-vert-f px-10 py-5 text-[78px] leading-none font-black whitespace-nowrap text-white tabular-nums" style={{ boxShadow: '0 10px 0 #377F02' }}><Check weight="bold" size={64} />{q.bonne}{u}</span>
           {premier && <span className="mt-9 flex items-center gap-4 text-[42px] leading-none font-black">{premier.prenom}<span className="text-gris tabular-nums">{q.valeurs![0].v}{u}</span></span>}
         </motion.div>
       )}
+      {fini && q.explication && <Explication q={q} delai={2} className={`absolute top-[866px] h-[170px] w-[850px] ${x > 960 ? 'left-14' : 'right-14'}`} />}
       {fini && q.bonne !== null && <motion.span className="absolute block w-[10px] rounded-full bg-vert-f" style={{ left: 210 + pos(q.bonne) - 5, top: B - 12, height: 70 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5, duration: 0.2 }} data-dessin />}
     </>
   )

@@ -6,6 +6,7 @@ import type { Etat, LigneScore, Moi } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Bouton, Confettis, Entree, Forme } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
+import { Vignette } from '../ui/Vignette'
 import { Calme, Chrono, Erreur, Titre, useChoix } from './Jeux'
 
 export const rangDe = (n: number) => (n === 1 ? '1er' : `${n}e`)
@@ -21,7 +22,7 @@ export function GrandQuizTel({ e, moi }: { e: Etat; moi: Moi }) {
       <Entree className="flex flex-1 flex-col items-center justify-center gap-8 px-6 text-center">
         {q.double && <span className="inline-flex items-center gap-2 rounded-2xl bg-or px-5 py-2.5 text-xl font-black"><Star weight="fill" size={26} />Points doublés</span>}
         <h1 className="text-[34px] leading-[1.15] font-black">{fr(q.texte)}</h1>
-        <Pepin humeur="malin" taille={130} />
+        {q.image ? <Vignette nom={q.image} taille={190} tranche="#E5E5E5" /> : <Pepin humeur="malin" taille={130} />}
       </Entree>
     )
   }

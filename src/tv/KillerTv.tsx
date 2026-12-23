@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Crosshair, Eye, Skull, UsersThree } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { ajuster, ajusterMots, trouver } from '../lib/outils'
+import { ajuster, ajusterMots, trouver, mission } from '../lib/outils'
 import { sons } from '../lib/sons'
 import type { Annonce, Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
@@ -139,7 +139,7 @@ function Recap({ e }: { e: Etat }) {
             <Entree key={i} i={i * 4} className="flex items-center gap-5 rounded-[26px] border-4 border-trait px-6 py-2.5">
               {c ? <><Avatar a={c.avatar} taille={t} /><span className="leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(c.prenom, 215, 36) }}>{c.prenom}</span><ArrowRight size={36} weight="bold" className="shrink-0 text-rouge" /></> : null}
               {v && <><Avatar a={v.avatar} taille={t} gris /><span className="leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(v.prenom, 215, 36) }}>{v.prenom}</span></>}
-              <span className="ml-auto max-w-[400px] min-w-0 text-right text-[27px] leading-tight font-bold text-gris">{x.mission ?? 'a quitté la partie'}</span>
+              <span className="ml-auto max-w-[400px] min-w-0 text-right text-[27px] leading-tight font-bold text-gris">{x.mission ? mission(x.mission, trouver(e.joueurs, x.joueur)?.prenom) : 'a quitté la partie'}</span>
             </Entree>
           )
         })}

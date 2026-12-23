@@ -24,13 +24,14 @@ const camps = (J, k) => { const g = Math.ceil(J.length * k); return [{ cle: 'A',
 const parJoueur = (J) => { const v = J.slice(0, Math.min(6, J.length)); const c = v.map((j, i) => ({ cle: j.id, votants: J.filter((_, k) => k % v.length === i || (i === 0 && k > 8)).map((x) => x.id) })); return c.map((x) => ({ ...x, n: x.votants.length, pct: Math.round((100 * x.votants.length) / J.length) })) }
 const cr = (J, o) => ({ manche: 1, question: pref, numero: 3, total: 50, votants: J.slice(0, 4).map((j) => j.id), resultat: null, defenses: [], mots: [], ...o })
 const def = (J, k) => J.map((j, i) => ({ joueur: j.id, statut: i < k ? 'fait' : i === k ? 'en_cours' : 'attente' }))
-const gq = (J, o) => ({ manche: 1, type: 'choix', texte: "Comment s'appelle le bonhomme de neige de « La Reine des neiges » ?", double: false, numero: 4, restantes: 6, nombre: 10, options: ['À SOS Détresse Amitié', 'Dans un hôtel', 'Dans un grand magasin', 'Au commissariat'], mini: null, maxi: null, unite: null, repondu: J.slice(0, 5).map((j) => j.id), bonne: null, repartition: null, valeurs: null, classement: null, ...o })
+const gq = (J, o) => ({ manche: 1, type: 'choix', texte: "Comment s'appelle le bonhomme de neige de « La Reine des neiges » ?", double: false, image: 'renne', explication: null, numero: 4, restantes: 6, nombre: 10, options: ['À SOS Détresse Amitié', 'Dans un hôtel', 'Dans un grand magasin', 'Au commissariat'], mini: null, maxi: null, unite: null, repondu: J.slice(0, 5).map((j) => j.id), bonne: null, repartition: null, valeurs: null, classement: null, ...o })
 const cur = { type: 'curseur', texte: 'Combien de jours séparent Noël de la Saint-Valentin ?', options: null, mini: 20, maxi: 100, unite: 'jours' }
 const sec = (J, o) => ({ manche: 1, texte: "J'ai déjà fait semblant d'être malade pour éviter un repas de famille, et je me suis fait griller sur une photo", numero: 2, restants: 4, options: J.map((j) => j.id), repondu: J.slice(0, 3).map((j) => j.id), auteur: null, repartition: null, classement: null, ...o })
 const eq = (J) => J.map((j, i) => ({ id: j.id, equipe: 1 + (i % 2) }))
 const mi = (J, o) => ({ tour: 1, mimeur: J[0].id, equipe: 1, trouve: null, mot: null, genre: 'personnage', equipes: eq(J), scores: [3, 2], ...o })
 const ki = (J, morts = [1, 4, 5], o = {}) => ({ statut: 'en_cours', gagnant: null, joueurs: J.map((j, i) => ({ id: j.id, vivant: !morts.includes(i) })), annonces: [], recap: null, ...o })
-const MISSION = 'aller chercher quelque chose pour quelqu\'un'
+const MISSION = 'Fais lever {p} pour aller te chercher quelque chose'
+const APPRIS = "En décembre 1965, deux astronautes annoncent un objet étrange, piloté par un homme en rouge. Puis ils sortent un harmonica et des grelots cachés à bord."
 const LONG_MIME = "Se brûler avec la raclette et faire comme si de rien n'était"
 const f = (o, s) => ({ ...o, _fin: s })
 
@@ -47,10 +48,10 @@ const ECRANS = (J) => ({
   'quiz-reponse': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J) }, 22),
   'quiz-vraifaux': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J, { type: 'vraifaux', options: ['Vrai', 'Faux'], texte: "La bûche de Noël était d'abord un vrai morceau de bois." }) }, 22),
   'quiz-curseur': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J, cur) }, 22),
-  'quiz-resultat': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { bonne: 1, repondu: J.map((j) => j.id), repartition: { 0: 1, 1: J.length - 1 }, classement: scores(J) }), _moi: { quiz: { choix: 1, juste: true, points: 1240 } } },
-  'quiz-rate': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { type: 'vraifaux', options: ['Vrai', 'Faux'], bonne: 1, repondu: J.map((j) => j.id), repartition: { 0: 2, 1: J.length - 2 }, classement: scores(J) }), _moi: { quiz: { choix: 0, juste: false, points: 0 } } },
-  'quiz-curseur-resultat': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { ...cur, bonne: 51, repondu: J.map((j) => j.id), valeurs: J.map((j, i) => ({ id: j.id, v: [51, 48, 60, 60, 55, 45, 90, 50, 30, 60][i % 10] })), classement: scores(J) }), _moi: { quiz: { choix: 48, juste: true, points: 850 } }, _pause: 3400 },
-  'quiz-curseur-bord': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { ...cur, bonne: 98, repondu: J.map((j) => j.id), valeurs: J.map((j) => ({ id: j.id, v: 97 })), classement: scores(J) }), _moi: { quiz: { choix: 40, juste: false, points: 0 } } },
+  'quiz-resultat': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { explication: APPRIS, bonne: 1, repondu: J.map((j) => j.id), repartition: { 0: 1, 1: J.length - 1 }, classement: scores(J) }), _moi: { quiz: { choix: 1, juste: true, points: 1240 } } },
+  'quiz-rate': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { explication: APPRIS, type: 'vraifaux', options: ['Vrai', 'Faux'], bonne: 1, repondu: J.map((j) => j.id), repartition: { 0: 2, 1: J.length - 2 }, classement: scores(J) }), _moi: { quiz: { choix: 0, juste: false, points: 0 } } },
+  'quiz-curseur-resultat': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { ...cur, explication: APPRIS.slice(0, 110), bonne: 51, repondu: J.map((j) => j.id), valeurs: J.map((j, i) => ({ id: j.id, v: [51, 48, 60, 60, 55, 45, 90, 50, 30, 60][i % 10] })), classement: scores(J) }), _moi: { quiz: { choix: 48, juste: true, points: 850 } }, _pause: 3400 },
+  'quiz-curseur-bord': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { ...cur, explication: APPRIS.slice(0, 110), bonne: 98, repondu: J.map((j) => j.id), valeurs: J.map((j) => ({ id: j.id, v: 97 })), classement: scores(J) }), _moi: { quiz: { choix: 40, juste: false, points: 0 } } },
   'quiz-classement': { jeu: 'quiz', phase: 'classement', quiz: gq(J, { classement: scores(J) }) },
   'quiz-podium': { jeu: 'quiz', phase: 'podium', quiz: gq(J, { manche: null, classement: scores(J), restantes: 0 }), _pause: 5200 },
   'croustille-regles': { jeu: 'croustille', croustille: cr(J, { question: null, manche: null }), _pause: 3400 },

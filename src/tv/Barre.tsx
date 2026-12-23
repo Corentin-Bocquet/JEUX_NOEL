@@ -1,7 +1,7 @@
 import { ArrowCounterClockwise, ArrowsOut, CaretRight, Check, Confetti, GearSix, HouseLine, Plus, Shuffle, Warning, X } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { agir, Bulle } from '../admin/agir'
-import { fr, JEUX, trouver } from '../lib/outils'
+import { fr, JEUX, trouver, mission } from '../lib/outils'
 import type { Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Bouton, Feuille, Info, type Ton } from '../ui/base'
@@ -165,7 +165,7 @@ export function Barre({ e }: { e: Etat }) {
       <Feuille ouverte={feuille === 'litige' && !!litige} fermer={fermer} titre="Mission contestée">
         {litige && (
           <div className="grid gap-4">
-            <p className="text-xl leading-snug font-black">{fr(`${trouver(e.joueurs, litige.chasseur)?.prenom} dit avoir eu ${trouver(e.joueurs, litige.cible)?.prenom} : ${litige.mission}`)}</p>
+            <p className="text-xl leading-snug font-black">{fr(`${trouver(e.joueurs, litige.chasseur)?.prenom} dit avoir eu ${trouver(e.joueurs, litige.cible)?.prenom} : ${mission(litige.mission, trouver(e.joueurs, litige.cible)?.prenom)}`)}</p>
             <div className="grid grid-cols-2 gap-2"><Bouton ton="rouge" onClick={() => agir('killer.trancher', { id: litige.id, oui: true })}>Éliminé</Bouton><Bouton ton="blanc" onClick={() => agir('killer.trancher', { id: litige.id, oui: false })}>Refusé</Bouton></div>
           </div>
         )}

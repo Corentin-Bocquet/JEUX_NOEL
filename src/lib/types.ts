@@ -31,6 +31,8 @@ export type VueGrandQuiz = {
   manche: number | null
   type: FormatQuiz | null
   texte: string | null
+  image: string | null
+  explication: string | null
   double: boolean
   numero: number
   restantes: number

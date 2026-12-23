@@ -1,7 +1,7 @@
 import { Crosshair, Eye, Skull, Trophy } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { appeler } from '../lib/etat'
-import { JEUX, trouver } from '../lib/outils'
+import { JEUX, mission, trouver } from '../lib/outils'
 import type { Etat, Moi } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Bouton, Feuille, Info } from '../ui/base'
@@ -29,10 +29,10 @@ function Carte({ e, moi }: P) {
       {/* Le recto n'existe dans la page que doigt posé. */}
       {vue && cible ? (
         <div className="absolute inset-0 grid content-center justify-items-center gap-3 rounded-[28px] border-4 border-rouge bg-white p-5 text-center" data-carte="recto">
-          <span className="text-xl leading-none font-black text-gris">Fais faire ça à</span>
+          <span className="text-xl leading-none font-black text-gris">Ta cible</span>
           <Avatar a={cible.avatar} taille={120} />
           <span data-cible className="text-4xl font-black">{cible.prenom}</span>
-          <span data-mission className="mt-2 text-2xl leading-tight font-black text-rouge-t first-letter:uppercase inline-block">{k.mission}</span>
+          <span data-mission className="mt-2 text-2xl leading-tight font-black text-rouge-t first-letter:uppercase inline-block" style={{ textWrap: 'balance' }}>{mission(k.mission, cible.prenom)}</span>
         </div>
       ) : (
         <div className="absolute inset-0 grid content-center justify-items-center gap-5 rounded-[28px] bg-[#C81E1E] text-white" style={{ boxShadow: '0 8px 0 #971212' }} data-carte="verso">
@@ -107,7 +107,7 @@ export function DemandeRecue({ e, moi }: P) {
         <div className="grid gap-4">
           <div className="flex items-center gap-4 rounded-2xl bg-rouge-c p-4">
             {chasseur && <Avatar a={chasseur.avatar} taille={72} />}
-            <div className="min-w-0"><div className="text-2xl font-black">{chasseur?.prenom}</div><div className="text-lg leading-tight font-extrabold text-rouge-t first-letter:uppercase">{d.mission}</div></div>
+            <div className="min-w-0"><div className="text-2xl font-black">{chasseur?.prenom}</div><div className="text-lg leading-tight font-extrabold text-rouge-t first-letter:uppercase">{mission(d.mission, moi.prenom)}</div></div>
           </div>
           <div className="grid gap-2">
             <Bouton ton="rouge" disabled={att} onClick={() => repondre(true)}>Oui, je suis éliminé</Bouton>

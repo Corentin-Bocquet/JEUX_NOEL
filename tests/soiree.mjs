@@ -438,7 +438,7 @@ try {
     const d = (t) => neuves.find((x) => x.type === t)
     verifier('questions ajoutées dans les 3 formats, bonne réponse conservée', neuves.length === 3 && d('choix').options[d('choix').bonne] === 'Trois' && d('vraifaux').bonne === 1 && d('curseur').bonne === 12)
     for (const x of neuves) await admin(tel, 'gq.supprimer', { id: x.id })
-    verifier('et supprimées', (await etat(tel, 'admin')).admin.quiz.length === 34)
+    verifier('et supprimées', (await etat(tel, 'admin')).admin.quiz.every((x) => !x.texte.startsWith('Test ')))
     await admin(tel, 'gq.rejouer')
     await admin(tel, 'gq.nombre', { nombre: 10 })
     await tel.getByRole('button', { name: 'Jeu', exact: true }).click()

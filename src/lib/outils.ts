@@ -79,6 +79,8 @@ export const tailleCommune = (noms: (string | undefined)[], largeur: number, max
 /** Espaces insécables à la française : jamais un « ? » ou un guillemet seul à la ligne. */
 export const fr = (t: string | null | undefined) => (t ?? '').replace(/« /g, '«\u00a0').replace(/ ([»?!:;])/g, '\u00a0$1')
 
+/** Une mission porte la place du prénom, {p} : « Fais trinquer {p} avec toi ». */
+export const mission = (t: string | null | undefined, cible: string | null | undefined) => fr((t ?? '').replace('{p}', cible ?? 'ta cible'))
 export const trouver = (l: Joueur[], id: string | null | undefined) => l.find((j) => j.id === id)
 
 /** Secondes restantes, arrondies au-dessus, calées sur l'heure serveur. */

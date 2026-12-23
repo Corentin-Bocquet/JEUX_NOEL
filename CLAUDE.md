@@ -24,6 +24,8 @@ React, Vite, TypeScript, Tailwind, Motion, Supabase gratuit, GitHub Pages. Tout 
 - Killer : c'est la cible qui fait la mission. `Rappel` (`KillerTv.tsx`) garde les règles à l'écran pendant la partie. Une mission doit pouvoir se provoquer à table sans gêner personne.
 - `src/tv/Sapin.tsx` : le décor du Killer, en aplats comme les avatars, jamais réaliste. Les places des boules se calculent dans `KillerTv.tsx` (`Decor`), sur le sapin puis la guirlande. Soirée prévue pour 16 à 18 joueurs.
 - `Avatar surpris` : yeux écarquillés et bouche bée, seulement à la révélation d'un secret, jamais sur la roue.
+- Migration 11 : chaque question du grand quiz a une `image` (un nom de `src/ui/Vignette.tsx`, jamais la réponse dessinée) et une `explication`, envoyée seulement au `resultat`. Modifier une question efface les deux. Les questions trop faciles sont éteintes, pas supprimées.
+- Missions du Killer : `{p}` marque la place du prénom de la cible, rempli par `mission()` (`src/lib/outils.ts`). « Tu préfères » s'adresse à tout le monde : un dilemme sur soi, pas un gage à faire à table.
 - `src/tv/Barre.tsx` : la barre de l'hôte, sous l'image et jamais dessus. Rien de secret ne passe par la vue `tv`.
 - Révélation d'un secret : la télé d'abord, les téléphones attendent (`SUSPENSE`).
 - `src/tv`, `src/play`, `src/admin` : les trois écrans. `src/ui` : Pépin, avatars, boules du Killer, règles en images, boutons. `src/lib/etat.ts` : synchronisation.

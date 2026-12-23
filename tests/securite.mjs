@@ -85,7 +85,7 @@ await admin(tel, 'suite')
 verifier('pendant le décompte : pas de question en avance', !(await etat(ana)).quiz.texte)
 await admin(tel, 'suite')
 e = await etat(ana)
-verifier('pendant la lecture : ni choix ni bonne réponse', e.phase === 'question' && !e.quiz.options && e.quiz.bonne === null)
+verifier('pendant la lecture : ni choix ni bonne réponse', e.phase === 'question' && !e.quiz.options && e.quiz.bonne === null && !e.quiz.explication)
 verifier('répondre avant l\'ouverture est refusé', !(await rpc(ana, 'jn_quiz_repondre', { p_manche: e.quiz.manche, p_choix: 0 })).ok)
 await admin(tel, 'suite')
 e = await etat(ana)
@@ -93,7 +93,7 @@ m = e.quiz.manche
 const vraie = (await etat(tel, 'admin')).admin.quiz.find((x) => x.texte === e.quiz.texte)
 if (vraie.options) vraie.bonne = e.quiz.options.indexOf(vraie.options[vraie.bonne])
 const [ok, ko] = vraie.type === 'curseur' ? [vraie.bonne, vraie.mini] : [vraie.bonne, (vraie.bonne + 1) % vraie.options.length]
-for (const vue of ['play', 'tv', 'admin']) { const x = await etat(ana, vue); verifier(`bonne réponse absente de la vue ${vue} d'un invité`, x.quiz.bonne === null && x.quiz.repartition === null && x.quiz.valeurs === null && !x.admin) }
+for (const vue of ['play', 'tv', 'admin']) { const x = await etat(ana, vue); verifier(`bonne réponse absente de la vue ${vue} d'un invité`, x.quiz.bonne === null && !x.quiz.explication && x.quiz.repartition === null && x.quiz.valeurs === null && !x.admin) }
 verifier('réponse hors limites refusée', !(await rpc(ana, 'jn_quiz_repondre', { p_manche: m, p_choix: 99999 })).ok && !(await rpc(ana, 'jn_quiz_repondre', { p_manche: m, p_choix: -99999 })).ok)
 await rpc(ana, 'jn_quiz_repondre', { p_manche: m, p_choix: ok })
 verifier('sa propre réponse ne dit pas si elle est juste', !('juste' in (await etat(ana)).moi.quiz) && !('points' in (await etat(ana)).moi.quiz))
