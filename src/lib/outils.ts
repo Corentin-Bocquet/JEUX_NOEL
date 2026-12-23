@@ -46,7 +46,7 @@ export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tr
     couleur: '#1899D6',
     tranche: '#1379AD',
     etapes: ['La roue désigne le mimeur', 'Il lit son mot et le mime sans parler', 'Son équipe devine en 45 secondes'],
-    regles: 'Deux équipes, chacune son tour. La roue tire quelqu\'un au sort, et tout le monde passe avant qu\'une personne repasse. Seul le mimeur voit le mot, sur son téléphone. Il le mime sans parler et son équipe crie des réponses. Trouvé dans les 45 secondes : un point. C\'est l\'hôte qui tranche.',
+    regles: 'Deux équipes, chacune son tour. La roue tire quelqu\'un au sort, et tout le monde passe avant qu\'une personne repasse. Seul le mimeur voit le mot, sur son téléphone ; la télé dit juste si c\'est une action, un objet, un animal, un personnage, une scène ou un film. Il le mime sans parler et son équipe crie des réponses. Trouvé dans les 45 secondes : un point. C\'est l\'hôte qui tranche.',
   },
 }
 
@@ -95,8 +95,8 @@ export function useReste(fin: number | null, max = Infinity) {
   return r
 }
 
-/** Le suspense de la télé avant de révéler l'auteur d'un secret. Les téléphones se taisent jusque-là. */
-export const SUSPENSE = 3400
+/** La roue tourne sur la télé avant de révéler l'auteur d'un secret. Les téléphones se taisent jusque-là. */
+export const SUSPENSE = 5600
 
 /** « Qui est le plus » : le temps que les barres montent sur la télé avant de nommer l'élu. */
 export const SUSPENSE_ELU = 2800

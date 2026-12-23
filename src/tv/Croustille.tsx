@@ -180,15 +180,15 @@ function Colonnes({ e }: { e: Etat }) {
     <div className="absolute inset-0 grid grid-cols-2">
       {camps.map((x, i) => {
         const large = x.n > 12 ? 141 : x.n > 6 ? 200 : 260
-        const t = x.n > 12 ? 78 : x.n > 6 ? 112 : 144
-        const corps = tailleCommune(x.votants.map((id) => trouver(e.joueurs, id)?.prenom), large - 30, 28)
+        const t = x.n > 12 ? 78 : x.n > 8 ? 88 : x.n > 6 ? 112 : 144
+        const corps = tailleCommune(x.votants.map((id) => trouver(e.joueurs, id)?.prenom), large - 44, 28)
         return (
           <div key={x.cle} className={`relative overflow-hidden ${i ? '-mr-[300px] pr-[300px]' : '-ml-[300px] pl-[300px]'}`} style={{ background: i ? '#FDE9E2' : '#DDF4FF' }}>
             <motion.div className="absolute inset-x-0 bottom-0 h-full origin-bottom" style={{ background: COTES[i].c }}
               initial={{ transform: calme ? `scaleY(${x.pct / 100})` : 'scaleY(0)' }} animate={{ transform: `scaleY(${Math.max(0.015, x.pct / 100)})` }} transition={{ duration: 1.5, delay: 0.4, ease: [0.23, 1, 0.32, 1] }} />
             <div className="relative flex h-full flex-col items-center px-14 pt-12">
               <div className="grid min-h-[210px] w-full place-items-center rounded-[36px] bg-white px-10 py-6 text-center text-[50px] leading-[1.1] font-black" style={{ boxShadow: `0 10px 0 ${COTES[i].t}` }}>{i ? c.question!.b : c.question!.a}</div>
-              <div className="mt-8 rounded-[36px] bg-white px-12 py-3 text-[150px] leading-none font-black" style={{ color: COTES[i].t }}><Pourcent v={x.pct} /></div>
+              <div className="mt-8 rounded-[36px] bg-white px-12 py-3 leading-none font-black" style={{ color: COTES[i].t, fontSize: x.n > 8 ? 112 : 150 }}><Pourcent v={x.pct} /></div>
               <div className="mt-auto flex flex-wrap content-end justify-center gap-y-5 pb-12">
                 {x.votants.map((id, k) => {
                   const j = trouver(e.joueurs, id)
@@ -198,7 +198,7 @@ function Colonnes({ e }: { e: Etat }) {
                       initial={{ opacity: 0, transform: calme ? 'none' : `translate(${(i ? -1 : 1) * 420}px, 220px) scale(0.6)` }} animate={{ opacity: 1, transform: 'translate(0px, 0px) scale(1)' }}
                       transition={{ type: 'spring', duration: 0.8, bounce: 0.25, delay: 1.2 + k * 0.08 }}>
                       <span className="rounded-full border-[6px] border-white"><Avatar a={j.avatar} taille={t} /></span>
-                      <span className="mt-2 rounded-xl bg-white px-3 py-1.5 text-center leading-[1.05] font-black" style={{ fontSize: corps }}>{j.prenom}</span>
+                      <span className="mt-2 rounded-xl bg-white px-3 py-2.5 text-center leading-[1.05] font-black" style={{ fontSize: corps, maxWidth: large - 16 }}>{j.prenom}</span>
                     </motion.div>
                   )
                 })}

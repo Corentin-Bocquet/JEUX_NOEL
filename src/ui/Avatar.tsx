@@ -49,6 +49,21 @@ function Visage({ y }: { y: number }) {
   }
 }
 
+/** Pris sur le fait : les yeux écarquillés, dessinés sous les accessoires. */
+function YeuxRonds() {
+  return <g>
+    <path d="M32 37q7-6 14-2M68 37q-7-6-14-2" stroke="#2F2A26" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+    <g fill="#fff" stroke="#2F2A26" strokeWidth="1.2"><circle cx="40.5" cy="48" r="8.6" /><circle cx="59.5" cy="48" r="8.6" /></g>
+    <g fill="#2F2A26"><circle cx="40.5" cy="48.5" r="3.5" /><circle cx="59.5" cy="48.5" r="3.5" /></g>
+    <g fill="#fff"><circle cx="42" cy="47" r="1.2" /><circle cx="61" cy="47" r="1.2" /></g>
+  </g>
+}
+/** La bouche grande ouverte, par-dessus tout : même la barbe du Père Noël ne la cache pas. */
+const BoucheBee = () => <g><ellipse cx="50" cy="66" rx="6" ry="7.6" fill="#5E1717" /><path d="M45.4 70.6q4.6-4 9.2 0-4.6 5.8-9.2 0z" fill="#E0605E" /></g>
+
+/** Ce qui couvrirait les yeux remonte sur le front. */
+const remonte = (a: number) => a === 6 ? 'translate(0 -19)' : a === 14 ? 'translate(0 -8)' : undefined
+
 function Accessoire({ a }: { a: number }) {
   switch (a) {
     case 1: return <g><path d="M25 33C27 12 45 4 62 9c13 4 20 14 21 27-6-6-10-7-15-7z" fill="#E02F2F" /><rect x="22" y="28" width="56" height="11" rx="5.5" fill="#fff" /><circle cx="83" cy="38" r="7" fill="#fff" /></g>
@@ -72,7 +87,8 @@ function Accessoire({ a }: { a: number }) {
   }
 }
 
-export function Avatar({ a, taille = 64, gris = false, cadre = true }: { a: Partial<AvatarT>; taille?: number; gris?: boolean; cadre?: boolean }) {
+/** `surpris` : bouche bée et yeux écarquillés, quelle que soit la tête choisie par le joueur. */
+export function Avatar({ a, taille = 64, gris = false, cadre = true, surpris = false }: { a: Partial<AvatarT>; taille?: number; gris?: boolean; cadre?: boolean; surpris?: boolean }) {
   const peau = PEAUX[nb(a.p, PEAUX.length)]
   const acc = nb(a.a, NB.a)
   const chapeau = [1, 5, 7, 9, 11, 12].includes(acc)
@@ -89,8 +105,12 @@ export function Avatar({ a, taille = 64, gris = false, cadre = true }: { a: Part
         <g>
           <Cheveux c={chapeau && (c === 4 || c === 6 || c === 2) ? 0 : c} k={CHEVEUX[nb(a.k, CHEVEUX.length)]} />
         </g>
-        <Visage y={nb(a.y, NB.y)} />
-        <Accessoire a={acc} />
+        {surpris ? <>
+          <YeuxRonds />
+          {nb(a.y, NB.y) === 6 && <path d="M36 58c4-5 10-5 14-1 4-4 10-4 14 1-4 4-10 4-14 1-4 3-10 3-14-1z" fill="#2F2A26" />}
+          <g transform={remonte(acc)}><Accessoire a={acc} /></g>
+          <BoucheBee />
+        </> : <><Visage y={nb(a.y, NB.y)} /><Accessoire a={acc} /></>}
       </g>
     </svg>
   )

@@ -6,6 +6,7 @@ import type { Etat, Jeu as NomJeu, Joueur, Moi } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Bouton, Entree, Info, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
+import { Genre } from '../ui/Genre'
 import { ReglesTel } from '../ui/Regles'
 import { MonAvatar } from './EditeurAvatar'
 import { Fin, GrandQuizTel, Rang } from './GrandQuiz'
@@ -222,7 +223,7 @@ function Mimes({ e, moi }: P) {
       <div className="flex flex-1 flex-col gap-5 p-5" style={{ background: E?.clair }}>
         {e.phase === 'mime' && <Chrono e={e} duree={e.durees.mime} />}
         <div className="grid flex-1 content-center justify-items-center gap-5 text-center">
-          <HandPalm size={64} weight="fill" style={{ color: E?.couleur }} />
+          {m.genre ? <Genre g={m.genre} className="rounded-2xl px-5 py-2.5 text-2xl leading-none" /> : <HandPalm size={64} weight="fill" style={{ color: E?.couleur }} />}
           <h1 className={`${moi.mime.length > 34 ? 'text-4xl' : 'text-5xl'} leading-tight font-black break-words`}>{moi.mime}</h1>
           <span className={`rounded-2xl px-5 py-2.5 text-xl leading-tight font-black ${attend ? 'bg-rouge-t text-white' : 'bg-white text-gris'}`}>{attend ? 'Temps écoulé' : 'Fais-le deviner sans parler'}</span>
         </div>
@@ -233,7 +234,7 @@ function Mimes({ e, moi }: P) {
   return (
     <Calme humeur={e.phase === 'fin' ? 'fete' : 'content'}>
       {E && <span className="rounded-2xl px-5 py-2 text-3xl font-black text-white" style={{ background: E.couleur }}>{E.nom}</span>}
-      {mimeur && (e.phase === 'pret' || e.phase === 'mime') && <><Titre>{m.equipe === eq ? `Que mime ${mimeur.prenom} ?` : `Chut, ${mimeur.prenom} mime`}</Titre><span className="text-xl leading-snug font-extrabold text-gris">{m.equipe === eq ? 'Crie ta réponse' : `C'est aux ${EQUIPES[(m.equipe ?? 1) - 1].nom.replace('Les ', '')} de deviner`}</span></>}
+      {mimeur && (e.phase === 'pret' || e.phase === 'mime') && <><Titre>{m.equipe === eq ? `Que mime ${mimeur.prenom} ?` : `Chut, ${mimeur.prenom} mime`}</Titre><Genre g={m.genre} className="rounded-2xl px-5 py-3 text-3xl leading-none" /><span className="text-xl leading-snug font-extrabold text-gris">{m.equipe === eq ? 'Crie ta réponse' : `C'est aux ${EQUIPES[(m.equipe ?? 1) - 1].nom.replace('Les ', '')} de deviner`}</span></>}
       {attend && <Titre>Temps écoulé</Titre>}
       {e.phase === 'resultat' && m.mot && <><Titre>{m.mot}</Titre><span className="rounded-2xl px-5 py-2.5 text-xl leading-none font-black text-white" style={{ background: m.trouve ? '#377F02' : '#C81E1E' }}>{m.trouve ? 'Trouvé' : 'Pas trouvé'}</span></>}
       {!E && !mimeur && <Titre>{JEUX.mimes.nom}</Titre>}

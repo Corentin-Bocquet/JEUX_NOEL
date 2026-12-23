@@ -1,4 +1,4 @@
-// Contrôle de mise en page : chaque écran, avec un faux serveur, à 3, 10 et 24 joueurs.
+// Contrôle de mise en page : chaque écran, avec un faux serveur, à 3, 10, 16, 18 et 24 joueurs.
 // Repère les chevauchements, les textes coupés ou hors écran, et les éléments collés. Ne touche pas à la vraie base.
 import { createRequire } from 'node:module'
 import { mkdirSync } from 'node:fs'
@@ -10,7 +10,7 @@ const vues = process.argv[3] ? new RegExp(process.argv[3]) : /./
 const D = new URL('./captures/', import.meta.url).pathname
 mkdirSync(D, { recursive: true })
 
-const COURTS = ['Zoé', 'Noa', 'Lina', 'Tom', 'Emma', 'Hugo', 'Jade', 'Max', 'Rose', 'Léo']
+const COURTS = ['Zoé', 'Noa', 'Lina', 'Tom', 'Emma', 'Hugo', 'Jade', 'Max', 'Rose', 'Léo', 'Chloé', 'Papi', 'Mamie', 'Bernard', 'Sylvie', 'Jean-Pierre']
 const LONGS = ['Marie-Mathilde', 'Papi et Mamie', 'Jean-Alexandre', 'Oncle Bernard', 'Emma', 'Anne-Charlotte', 'Tata Françoise', 'Max', 'Maximilien', 'Léo', 'Wilhelmina', 'Jo', 'Christopher', 'Marguerite', 'Tom', 'Augustin', 'Gwendoline', 'Victoria', 'Barthélemy', 'Lou', 'Constance', 'Emmanuelle', 'Ted', 'Rose-Marie']
 const id = (i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`
 const av = (i) => ({ f: i % 10, p: i % 6, c: i % 9, k: (i * 3) % 8, y: i % 8, a: (i * 2 + 1) % 15, h: i % 6 })
@@ -28,7 +28,7 @@ const gq = (J, o) => ({ manche: 1, type: 'choix', texte: "Comment s'appelle le b
 const cur = { type: 'curseur', texte: 'Combien de jours séparent Noël de la Saint-Valentin ?', options: null, mini: 20, maxi: 100, unite: 'jours' }
 const sec = (J, o) => ({ manche: 1, texte: "J'ai déjà fait semblant d'être malade pour éviter un repas de famille, et je me suis fait griller sur une photo", numero: 2, restants: 4, options: J.map((j) => j.id), repondu: J.slice(0, 3).map((j) => j.id), auteur: null, repartition: null, classement: null, ...o })
 const eq = (J) => J.map((j, i) => ({ id: j.id, equipe: 1 + (i % 2) }))
-const mi = (J, o) => ({ tour: 1, mimeur: J[0].id, equipe: 1, trouve: null, mot: null, equipes: eq(J), scores: [3, 2], ...o })
+const mi = (J, o) => ({ tour: 1, mimeur: J[0].id, equipe: 1, trouve: null, mot: null, genre: 'personnage', equipes: eq(J), scores: [3, 2], ...o })
 const ki = (J, morts = [1, 4, 5], o = {}) => ({ statut: 'en_cours', gagnant: null, joueurs: J.map((j, i) => ({ id: j.id, vivant: !morts.includes(i) })), annonces: [], recap: null, ...o })
 const MISSION = 'aller chercher quelque chose pour quelqu\'un'
 const LONG_MIME = "Se brûler avec la raclette et faire comme si de rien n'était"
@@ -70,8 +70,9 @@ const ECRANS = (J) => ({
   'secrets-lecture': f({ jeu: 'secrets', phase: 'secret', secrets: sec(J, { options: null }) }, 4),
   'secrets-reponse': f({ jeu: 'secrets', phase: 'reponse', secrets: sec(J) }, 22),
   'secrets-suspense': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: { [J[1].id]: 4 }, classement: scores(J) }), _pause: 1200 },
-  'secrets-personne': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: {}, classement: scores(J).map((l) => ({ ...l, gain: 0 })) }), _pause: 5200 },
-  'secrets-resultat': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: { [J[1].id]: 4 }, classement: scores(J) }), _moi: { reponse: { choix: J[1].id, juste: true, points: 940 } }, _pause: 5200 },
+  'secrets-arret': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: { [J[1].id]: 4 }, classement: scores(J) }), _pause: 5150 },
+  'secrets-personne': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: {}, classement: scores(J).map((l) => ({ ...l, gain: 0 })) }), _pause: 8200 },
+  'secrets-resultat': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: { [J[1].id]: 4 }, classement: scores(J) }), _moi: { reponse: { choix: J[1].id, juste: true, points: 940 } }, _pause: 8200 },
   'secrets-classement': { jeu: 'secrets', phase: 'classement', secrets: sec(J, { classement: scores(J) }) },
   'secrets-podium': { jeu: 'secrets', phase: 'podium', secrets: sec(J, { manche: null, classement: scores(J) }), _pause: 5200 },
   'mimes-regles': { jeu: 'mimes', mimes: mi(J, { tour: null, mimeur: null, equipe: null, equipes: [] }), _pause: 3400 },
@@ -243,7 +244,7 @@ for (const [width, height] of [[1280, 720], [1440, 900]]) if (vues.test(`barre${
 })
 
 const TAILLES = { petit: [360, 640], iphone: [390, 844] }
-for (const [n, longs] of [[10, false], [3, true], [24, true]]) if (vues.test(`tv${n}`)) travaux.push(async () => {
+for (const [n, longs] of [[10, false], [3, true], [16, false], [18, true], [24, true]]) if (vues.test(`tv${n}`)) travaux.push(async () => {
   const J = salle(n, longs)
   const p = await ouvrir('tv', { width: 1920, height: 1158 })
   p.etat = base(J)

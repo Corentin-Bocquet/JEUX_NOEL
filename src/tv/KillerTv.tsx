@@ -1,29 +1,27 @@
 import { ArrowRight, Check, Crosshair, Eye, Skull, UsersThree } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { ajuster, trouver } from '../lib/outils'
+import { ajuster, ajusterMots, trouver } from '../lib/outils'
 import { sons } from '../lib/sons'
 import type { Annonce, Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
-import { Confettis, Entree, Neige } from '../ui/base'
+import { Confettis, Congere, Entree, Neige } from '../ui/base'
 import { Boule, Viseur } from '../ui/Boule'
 import { Pepin } from '../ui/Pepin'
 import { Accueil } from './Lobby'
 import { EnTete } from './Tv'
+import { Ampoule, Sapin } from './Sapin'
 
 export function KillerTv({ e }: { e: Etat }) {
   const k = e.killer
   if (!k) return <Accueil jeu="killer" />
   if (k.statut === 'fini' && k.recap) return <Recap e={e} />
   const vivants = k.joueurs.filter((j) => j.vivant).length
-  const n = k.joueurs.length
-  const rangees = n <= 6 ? 1 : n <= 16 ? 2 : 3
-  const par = Math.ceil(n / rangees)
   return (
     <div className="absolute inset-0">
       <Neige n={26} />
       <EnTete e={e}><span className="flex items-center gap-4 text-[52px] font-black text-rouge-t tabular-nums"><Crosshair weight="bold" />{vivants} en jeu</span><Rappel /></EnTete>
-      {Array.from({ length: rangees }, (_, r) => <Guirlande key={r} e={e} l={k.joueurs.slice(r * par, (r + 1) * par)} haut={190 + (r * 880) / rangees} h={880 / rangees} rang={r * par} />)}
+      <Decor e={e} l={k.joueurs} />
     </div>
   )
 }
@@ -49,34 +47,70 @@ function Rappel() {
   )
 }
 
-const LAMPES = ['#FF4B4B', '#FFC800', '#1CB0F6', '#58CC02', '#CE82FF']
 
-/** Les joueurs sont accrochés à une guirlande : une boule intacte vit encore, une boule brisée est sortie. */
-function Guirlande({ e, l, haut, h, rang }: { e: Etat; l: { id: string; vivant: boolean }[]; haut: number; h: number; rang: number }) {
-  const L = 1920
-  const large = (L - 200) / l.length
-  const creux = Math.min(70, h * 0.16)
-  const y = (x: number) => 14 + creux * 4 * (x / L) * (1 - x / L)
-  const nom = h > 500 ? 46 : h > 350 ? 34 : 27
-  const t = Math.min(large * 0.72, 340, (h - creux - 14 - nom - 78) / 1.2)
+/** Combien de boules par étage du sapin, du haut vers le bas. */
+const ETAGES: Record<number, number[]> = { 1: [1], 2: [2], 3: [1, 2], 4: [1, 3], 5: [2, 3], 6: [1, 2, 3], 7: [1, 2, 4], 8: [1, 3, 4], 9: [2, 3, 4], 10: [1, 2, 3, 4], 11: [2, 2, 3, 4], 12: [1, 3, 4, 4], 13: [2, 3, 4, 4], 14: [2, 3, 4, 5] }
+/** Et combien sur la guirlande : autant de chaque côté de l'étoile, jamais plus de cinq. */
+const surGuirlande = (n: number) => n <= 6 ? 0 : n <= 8 ? 2 : n <= 11 ? 4 : n <= 16 ? 6 : n <= 18 ? 8 : 10
+
+const HAUT = 262, BAS = 968
+/** Demi-largeur utile du sapin à une hauteur donnée. */
+const demi = (y: number) => 118 + ((y - HAUT) / (BAS - HAUT)) * 372
+
+type Place = { id: string; vivant: boolean; x: number; y: number; t: number; large: number; fil: number; sapin: boolean }
+
+/** Les joueurs sont les boules du sapin et de sa guirlande : intacte, la boule vit encore ; brisée, elle est sortie. */
+function Decor({ e, l }: { e: Etat; l: { id: string; vivant: boolean }[] }) {
+  const g = Math.max(surGuirlande(l.length), l.length - 14)
+  const cote = Math.ceil(g / 2)
+  const etages = ETAGES[l.length - g] ?? [l.length - g]
+  const h = (BAS - HAUT) / etages.length
+  // Une seule taille de boule sur tout le sapin : la plus grande qui tienne partout.
+  const t = Math.min(168, (h - 58) / 1.13, ...etages.map((n, r) => ((2 * demi(HAUT + (r + 0.5) * h) - 30) / n) * 0.7))
+  // La guirlande part des bords, plonge, et remonte s'accrocher à l'étoile.
+  const fil = (u: number) => 196 + 4 * 78 * u * (1 - u) + 24 * u
+  const places: Place[] = []
+  let k = 0
+  etages.forEach((n, r) => {
+    const y = HAUT + r * h + (h - t * 1.13 - 46) / 2
+    const large = Math.min(250, (2 * demi(HAUT + (r + 0.5) * h) - 20) / n)
+    for (let i = 0; i < n; i++) places.push({ ...l[k++], x: 960 + (i - (n - 1) / 2) * large, y, t, large, fil: 0, sapin: true })
+  })
+  const larg = 640 / Math.max(3, cote)
+  for (let i = 0; k < l.length; i++) {
+    const gauche = i < cote
+    const c = gauche ? cote : g - cote
+    const x = 26 + larg * ((gauche ? i : i - cote) + 0.5) + (640 - larg * c) / 2
+    places.push({ ...l[k++], x: gauche ? x : 1920 - x, y: fil(x / 960), t: Math.min(168, larg * 0.74), large: larg, fil: 26, sapin: false })
+  }
+  const ampoules = Array.from({ length: 24 }, (_, i) => (i + 0.5) / 24)
   return (
-    <div className="absolute inset-x-0" style={{ top: haut, height: h }}>
-      <svg className="absolute inset-0 overflow-visible" width={L} height={h} aria-hidden>
-        <path d={`M-300 -22L0 14Q${L / 2} ${14 + creux * 2} ${L} 14L${L + 300} -22`} stroke="#2F6B02" strokeWidth="7" fill="none" />
-        {Array.from({ length: 24 }, (_, i) => { const x = 40 + i * 80; return <circle key={i} className="lampe" style={{ animationDelay: `${(i % 5) * -0.5}s` }} cx={x} cy={y(x) + 9} r="10" fill={LAMPES[i % 5]} /> })}
+    <div className="absolute inset-0">
+      <Congere hauteur={70} bords="gd" />
+      <svg className="absolute inset-0 overflow-visible" width={1920} height={1080} aria-hidden>
+        {[-1, 1].map((s) => (
+          <g key={s} transform={s > 0 ? 'translate(1920 0) scale(-1 1)' : undefined}>
+            <path d={`M-300 ${fil(0) - 60}L0 ${fil(0)}${ampoules.map((u) => `L${u * 960} ${fil(u)}`).join('')}L960 ${fil(1)}`} stroke="#2F6B02" strokeWidth="7" strokeLinejoin="round" fill="none" />
+            {ampoules.map((u, i) => <Ampoule key={i} x={u * 960} y={fil(u)} i={i} />)}
+          </g>
+        ))}
+        <Sapin />
       </svg>
-      {l.map(({ id, vivant }, i) => {
+      {places.map(({ id, vivant, x, y, t, large, fil: ficelle, sapin }, i) => {
         const j = trouver(e.joueurs, id)
-        const x = 100 + large * (i + 0.5)
-        return j && (
-          <div key={id} className="absolute grid justify-items-center" style={{ left: x - large / 2, width: large, top: y(x) }}>
-            <Entree i={(rang + i) % 12} y={-60} className="grid">
+        if (!j) return null
+        // Étages serrés : le prénom tient sur une ligne, sinon il recouvre la boule du dessous.
+        const ligne = sapin && h < 250
+        const corps = ligne ? ajuster(j.prenom, large - 40, 30) : ajusterMots(j.prenom, large - 34, 30)
+        return (
+          <div key={id} className="absolute grid justify-items-center" style={{ left: x - large / 2, width: large, top: y }}>
+            <Entree i={i % 12} y={-60} className="grid">
               <span className={`grid justify-items-center ${vivant ? 'balance' : ''}`} style={{ animationDelay: `${i * -0.7}s` }}>
-              <span className="block h-[34px] w-[5px] rounded-full bg-[#C9B06A]" />
-              <span className="-mt-[2px]"><Boule a={j.avatar} taille={t} cassee={!vivant} /></span>
+                {ficelle > 0 && <span className="block w-[5px] rounded-full bg-[#C9B06A]" style={{ height: ficelle }} />}
+                <span className="-mt-[2px]"><Boule a={j.avatar} taille={t} cassee={!vivant} /></span>
               </span>
             </Entree>
-            <span className={`leading-none font-black whitespace-nowrap ${vivant ? '' : 'text-gris line-through decoration-4'}`} style={{ marginTop: t * 0.07 + 16, fontSize: ajuster(j.prenom, large - 18, nom) }}>{j.prenom}</span>
+            <span className={`relative mt-2.5 rounded-xl px-3 py-2 text-center leading-[1.02] font-black ${ligne ? 'whitespace-nowrap' : ''} ${sapin ? 'bg-white' : ''} ${vivant ? '' : 'text-gris line-through decoration-4'}`} style={{ fontSize: corps, maxWidth: large - 8 }}>{j.prenom}</span>
           </div>
         )
       })}

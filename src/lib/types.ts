@@ -53,12 +53,14 @@ export type VueKiller = {
   annonces: Annonce[]
   recap: { joueur: string; chasseur: string | null; mission: string | null; type: string }[] | null
 }
+export type GenreMime = 'action' | 'objet' | 'animal' | 'personnage' | 'scene' | 'film'
 export type VueMimes = {
   tour: number | null
   mimeur: string | null
   equipe: 1 | 2 | null
   trouve: boolean | null
   mot: string | null
+  genre: GenreMime | null
   equipes: { id: string; equipe: 1 | 2 }[]
   scores: [number, number]
 }

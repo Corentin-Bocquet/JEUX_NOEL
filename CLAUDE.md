@@ -17,9 +17,13 @@ React, Vite, TypeScript, Tailwind, Motion, Supabase gratuit, GitHub Pages. Tout 
 - Les 5 jeux : le grand quiz (`quiz`, migration 4), Ça croustille, le quiz des secrets, le Killer, les mimes. `jn_etat` et `jn_admin` enveloppent `jeux.etat_base` et `jeux.admin_base`.
 - Migration 6 : une enveloppe de plus, `jeux.etat_quiz` et `jeux.admin_quiz` (nouvelle soirée, verdict des mimes, secrets par prénom, vote parmi tous les joueurs).
 - Migration 8 : « Qui est le plus » (type `capable`) n'a plus de défense, la télé nomme l'élu (`SUSPENSE_ELU`). Mimes : phase `roue` (`src/tv/Roue.tsx`) avant `pret`, et à la fin du temps `trouve` reste nul tant que l'hôte n'a pas tranché. Le mot ne passe sur la télé qu'après le verdict.
+- Migration 10 : chaque mime a un `genre` (action, objet, animal, personnage, scene, film), affiché partout dès `pret` (`src/ui/Genre.tsx`). Une action commence par un verbe.
+- `src/tv/Roue.tsx` : une seule roue (`useRoue`, `Disque`) pour les mimes et la révélation des secrets.
 - `src/play/Personnage.tsx` : à la première arrivée, l'avatar porte `e: 1` tant que l'invité n'a pas validé. Un jeu lancé passe toujours devant.
 - Reconnexion : prénom et code restent sur le téléphone, `Inscription.tsx` rejoue `jn_retrouver` tout seul si la session a disparu. Le code n'est montré que dans « Moi ».
 - Killer : c'est la cible qui fait la mission. `Rappel` (`KillerTv.tsx`) garde les règles à l'écran pendant la partie. Une mission doit pouvoir se provoquer à table sans gêner personne.
+- `src/tv/Sapin.tsx` : le décor du Killer, en aplats comme les avatars, jamais réaliste. Les places des boules se calculent dans `KillerTv.tsx` (`Decor`), sur le sapin puis la guirlande. Soirée prévue pour 16 à 18 joueurs.
+- `Avatar surpris` : yeux écarquillés et bouche bée, seulement à la révélation d'un secret, jamais sur la roue.
 - `src/tv/Barre.tsx` : la barre de l'hôte, sous l'image et jamais dessus. Rien de secret ne passe par la vue `tv`.
 - Révélation d'un secret : la télé d'abord, les téléphones attendent (`SUSPENSE`).
 - `src/tv`, `src/play`, `src/admin` : les trois écrans. `src/ui` : Pépin, avatars, boules du Killer, règles en images, boutons. `src/lib/etat.ts` : synchronisation.
@@ -29,5 +33,5 @@ React, Vite, TypeScript, Tailwind, Motion, Supabase gratuit, GitHub Pages. Tout 
 - `npm run build`
 - `CODE_HOTE=... BASE_URL=... npm run test:e2e` : soirée à 10 joueurs. **Efface les joueurs et les parties.**
 - `CODE_HOTE=... BASE_URL=... npm run test:securite` : tentatives de triche. Même avertissement.
-- `node tests/mise-en-page.mjs [écrans] [vues]` : chaque écran avec un faux serveur, à 3, 10 et 24 joueurs. Repère chevauchements, textes coupés, éléments collés. Ne touche pas à la base. `data-pose` marque une superposition voulue, `data-dessin` un dessin.
+- `node tests/mise-en-page.mjs [écrans] [vues]` : chaque écran avec un faux serveur, à 3, 10, 16, 18 et 24 joueurs. Repère chevauchements, textes coupés, éléments collés. Ne touche pas à la base. `data-pose` marque une superposition voulue, `data-dessin` un dessin.
 - Regarder ensuite les captures dans `tests/captures/` (ignorées par git).

@@ -4,6 +4,7 @@ import { ajuster, EQUIPES, tailleCommune, trouver } from '../lib/outils'
 import type { Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Confettis, Congere, Entree } from '../ui/base'
+import { Genre } from '../ui/Genre'
 import { Pepin } from '../ui/Pepin'
 import { Chiffre } from './Croustille'
 import { Roue } from './Roue'
@@ -84,7 +85,10 @@ export function MimesTv({ e }: { e: Etat }) {
           <>
             {j && <Avatar a={j.avatar} taille={e.phase === 'mime' ? 440 : 340} />}
             <h1 className="text-center leading-none font-black" style={{ fontSize: ajuster(j?.prenom, 1700, 190) }}>{j?.prenom}</h1>
-            {eq && <span className="rounded-3xl px-12 py-4 text-[54px] leading-tight font-black text-white" style={{ background: eq.couleur }}>{e.phase === 'mime' ? `${eq.nom}, devinez !` : `${eq.nom} vont deviner`}</span>}
+            <div className="flex items-center justify-center gap-8 pt-2">
+              <Genre g={m.genre} className="rounded-3xl px-12 py-5 text-[68px] leading-tight" />
+              {eq && <span className="rounded-3xl px-12 py-5 text-[54px] leading-[85px] font-black text-white" style={{ background: eq.couleur }}>{e.phase === 'mime' ? `${eq.nom}, devinez !` : `${eq.nom} vont deviner`}</span>}
+            </div>
             {e.phase === 'pret' && <span className="flex items-center gap-4 text-[42px] leading-tight font-black" style={{ color: eq?.tranche }}><DeviceMobile size={56} weight="fill" />Ton mot est sur ton téléphone</span>}
           </>
         )}

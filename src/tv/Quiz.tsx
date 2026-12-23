@@ -8,6 +8,7 @@ import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Confettis, Entree } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { Chiffre, Presence } from './Croustille'
+import { D, Disque, PLEIN, useRoue } from './Roue'
 import { EnTete } from './Tv'
 
 export function Quiz({ e }: { e: Etat }) {
@@ -37,50 +38,42 @@ function Question({ e }: { e: Etat }) {
   )
 }
 
-/** La révélation : les visages défilent, ralentissent, puis s'arrêtent sur l'auteur. */
+/** La révélation : la roue tourne, s'arrête sur l'auteur, puis son visage remplit toute la roue. */
 function Revelation({ e }: { e: Etat }) {
   const q = e.secrets!
-  const calme = useReducedMotion()
   const pret = useApres(e.debut, SUSPENSE)
-  const [k, setK] = useState(0)
   const auteur = trouver(e.joueurs, q.auteur)
   const candidats = (q.options ?? []).map((id) => trouver(e.joueurs, id)).filter((j) => !!j)
-  useEffect(() => {
-    if (pret || calme || candidats.length < 2) return
-    let t: ReturnType<typeof setTimeout>
-    const pas = (n: number, attente: number) => { t = setTimeout(() => { setK(n); sons.tic(); pas(n + 1, attente * 1.12) }, attente) }
-    pas(1, 75)
-    return () => clearTimeout(t)
-  }, [pret, calme]) // eslint-disable-line
+  if (auteur && !candidats.includes(auteur)) candidats.push(auteur)
+  // La flèche s'immobilise un court instant avant que le visage n'éclate en grand.
+  const r = useRoue({ joueurs: candidats, elu: q.auteur, debut: e.debut, duree: SUSPENSE - 700, graine: q.manche ?? 0 })
   const avant = useRef(pret)
   useEffect(() => { if (pret && !avant.current) sons.fanfare(); avant.current = pret }, [pret])
   const t = fr(q.texte)
   const gagnants = (q.classement ?? []).filter((l) => l.gain > 0 && l.id !== q.auteur).map((l) => trouver(e.joueurs, l.id)).filter((j) => !!j)
-  const visage = pret ? auteur : calme ? undefined : candidats[k % Math.max(1, candidats.length)]
-  const taille = Math.min(112, 1300 / Math.max(1, gagnants.length) - 14)
+  const taille = gagnants.length <= 5 ? 120 : gagnants.length <= 12 ? 96 : 66
   return (
     <div className="absolute -inset-x-[300px] inset-y-0 overflow-hidden text-white" style={{ background: '#8446B5' }}>
-      {pret && <div className="rayons absolute top-[540px] left-1/2 -mt-[1300px] -ml-[1300px] size-[2600px]" style={{ background: 'repeating-conic-gradient(#ffffff1f 0 10deg, transparent 10deg 20deg)', animation: 'rayons 60s linear infinite' }} />}
-      <div className="absolute inset-x-[440px] top-12 grid h-[210px] place-items-center">
-        <p className="rounded-[36px] bg-white px-12 py-7 text-center leading-[1.15] font-black text-encre" style={{ fontSize: t.length > 110 ? 48 : 58, textWrap: 'balance' }}>{t}</p>
+      {pret && <div className="rayons absolute top-[540px] left-[840px] -mt-[1700px] -ml-[1700px] size-[3400px]" style={{ background: 'repeating-conic-gradient(#ffffff1f 0 10deg, transparent 10deg 20deg)', animation: 'rayons 60s linear infinite' }} />}
+      <div className="absolute left-[390px]" style={{ top: (1080 - D) / 2 }}>
+        <Disque r={r} tranche="#5F2E86" plein={pret && (auteur ? <Avatar a={auteur.avatar} taille={PLEIN} surpris /> : <Pepin humeur="surpris" taille={PLEIN * 0.7} />)} />
       </div>
-      <div className="absolute inset-x-0 top-[290px] grid h-[560px] content-center justify-items-center gap-9">
+      <div className="absolute top-[70px] right-[360px] left-[1390px] grid h-[350px] content-center">
+        <p className="rounded-[36px] bg-white px-10 py-7 text-center leading-[1.15] font-black text-encre" style={{ fontSize: t.length > 110 ? 42 : t.length > 60 ? 48 : 58, textWrap: 'balance' }}>{t}</p>
+      </div>
+      <div className="absolute top-[450px] right-[360px] left-[1390px] grid h-[270px] place-items-center text-center">
         {pret ? (
-          <motion.div className="grid justify-items-center gap-9" initial={calme ? { opacity: 0 } : { opacity: 1, transform: 'scale(0.8)' }} animate={{ opacity: 1, transform: 'scale(1)' }} transition={{ type: 'spring', duration: 0.7, bounce: 0.45 }}>
-            {auteur ? <Avatar a={auteur.avatar} taille={360} /> : <Pepin humeur="surpris" taille={340} />}
-            <h1 className="leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(`C'était ${auteur?.prenom}`, 1700, 150) }}>{auteur ? `C'était ${auteur.prenom}` : 'Parti sans avouer'}</h1>
-          </motion.div>
-        ) : (
-          <>
-            {visage ? <Avatar a={visage.avatar} taille={360} /> : <Pepin humeur="malin" taille={340} />}
-            <h1 className="text-[150px] leading-none font-black">C'était...</h1>
-          </>
-        )}
+          <Entree>
+            <h1 className="leading-none font-black">
+              {auteur ? <><span className="block text-[72px] leading-tight">C'était </span><span className="block whitespace-nowrap" style={{ fontSize: ajuster(auteur.prenom, 760, 170) }}>{auteur.prenom}</span></> : <span className="block text-[100px]">Parti sans avouer</span>}
+            </h1>
+          </Entree>
+        ) : <h1 className="text-[130px] leading-none font-black whitespace-nowrap">C'était...</h1>}
       </div>
       {pret && (
-        <Entree i={8} className="absolute inset-x-[356px] bottom-12 flex h-[130px] items-center justify-center gap-8">
-          <span className="text-[46px] leading-none font-black whitespace-nowrap">{gagnants.length ? 'Trouvé par' : 'Personne n\'a trouvé'}</span>
-          {gagnants.length > 0 && <span className="flex gap-3.5">{gagnants.map((j) => <Avatar key={j.id} a={j.avatar} taille={taille} />)}</span>}
+        <Entree i={8} className="absolute top-[750px] right-[360px] left-[1390px] grid h-[280px] content-center justify-items-center gap-6">
+          <span className="text-[44px] leading-none font-black whitespace-nowrap">{gagnants.length ? 'Trouvé par' : 'Personne n\'a trouvé'}</span>
+          {gagnants.length > 0 && <span className="flex flex-wrap justify-center gap-3.5">{gagnants.map((j) => <Avatar key={j.id} a={j.avatar} taille={taille} />)}</span>}
         </Entree>
       )}
       {pret && <Confettis n={150} cle={q.manche ?? 0} />}
@@ -90,13 +83,25 @@ function Revelation({ e }: { e: Etat }) {
 
 const rang = (l: LigneScore[], f: (x: LigneScore) => number) => [...l].sort((a, b) => f(b) - f(a)).map((x) => x.id)
 
-function Ligne({ x, e, i, place, h, apres }: { x: LigneScore; e: Etat; i: number; place: number; h: number; apres: boolean }) {
+function Ligne({ x, e, i, place, h, apres, rangs }: { x: LigneScore; e: Etat; i: number; place: number; h: number; apres: boolean; rangs: number }) {
   const j = trouver(e.joueurs, x.id)
   const v = useCompteur(apres ? x.total : x.total - x.gain, 900, 0, x.total - x.gain)
   if (!j) return null
+  const ou = (y: number, colonne = 0) => ({ transform: `translate(${colonne * 924}px, ${y * (h + 16)}px)` })
+  if (rangs) return (
+    <motion.div data-pose={place > i ? '' : undefined} className="absolute left-0 flex w-[884px] items-center gap-5 rounded-[26px] border-4 border-trait bg-white px-6" style={{ height: h }}
+      initial={false} animate={ou(place % rangs, Math.floor(place / rangs))} transition={{ duration: 0.9, delay: 0.5, ease: [0.77, 0, 0.175, 1] }}>
+      <span className={`w-14 text-center text-[40px] font-black tabular-nums ${i === 0 ? 'text-orange-f' : 'text-gris'}`}>{i + 1}</span>
+      <Avatar a={j.avatar} taille={h - 18} />
+      <span className="min-w-0 flex-1 font-black whitespace-nowrap" style={{ fontSize: ajuster(j.prenom, 290, 40) }}>{j.prenom}</span>
+      {x.serie > 1 && <span className="flex items-center gap-2.5 text-[34px] font-black text-orange-f"><Fire weight="fill" />{x.serie}</span>}
+      <span className={`w-[120px] text-right text-[30px] font-black text-vert-t tabular-nums transition-opacity duration-300 ${apres || !x.gain ? 'opacity-0' : ''}`}>+{x.gain}</span>
+      <span className="w-[145px] text-right text-[44px] font-black tabular-nums">{v}</span>
+    </motion.div>
+  )
   return (
     <motion.div data-pose={place > i ? '' : undefined} className="absolute inset-x-0 flex items-center gap-8 rounded-[28px] border-4 border-trait bg-white px-8" style={{ height: h }}
-      initial={false} animate={{ transform: `translateY(${place * (h + 16)}px)` }} transition={{ duration: 0.9, delay: 0.5, ease: [0.77, 0, 0.175, 1] }}>
+      initial={false} animate={ou(place)} transition={{ duration: 0.9, delay: 0.5, ease: [0.77, 0, 0.175, 1] }}>
       <span className={`w-16 text-center text-[46px] font-black tabular-nums ${i === 0 ? 'text-orange-f' : 'text-gris'}`}>{i + 1}</span>
       <Avatar a={j.avatar} taille={h - 22} />
       <span className="min-w-0 flex-1 font-black" style={{ fontSize: Math.min(50, h * 0.64) }}>{j.prenom}</span>
@@ -112,17 +117,18 @@ export function Classement({ e, l, reste }: { e: Etat; l: LigneScore[]; reste?: 
   const [apres, setApres] = useState(false)
   useEffect(() => { const t = setTimeout(() => setApres(true), 1300); return () => clearTimeout(t) }, [])
   const ordre = apres ? rang(l, (x) => x.total) : rang(l, (x) => x.total - x.gain)
-  // Jusqu'à 10 joueurs, personne n'est laissé de côté. Au-delà, les 8 premiers, en plus gros.
-  const n = l.length <= 10 ? l.length : 8
-  const h = Math.min(112, 860 / n - 16)
+  // Personne n'est laissé de côté : une colonne jusqu'à 10 joueurs, deux au-delà, les 24 premiers au maximum.
+  const n = Math.min(24, l.length)
+  const rangs = n > 10 ? Math.ceil(n / 2) : 0
+  const h = Math.min(112, 860 / (rangs || n) - 16)
   return (
     <div className="absolute inset-0">
       <h1 className="pt-10 text-center text-[76px] leading-none font-black">Classement</h1>
       {!!reste && <span className="absolute top-12 right-14 rounded-2xl bg-fond px-7 py-3.5 text-[36px] leading-none font-black text-gris">{reste === 1 ? 'Dernière question' : `Encore ${reste} questions`}</span>}
-      <div className="absolute inset-x-[260px] top-[150px] bottom-10 overflow-hidden">
+      <div className={`absolute ${rangs ? 'inset-x-14' : 'inset-x-[260px]'} top-[150px] bottom-10 overflow-hidden`}>
         {l.map((x) => {
           const i = ordre.indexOf(x.id)
-          return <Ligne key={x.id} x={x} e={e} i={i} place={i < n ? i : i + 2} h={h} apres={apres} />
+          return i < n && <Ligne key={x.id} x={x} e={e} i={i} place={i} h={h} apres={apres} rangs={rangs} />
         })}
       </div>
     </div>
