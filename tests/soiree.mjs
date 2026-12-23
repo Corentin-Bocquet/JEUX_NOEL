@@ -148,7 +148,7 @@ try {
     verifier('la télé ne montre aucun résultat pendant le vote', !(await tele.getByText('%').count()))
     await tele.reload()
     await afficher()
-    verifier('télé rechargée en plein vote : la question est toujours là', await attendre(() => tele.getByText('Petit Papa Noël').first().isVisible()))
+    verifier('télé rechargée en plein vote : la question est toujours là', await attendre(() => tele.getByText('Noël de tes 8 ans').first().isVisible()))
     await J[9].context().setOffline(true)
     for (const p of J.slice(3, 9)) await choix(p, 1).click()
     await pause(400)

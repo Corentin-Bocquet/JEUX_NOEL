@@ -28,5 +28,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # GitHub met parfois quelques secondes à voir l'archive qu'il vient de recevoir.
+      - run: sleep 15
       - id: deploiement
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deploiement.outcome == 'failure'
+        run: sleep 45
+      - if: steps.deploiement.outcome == 'failure'
         uses: actions/deploy-pages@v4
