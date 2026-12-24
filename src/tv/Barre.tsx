@@ -1,10 +1,11 @@
 import { ArrowCounterClockwise, ArrowsOut, CaretRight, Check, Confetti, GearSix, HouseLine, Plus, Shuffle, Warning, X } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { agir, Bulle } from '../admin/agir'
-import { fr, JEUX, trouver, mission } from '../lib/outils'
+import { fr, JEUX, longueurs, trouver, mission } from '../lib/outils'
 import type { Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Bouton, Feuille, Info, type Ton } from '../ui/base'
+import { ReglageSon } from './ReglageSon'
 
 /** Hauteur réservée sous l'image : la barre ne recouvre jamais le jeu. */
 export const HAUTEUR_BARRE = 78
@@ -60,8 +61,6 @@ function etapeSuivante(e: Etat): Action | null {
   }
   return null
 }
-
-const LONGUEURS = [5, 10, 15, 20]
 
 const Icone = ({ nom, children, ...p }: { nom: string; children: ReactNode; onClick: () => void }) => (
   <button {...p} aria-label={nom} title={nom} className="grid size-12 shrink-0 place-items-center rounded-2xl text-gris hover:bg-fond">{children}</button>
@@ -131,7 +130,7 @@ export function Barre({ e }: { e: Etat }) {
           {litige && <Bouton petit plein={false} ton="orange" className="shrink-0 whitespace-nowrap" onClick={() => setFeuille('litige')}><Warning size={22} weight="fill" />Mission contestée</Bouton>}
           {e.jeu === 'quiz' && e.phase === 'accueil' && (
             <div role="group" aria-label="Nombre de questions" className="flex shrink-0 items-center gap-2"><span className="mr-1 font-extrabold text-gris">Questions</span>
-              {LONGUEURS.map((n) => <Bouton key={n} petit plein={false} className="min-w-13 text-lg!" ton={e.quiz!.nombre === n ? 'vert' : 'blanc'} aria-pressed={e.quiz!.nombre === n} onClick={() => agir('gq.nombre', { nombre: n })}>{n}</Bouton>)}
+              {longueurs(e.admin?.quiz).map((n, i, l) => <Bouton key={n} petit plein={false} className="min-w-13 text-lg!" ton={e.quiz!.nombre === n || (i === l.length - 1 && e.quiz!.nombre > n) ? 'vert' : 'blanc'} aria-pressed={e.quiz!.nombre === n} onClick={() => agir('gq.nombre', { nombre: n })}>{n}</Bouton>)}
             </div>
           )}
           {[0, 1].slice(0, Math.max(0, place)).map((i) => <input key={i} className="champ w-36! min-w-0 py-2.5!" aria-label={`Mot interdit ${i + 1}`} placeholder="Mot interdit" maxLength={24} autoComplete="off" value={mots[i]} onChange={(x) => setMots(i === 0 ? [x.target.value, mots[1]] : [mots[0], x.target.value])} />)}
@@ -147,6 +146,7 @@ export function Barre({ e }: { e: Etat }) {
           ))}
           {e.jeu === 'killer' && e.killer?.statut === 'en_cours' && <Bouton petit plein={false} ton="blanc" onClick={() => setFeuille('killer')}>Arrêter</Bouton>}
           {s && <Bouton ref={gros} plein={false} ton={s.ton} disabled={att || s.bloque} className="min-w-64 shrink-0 text-[19px]! whitespace-nowrap" onClick={avancer}>{s.nom}{!s.bloque && <CaretRight weight="bold" size={22} />}</Bouton>}
+          <ReglageSon />
           <Icone nom="Plein écran" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {})}><ArrowsOut size={26} weight="bold" /></Icone>
         </div>
       </div>

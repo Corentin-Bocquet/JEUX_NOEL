@@ -1,6 +1,6 @@
 import { ArrowCounterClockwise, CaretRight, Check, Crosshair, Eye, HouseLine, Plus, Shuffle, Skull, Trophy, X } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
-import { ajusterMots, EQUIPES, JEUX, trouver, useReste, fr, mission } from '../lib/outils'
+import { ajusterMots, EQUIPES, JEUX, trouver, useReste, fr, mission, longueurs } from '../lib/outils'
 import type { Etat, Jeu, VueAdmin } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Bouton, Feuille, Info, Plaque, type Ton } from '../ui/base'
@@ -145,19 +145,17 @@ function Quiz({ e }: { e: Etat }) {
   )
 }
 
-const LONGUEURS = [5, 10, 15, 20]
 
-function GrandQuiz({ e, a }: P) {
+function GrandQuiz({ e }: P) {
   const q = e.quiz!
   const presents = e.joueurs.filter((j) => !j.absent)
-  const actives = a.quiz.filter((x) => x.actif).length
   const finie = q.restantes === 0
   return (
     <div className="grid grid-cols-1 gap-5">
       {q.texte && ['question', 'reponse', 'resultat'].includes(e.phase) && <div className="rounded-2xl bg-vert-c p-4 text-lg leading-tight font-black">{fr(q.texte)}</div>}
       {e.phase === 'accueil' && (
         <div className="grid gap-2.5"><h2 className="font-black">Combien de questions ?</h2>
-          <div className="grid grid-cols-4 gap-2">{LONGUEURS.map((n) => <Bouton key={n} petit className="text-xl!" ton={q.nombre === n ? 'vert' : 'blanc'} disabled={n > actives} aria-pressed={q.nombre === n} onClick={() => agir('gq.nombre', { nombre: n })}>{n}</Bouton>)}</div>
+          <div className="grid grid-cols-4 gap-2">{longueurs(e.admin?.quiz).map((n, i, l) => <Bouton key={n} petit className="text-xl!" ton={q.nombre === n || (i === l.length - 1 && q.nombre > n) ? 'vert' : 'blanc'} aria-pressed={q.nombre === n} onClick={() => agir('gq.nombre', { nombre: n })}>{n}</Bouton>)}</div>
         </div>
       )}
       {e.phase === 'reponse' && <div className="flex items-center justify-between"><span className="text-4xl font-black tabular-nums">{q.repondu.length}<span className="text-2xl text-gris"> / {presents.length}</span></span><Temps e={e} /></div>}

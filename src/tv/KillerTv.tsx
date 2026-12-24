@@ -28,7 +28,7 @@ export function KillerTv({ e }: { e: Etat }) {
 
 const RAPPELS = [
   { I: Eye, t: 'Onglet Killer : garde le doigt sur ta carte' },
-  { I: UsersThree, t: "Fais faire la mission à ta cible, l'air de rien" },
+  { I: UsersThree, t: "Accomplis ta mission sur elle, l'air de rien" },
   { I: Check, t: "C'est fait ? Appuie sur Mission réussie" },
 ]
 
@@ -178,7 +178,11 @@ export function useAnnonces(e: Etat | null) {
   useEffect(() => {
     if (!a) return
     if (a.type === 'victoire') sons.fanfare()
-    else { sons.elimination(); setTimeout(sons.casse, 1650) }
+    else {
+      if (a.type === 'elimine') sons.mission()
+      setTimeout(sons.elimination, 550)
+      setTimeout(sons.casse, 1650)
+    }
     // S'il y a la queue, on accélère : la télé ne doit pas rester bloquée sur les annonces.
     const t = setTimeout(() => setA(null), a.type === 'victoire' ? 9000 : file.current.length ? 3500 : 6500)
     return () => clearTimeout(t)

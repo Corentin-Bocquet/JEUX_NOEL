@@ -27,11 +27,11 @@ verifier('compteur public non modifiable', (await http(ana, '/rest/v1/jn_pulse?i
 verifier('sans session, aucune fonction', (await http(ana, '/rest/v1/rpc/jn_etat', { method: 'POST', body: '{"p_vue":"play"}', anon: true })).code >= 400)
 
 console.log('\nTélécommande')
-for (const [a, x] of [['suite', {}], ['reset', { confirmation: 'EFFACER', tout: true }], ['secret.voir', {}], ['killer.retirer', { id: id.Bob }], ['gq.rejouer', {}], ['gq.supprimer', { id: 'K01' }], ['gq.podium', {}], ['soiree.nouvelle', { confirmation: 'EFFACER' }], ['mimes.verdict', { trouve: true }]]) verifier(`« ${a} » refusé à un invité`, (await admin(ana, a, x)).erreur === 'Accès refusé.')
+for (const [a, x] of [['suite', {}], ['reset', { confirmation: 'EFFACER', tout: true }], ['secret.voir', {}], ['killer.retirer', { id: id.Bob }], ['gq.rejouer', {}], ['gq.supprimer', { id: 'V01' }], ['gq.podium', {}], ['soiree.nouvelle', { confirmation: 'EFFACER' }], ['mimes.verdict', { trouve: true }]]) verifier(`« ${a} » refusé à un invité`, (await admin(ana, a, x)).erreur === 'Accès refusé.')
 verifier('les vues hôte et télé ne donnent rien à un invité', (await etat(ana, 'admin')).admin === null && (await etat(ana, 'tv')).admin === null)
 
 console.log('\nÇa croustille')
-await admin(tel, 'croustille.question', { id: 'Q01' })
+await admin(tel, 'croustille.question', { id: 'P01' })
 let m = (await etat(ana)).croustille.manche
 await rpc(bob, 'jn_voter', { p_manche: m, p_choix: 'B' })
 let e = await etat(ana)

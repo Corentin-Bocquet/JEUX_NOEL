@@ -3,7 +3,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { appeler, demarrer, useMagasin } from '../lib/etat'
-import { adressePlay, JEUX, useEveil } from '../lib/outils'
+import { adressePlay, JEUX, SUSPENSE_ELU, useEveil } from '../lib/outils'
+import { heure } from '../lib/etat'
+import { tendre, type Ambiance } from '../lib/musique'
 import { activerSons, musique, sons } from '../lib/sons'
 import type { Etat } from '../lib/types'
 import { Congere, Neige } from '../ui/base'
@@ -15,6 +17,7 @@ import { GrandQuiz } from './GrandQuiz'
 import { Quiz } from './Quiz'
 import { KillerTv, AnnonceKiller, useAnnonces } from './KillerTv'
 import { MimesTv } from './MimesTv'
+import { ReglageSon } from './ReglageSon'
 
 /** Scène fixe de 1920x1080 mise à l'échelle : même rendu quel que soit l'écran. La barre de l'hôte a sa propre place, dessous. */
 function Scene({ children, barre, fond = '#fff' }: { children: ReactNode; barre?: ReactNode; fond?: string }) {
@@ -32,7 +35,7 @@ function Scene({ children, barre, fond = '#fff' }: { children: ReactNode; barre?
       <div className="absolute inset-x-0 top-0 overflow-hidden" style={{ bottom: bas, ['--k' as string]: k, background: fond, transition: 'background-color 300ms ease' }}>
         <div data-scene className="absolute left-1/2" style={{ width: 1920, height: 1080, ...(barre ? { bottom: 0, transformOrigin: '50% 100%', transform: `translateX(-50%) scale(${k})` } : { top: '50%', transform: `translate(-50%, -50%) scale(${k})` }) }}>{children}</div>
       </div>
-      {barre}
+      {barre || <div className="absolute right-3 bottom-3 z-40 rounded-2xl bg-white" data-pose><ReglageSon /></div>}
     </div>
   )
 }
@@ -92,6 +95,16 @@ export function QrCoin({ taille = 132 }: { taille?: number }) {
   )
 }
 
+/** La musique de chaque moment, et son niveau : elle baisse dès que quelqu'un doit parler. */
+function decor(e: Etat): [Ambiance, number] {
+  if (e.jeu === 'lobby' || e.phase === 'podium' || e.phase === 'fin') return ['accueil', 0.9]
+  if (e.jeu === 'killer') return ['killer', 1]
+  if (e.jeu === 'croustille') return ['croustille', e.phase === 'defense' ? 0.3 : 0.9]
+  if (e.jeu === 'mimes') return ['mimes', e.phase === 'mime' ? 1 : 0.55]
+  if (e.phase === 'reponse') return ['quiz', 1]
+  return e.jeu === 'secrets' ? ['killer', 1] : ['quiz', 0.55]
+}
+
 function useSonsDePhase(e: Etat | null) {
   const avant = useRef<{ etape: string; n: number; votes: number; verdict: boolean | null } | null>(null)
   useEffect(() => {
@@ -113,15 +126,31 @@ function useSonsDePhase(e: Etat | null) {
     const c = `${e.jeu}:${e.phase}`
     if (c === 'croustille:vote' || c === 'secrets:secret' || c === 'quiz:question' || c === 'mimes:roue') sons.question()
     else if (c === 'secrets:reponse' || c === 'quiz:reponse' || c === 'mimes:mime') sons.gong()
+    else if (c === 'croustille:revelation' && e.croustille?.question?.type === 'capable') sons.roulement(SUSPENSE_ELU / 1000 - 0.1)
     else if (c === 'croustille:revelation' || c === 'secrets:classement' || c === 'quiz:classement') sons.revelation()
     else if (c === 'croustille:defense') sons.defense()
     else if (c === 'croustille:liste') sons.gong()
-    else if (c === 'quiz:resultat') sons.bravo()
+    else if (c === 'quiz:resultat') {
+      // La trompette triste sort seulement quand la majorité s'est trompée.
+      const { repartition: r, bonne, repondu } = e.quiz!
+      ;(r && repondu.length && (r[bonne ?? 0] ?? 0) * 2 < repondu.length ? sons.rate : sons.bravo)()
+    }
     else if (e.phase === 'podium' || c === 'mimes:fin' || c === 'croustille:fin') sons.fanfare()
     else if (c !== 'quiz:depart' && c !== 'secrets:resultat') sons.arrivee()
   }, [e])
-  const attente = e?.phase === 'reponse'
-  useEffect(() => { musique(attente); return () => musique(false) }, [attente])
+  const [nom, niveau] = e ? decor(e) : [null, 0]
+  useEffect(() => { musique(nom, niveau) }, [nom, niveau])
+  useEffect(() => () => musique(null), [])
+  // Pendant les réponses, la musique accélère et monte à mesure que le temps fond.
+  const fin = e?.phase === 'reponse' ? e.fin : null
+  const duree = (e?.durees.reponse ?? 20) * 1000
+  useEffect(() => {
+    if (!fin) return tendre(0)
+    const f = () => tendre((1 - (fin - heure()) / duree - 0.3) / 0.7)
+    f()
+    const t = setInterval(f, 250)
+    return () => { clearInterval(t); tendre(0) }
+  }, [fin, duree])
 }
 
 export default function Tv() {
@@ -135,6 +164,16 @@ export default function Tv() {
   useEveil()
   useSonsDePhase(parti ? e : null)
   const annonce = useAnnonces(parti ? e : null)
+  // Un petit son sous la souris de l'hôte, sur tous les boutons.
+  useEffect(() => {
+    const cible = (ev: Event) => (ev.target instanceof Element ? ev.target.closest('button:not(:disabled), a') : null)
+    let vu: Element | null = null
+    const survol = (ev: PointerEvent) => { const b = cible(ev); if (b && b !== vu && ev.pointerType === 'mouse') sons.survol(); vu = b }
+    const clic = (ev: Event) => { if (cible(ev)) sons.clic() }
+    addEventListener('pointerover', survol)
+    addEventListener('click', clic)
+    return () => { removeEventListener('pointerover', survol); removeEventListener('click', clic) }
+  }, [])
   // Si la fenêtre n'est pas au format de la télé, les côtés prennent la couleur du décor : pas de bandes blanches.
   const pret = parti && !!e
   useEffect(() => {

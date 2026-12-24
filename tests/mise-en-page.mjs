@@ -18,19 +18,19 @@ const salle = (n, longs) => Array.from({ length: n }, (_, i) => ({ id: id(i), pr
 
 const base = (J) => ({ ok: true, v: 1, jeu: 'lobby', phase: 'accueil', debut: Date.now(), fin: null, durees: { vote: 30, defense: 30, reponse: 30, mime: 45 }, ordre: ['quiz', 'croustille', 'secrets', 'killer', 'mimes'], joueurs: J, croustille: null, secrets: null, quiz: null, killer: null, mimes: null, est_admin: true, moi: null, admin: null })
 const scores = (J) => J.map((j, i) => ({ id: j.id, total: 14500 - i * 517, gain: i % 3 ? 900 - i * 13 : 0, serie: i % 4 === 1 ? 3 : 0 })).sort((a, b) => b.total - a.total)
-const pref = { id: 'Q', type: 'prefere', texte: 'Tu préfères', a: 'Recevoir des chaussettes à chaque Noël, à vie', b: 'Recevoir un cadeau génial, mais le partager avec ton voisin de gauche' }
+const pref = { id: 'Q', type: 'prefere', texte: 'Tu préfères', a: 'Avoir une bande-son de sitcom (rires enregistrés) qui se déclenche à chacune de tes chutes', b: 'Avoir un commentaire sportif en direct dans ta tête' }
 const cap = { id: 'Q', type: 'capable', texte: 'Qui est le plus susceptible de dire « il ne fallait pas » en pensant qu\'il ne fallait vraiment pas ?', a: null, b: null }
 const camps = (J, k) => { const g = Math.ceil(J.length * k); return [{ cle: 'A', n: g, pct: Math.round((100 * g) / J.length), votants: J.slice(0, g).map((j) => j.id) }, { cle: 'B', n: J.length - g, pct: 100 - Math.round((100 * g) / J.length), votants: J.slice(g).map((j) => j.id) }] }
 const parJoueur = (J) => { const v = J.slice(0, Math.min(6, J.length)); const c = v.map((j, i) => ({ cle: j.id, votants: J.filter((_, k) => k % v.length === i || (i === 0 && k > 8)).map((x) => x.id) })); return c.map((x) => ({ ...x, n: x.votants.length, pct: Math.round((100 * x.votants.length) / J.length) })) }
 const cr = (J, o) => ({ manche: 1, question: pref, numero: 3, total: 50, votants: J.slice(0, 4).map((j) => j.id), resultat: null, defenses: [], mots: [], ...o })
 const def = (J, k) => J.map((j, i) => ({ joueur: j.id, statut: i < k ? 'fait' : i === k ? 'en_cours' : 'attente' }))
-const gq = (J, o) => ({ manche: 1, type: 'choix', texte: "Comment s'appelle le bonhomme de neige de « La Reine des neiges » ?", double: false, image: 'renne', explication: null, numero: 4, restantes: 6, nombre: 10, options: ['À SOS Détresse Amitié', 'Dans un hôtel', 'Dans un grand magasin', 'Au commissariat'], mini: null, maxi: null, unite: null, repondu: J.slice(0, 5).map((j) => j.id), bonne: null, repartition: null, valeurs: null, classement: null, ...o })
+const gq = (J, o) => ({ manche: 1, type: 'choix', texte: "Quelle chanson de Noël a donné lieu à la première diffusion musicale depuis l'espace (Gemini 6A, 1965) ?", double: false, image: 'renne', explication: null, numero: 4, restantes: 6, nombre: 10, options: ['Une trêve locale avec échanges et récits de foot', 'Un cessez-le-feu mondial signé par tous les rois', 'Une bataille de boules de neige de l\'ONU', 'Un échange officiel de prisonniers'], mini: null, maxi: null, unite: null, repondu: J.slice(0, 5).map((j) => j.id), bonne: null, repartition: null, valeurs: null, classement: null, ...o })
 const cur = { type: 'curseur', texte: 'Combien de jours séparent Noël de la Saint-Valentin ?', options: null, mini: 20, maxi: 100, unite: 'jours' }
 const sec = (J, o) => ({ manche: 1, texte: "J'ai déjà fait semblant d'être malade pour éviter un repas de famille, et je me suis fait griller sur une photo", numero: 2, restants: 4, options: J.map((j) => j.id), repondu: J.slice(0, 3).map((j) => j.id), auteur: null, repartition: null, classement: null, ...o })
 const eq = (J) => J.map((j, i) => ({ id: j.id, equipe: 1 + (i % 2) }))
 const mi = (J, o) => ({ tour: 1, mimeur: J[0].id, equipe: 1, trouve: null, mot: null, genre: 'personnage', equipes: eq(J), scores: [3, 2], ...o })
 const ki = (J, morts = [1, 4, 5], o = {}) => ({ statut: 'en_cours', gagnant: null, joueurs: J.map((j, i) => ({ id: j.id, vivant: !morts.includes(i) })), annonces: [], recap: null, ...o })
-const MISSION = 'Fais lever {p} pour aller te chercher quelque chose'
+const MISSION = 'Faire trinquer ta cible avec un faux toast hyper solennel sur un détail ridicule (ex. : la serviette en papier)'
 const APPRIS = "En décembre 1965, deux astronautes annoncent un objet étrange, piloté par un homme en rouge. Puis ils sortent un harmonica et des grelots cachés à bord."
 const LONG_MIME = "Se brûler avec la raclette et faire comme si de rien n'était"
 const f = (o, s) => ({ ...o, _fin: s })
@@ -46,7 +46,7 @@ const ECRANS = (J) => ({
   'quiz-question': f({ jeu: 'quiz', phase: 'question', quiz: gq(J, { options: null }) }, 4),
   'quiz-double': f({ jeu: 'quiz', phase: 'question', quiz: gq(J, { options: null, double: true }) }, 4),
   'quiz-reponse': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J) }, 22),
-  'quiz-vraifaux': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J, { type: 'vraifaux', options: ['Vrai', 'Faux'], texte: "La bûche de Noël était d'abord un vrai morceau de bois." }) }, 22),
+  'quiz-vraifaux': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J, { type: 'vraifaux', options: ['Vrai', 'Faux'], texte: "Le mot « papillote » vient du fait qu'on enroulait à l'origine le chocolat dans du papier de soie pour protéger les papilles." }) }, 22),
   'quiz-curseur': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J, cur) }, 22),
   'quiz-resultat': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { explication: APPRIS, bonne: 1, repondu: J.map((j) => j.id), repartition: { 0: 1, 1: J.length - 1 }, classement: scores(J) }), _moi: { quiz: { choix: 1, juste: true, points: 1240 } } },
   'quiz-rate': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { explication: APPRIS, type: 'vraifaux', options: ['Vrai', 'Faux'], bonne: 1, repondu: J.map((j) => j.id), repartition: { 0: 2, 1: J.length - 2 }, classement: scores(J) }), _moi: { quiz: { choix: 0, juste: false, points: 0 } } },
@@ -221,7 +221,7 @@ for (const [width, height] of [[1280, 720], [1440, 900]]) if (vues.test(`barre${
   await p.screenshot({ path: `${D}mp-barre-${width}-demarrage.png` })
   p.etat = base(J)
   await p.reload()
-  await p.getByRole('button').click()
+  await p.getByRole('button', { name: /Démarrer|Afficher sans/ }).first().click()
   let k = 0
   for (const [nom, x] of Object.entries(ECRANS(J))) {
     if (!filtre.test(`barre-${nom}`)) continue
@@ -250,7 +250,7 @@ for (const [n, longs] of [[10, false], [3, true], [16, false], [18, true], [24, 
   const p = await ouvrir('tv', { width: 1920, height: 1158 })
   p.etat = base(J)
   await p.goto(`${BASE}#/tv`)
-  await p.getByRole('button').click()
+  await p.getByRole('button', { name: /Démarrer|Afficher sans/ }).first().click()
   let k = 1000 * n
   for (const [nom, x] of Object.entries(ECRANS(J))) {
     if (!filtre.test(`tv-${nom}`)) continue

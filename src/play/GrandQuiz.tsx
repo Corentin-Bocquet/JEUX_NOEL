@@ -16,13 +16,17 @@ export function GrandQuizTel({ e, moi }: { e: Etat; moi: Moi }) {
   const q = e.quiz!
   const { choix, choisir, erreur } = useChoix(q.manche, moi.quiz ? String(moi.quiz.choix) : null, (x) => appeler('jn_quiz_repondre', { p_manche: q.manche, p_choix: Number(x) }))
 
+  // Sur un petit téléphone, les textes longs doivent tenir au-dessus de la barre du bas.
+  const long = (q.texte?.length ?? 0) > 80
+  const bavard = !!q.options?.some((o) => o.length > 30)
+
   if (e.phase === 'depart') return <Calme humeur="fete"><Titre>Prêt ?</Titre></Calme>
   if (e.phase === 'question') {
     return (
-      <Entree className="flex flex-1 flex-col items-center justify-center gap-8 px-6 text-center">
+      <Entree className="flex flex-1 flex-col items-center justify-center px-6 text-center" style={{ gap: long ? 20 : 32 }}>
         {q.double && <span className="inline-flex items-center gap-2 rounded-2xl bg-or px-5 py-2.5 text-xl font-black"><Star weight="fill" size={26} />Points doublés</span>}
-        <h1 className="text-[34px] leading-[1.15] font-black">{fr(q.texte)}</h1>
-        {q.image ? <Vignette nom={q.image} taille={190} tranche="#E5E5E5" /> : <Pepin humeur="malin" taille={130} />}
+        <h1 className="leading-[1.15] font-black" style={{ fontSize: long ? 26 : 34 }}>{fr(q.texte)}</h1>
+        {q.image ? <Vignette nom={q.image} taille={long ? 150 : 190} tranche="#E5E5E5" /> : <Pepin humeur="malin" taille={130} />}
       </Entree>
     )
   }
@@ -30,7 +34,7 @@ export function GrandQuizTel({ e, moi }: { e: Etat; moi: Moi }) {
     return (
       <div className="flex flex-1 flex-col gap-4 p-4">
         <Chrono e={e} duree={e.durees.reponse} />
-        <h1 className="text-center text-[22px] leading-[1.2] font-black">{fr(q.texte)}</h1>
+        <h1 className="text-center leading-[1.2] font-black" style={{ fontSize: long ? 19 : 22 }}>{fr(q.texte)}</h1>
         <Erreur t={erreur} />
         {q.type === 'curseur' ? <Curseur key={q.manche} e={e} choix={choix} choisir={choisir} /> : (
           <div className={`grid flex-1 gap-3.5 ${q.type === 'vraifaux' ? 'grid-rows-2' : 'grid-cols-2 grid-rows-2'}`}>
@@ -38,10 +42,10 @@ export function GrandQuizTel({ e, moi }: { e: Etat; moi: Moi }) {
               const f = FORMES[forme(q.type, i)]
               const pris = choix === String(i)
               return (
-                <button key={i} disabled={!!choix} aria-pressed={pris} onClick={() => choisir(String(i))} className="relief relative grid min-w-0 content-center justify-items-center gap-3 rounded-3xl p-3 text-white"
-                  style={{ background: f.couleur, ['--tranche' as string]: f.tranche, ['--prof' as string]: '7px', opacity: choix && !pris ? 0.28 : 1, transition: 'opacity 180ms, transform 100ms, box-shadow 100ms' }}>
-                  <Forme i={forme(q.type, i)} taille={q.type === 'vraifaux' ? 72 : 48} />
-                  <span className="w-full text-center leading-[1.12] font-black" style={{ fontSize: q.type === 'vraifaux' ? 44 : Math.max(...o.split(' ').map((m) => m.length)) > 10 ? 20 : o.length > 18 ? 21 : 25 }}>{o}</span>
+                <button key={i} disabled={!!choix} aria-pressed={pris} onClick={() => choisir(String(i))} className="relief relative grid min-w-0 content-center justify-items-center rounded-3xl p-3 text-white"
+                  style={{ gap: bavard ? 6 : 12, background: f.couleur, ['--tranche' as string]: f.tranche, ['--prof' as string]: '7px', opacity: choix && !pris ? 0.28 : 1, transition: 'opacity 180ms, transform 100ms, box-shadow 100ms' }}>
+                  <Forme i={forme(q.type, i)} taille={q.type === 'vraifaux' ? 72 : bavard ? 28 : 48} />
+                  <span className="w-full text-center leading-[1.12] font-black" style={{ fontSize: q.type === 'vraifaux' ? 44 : bavard ? 'clamp(17px, 2.6dvh, 23px)' : Math.max(...o.split(' ').map((m) => m.length)) > 10 ? 20 : o.length > 18 ? 21 : 25 }}>{o}</span>
                   {pris && <CheckCircle size={36} weight="fill" className="absolute top-2.5 right-2.5" data-pose />}
                 </button>
               )

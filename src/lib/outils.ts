@@ -36,9 +36,9 @@ export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tr
     court: 'Killer',
     couleur: '#E02F2F',
     tranche: '#B51F1F',
-    etapes: ['Ton téléphone te donne une cible et une mission', 'Fais faire la mission à ta cible, l\'air de rien', 'Elle est éliminée. Le dernier en jeu gagne'],
+    etapes: ['Ton téléphone te donne une cible et une mission', 'Accomplis ta mission sur elle, l\'air de rien', 'Elle est éliminée. Le dernier en jeu gagne'],
     regles:
-      'Garde le doigt sur ta carte pour voir ta cible et ta mission. C\'est ta cible qui doit faire la mission, pas toi : pousse-la à le faire sans qu\'elle se doute de rien. Puis appuie sur Mission réussie. Si elle confirme, elle est éliminée et tu récupères sa cible et sa mission. Le dernier en jeu gagne.',
+      'Garde le doigt sur ta carte pour voir ta cible et ta mission. Accomplis ta mission sur elle sans qu\'elle se doute de rien : le plus souvent, c\'est à toi de lui faire faire quelque chose. Puis appuie sur Mission réussie. Si elle confirme, elle est éliminée et tu récupères sa cible et sa mission. Le dernier en jeu gagne.',
   },
   mimes: {
     nom: 'Les mimes',
@@ -176,3 +176,9 @@ const CLE_PRENOM = 'jeux-noel-prenom'
 export const noterPrenom = (p: string) => { try { localStorage.setItem(CLE_PRENOM, p) } catch { /* stockage refusé */ } }
 export const monPrenom = () => { try { return localStorage.getItem(CLE_PRENOM) ?? '' } catch { return '' } }
 export const monCode = () => { try { return localStorage.getItem(CLE_CODE) } catch { return null } }
+
+/** Longueurs de partie proposées, jamais plus que les questions allumées. */
+export const longueurs = (quiz: { actif: boolean }[] | undefined) => {
+  const n = Math.min(20, quiz?.filter((q) => q.actif).length ?? 20)
+  return [...[5, 10, 15, 20].filter((x) => x < n), n].filter((x) => x >= 3)
+}

@@ -35,7 +35,7 @@ export function Chiffre({ fin, max }: { fin: number | null; max: number }) {
   useEffect(() => {
     if (s < avant.current) {
       if (s === 0) sons.gong()
-      else if (s <= 5) sons.tic()
+      else if (s <= 10) sons.tic(s % 2 === 0)
     }
     avant.current = s
   }, [s])

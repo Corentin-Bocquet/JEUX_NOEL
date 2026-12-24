@@ -148,7 +148,7 @@ try {
     verifier('la télé ne montre aucun résultat pendant le vote', !(await tele.getByText('%').count()))
     await tele.reload()
     await afficher()
-    verifier('télé rechargée en plein vote : la question est toujours là', await attendre(() => tele.getByText('Noël de tes 8 ans').first().isVisible()))
+    verifier('télé rechargée en plein vote : la question est toujours là', await attendre(() => tele.getByText('Garder le cadeau parfait').first().isVisible()))
     await J[9].context().setOffline(true)
     for (const p of J.slice(3, 9)) await choix(p, 1).click()
     await pause(400)
@@ -190,7 +190,7 @@ try {
     await cliche(tele, 'tv-28-bilan')
 
     await suite('Question suivante')
-    await J[0].getByText('débat politique').waitFor()
+    await J[0].getByText('version héroïque').waitFor()
     verifier('mots remis à zéro à la question suivante', (await tele.getByText('galère').count()) === 0)
     await pause(900)
     await cliche(tele, 'tv-30-capable')
