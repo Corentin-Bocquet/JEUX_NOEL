@@ -1,4 +1,5 @@
-import { ArrowCounterClockwise, ArrowsOut, CaretRight, Check, Confetti, GearSix, HouseLine, Play, Plus, Shuffle, Stop, Trophy, Warning, X } from '@phosphor-icons/react'
+import { Camera, ArrowCounterClockwise, ArrowsOut, CaretRight, Check, Confetti, GearSix, HouseLine, Play, Plus, Shuffle, Stop, Trophy, Warning, X } from '@phosphor-icons/react'
+import { photo, usePhoto } from '../lib/photo'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { agir, Bulle } from '../admin/agir'
 import { arreterGage, lancerGage, useGage } from '../lib/gages'
@@ -88,6 +89,7 @@ export function Barre({ e }: { e: Etat }) {
     return () => clearTimeout(t)
   }, [verdict])
   const s = etapeSuivante(e)
+  const pose = usePhoto()
   const litige = e.admin?.demandes[0]
   const fermer = () => setFeuille(null)
   useEffect(() => { if (feuille === 'litige' && !litige) setFeuille(null) }, [feuille, litige])
@@ -136,6 +138,7 @@ export function Barre({ e }: { e: Etat }) {
         )}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
           {e.jeu === 'lobby' && e.phase !== 'sacre' && !!e.soiree?.[0]?.total && <Bouton petit plein={false} ton="orange" className="shrink-0 whitespace-nowrap" onClick={() => agir('sacre', { etape: e.etape })}><Trophy size={22} weight="fill" />Trophée de la soirée</Bouton>}
+          {e.jeu === 'lobby' && e.joueurs.filter((j) => !j.absent).length > 1 && <Bouton petit plein={false} ton="blanc" className="shrink-0 whitespace-nowrap" onClick={() => photo(!pose)}><Camera size={22} weight="fill" />{pose ? 'Fermer la photo' : 'Photo de famille'}</Bouton>}
           {litige && <Bouton petit plein={false} ton="orange" className="shrink-0 whitespace-nowrap" onClick={() => setFeuille('litige')}><Warning size={22} weight="fill" />Mission contestée</Bouton>}
           {e.jeu === 'quiz' && e.phase === 'accueil' && (
             <div role="group" aria-label="Nombre de questions" className="flex shrink-0 items-center gap-2"><span className="mr-1 font-extrabold text-gris">Questions</span>

@@ -10,6 +10,7 @@ import { Pepin } from '../ui/Pepin'
 import { Vignette } from '../ui/Vignette'
 import { Chiffre, Presence } from './Croustille'
 import { Classement, Podium } from './Quiz'
+import { Chenille } from './Fetes'
 import { BouleDeNeige } from './Scenettes'
 import { EnTete } from './Tv'
 
@@ -112,6 +113,7 @@ function Question({ e, q }: { e: Etat; q: VueGrandQuiz }) {
       </>}
       {!fini && <Presence joueurs={e.joueurs} faits={q.repondu} max={92} />}
       {fini && trouve && <Confettis n={90} cle={q.manche ?? 0} />}
+      {fini && !curseur && total > 1 && q.repartition?.[q.bonne ?? 0] === total && <Chenille key={q.manche} joueurs={e.joueurs.filter((j) => q.repondu.includes(j.id))} debut={e.debut} delai={2600} />}
       {fini && !curseur && total > 0 && !trouve && <BouleDeNeige key={q.manche} debut={e.debut} delai={2600} />}
     </div>
   )

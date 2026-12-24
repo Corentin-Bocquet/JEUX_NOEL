@@ -1,13 +1,15 @@
 import { Check, Crown } from '@phosphor-icons/react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { ajuster, COTES, elus, SUSPENSE_ELU, tailleCommune, trouver, useApres, useCompteur, useReste, fr } from '../lib/outils'
 import { sons } from '../lib/sons'
 import type { Camp, Etat, Joueur } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Confettis, Entree } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
+import { Bougie, Corde, VoteNeige } from './Fetes'
 import { D, Disque, PLEIN, useRoue } from './Roue'
+import { frais } from './Scenettes'
 import { Accuse, Colonnes as Decor, Horloge } from './Tribunal'
 import { EnTete } from './Tv'
 
@@ -40,7 +42,7 @@ export function Chiffre({ fin, max }: { fin: number | null; max: number }) {
     }
     avant.current = s
   }, [s])
-  return <span className={`w-[120px] shrink-0 text-right text-[72px] leading-none font-black tabular-nums ${s <= 5 ? 'pulse-doux text-rouge' : 'text-bleu-t'}`}>{s}</span>
+  return <>{max > 5 && s <= 5 && !!fin && <span className="-my-9 shrink-0"><Bougie s={s} /></span>}<span className={`w-[120px] shrink-0 text-right text-[72px] leading-none font-black tabular-nums ${s <= 5 ? 'pulse-doux text-rouge' : 'text-bleu-t'}`}>{s}</span></>
 }
 
 /** Qui a répondu. Au-delà de 14 joueurs, les avatars suffisent : des prénoms minuscules ne servent à personne. */
@@ -106,7 +108,7 @@ function Revelation({ e }: { e: Etat }) {
   return (
     <div className="absolute inset-0">
       {c.question!.type === 'prefere' ? <Colonnes e={e} /> : <Classes e={e} camps={r.camps} />}
-      {c.question!.type === 'capable' ? <Elu e={e} /> : r.unanime && <Unanimite />}
+      {c.question!.type === 'capable' ? <Elu e={e} /> : r.unanime ? <Unanimite /> : r.camps[0]?.n === r.camps[1]?.n && <Corde debut={e.debut} delai={4200} />}
     </div>
   )
 }
@@ -115,9 +117,9 @@ function Unanimite() {
   return (
     <>
       <motion.div className="absolute -inset-x-[300px] inset-y-0 z-30 grid place-items-center overflow-hidden bg-bleu"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.6, duration: 0.25 }}>
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.1, duration: 0.25 }}>
         <div className="rayons absolute size-[2600px]" style={{ background: 'repeating-conic-gradient(#ffffff2e 0 10deg, transparent 10deg 20deg)', animation: 'rayons 40s linear infinite' }} />
-        <motion.div className="relative grid justify-items-center gap-6" initial={{ transform: 'scale(0.6)' }} animate={{ transform: 'scale(1)' }} transition={{ delay: 2.6, type: 'spring', duration: 0.7, bounce: 0.45 }}>
+        <motion.div className="relative grid justify-items-center gap-6" initial={{ transform: 'scale(0.6)' }} animate={{ transform: 'scale(1)' }} transition={{ delay: 3.1, type: 'spring', duration: 0.7, bounce: 0.45 }}>
           <Pepin humeur="fete" taille={440} />
           <span className="combo text-[230px] leading-none uppercase">Unanimité</span>
         </motion.div>
@@ -168,39 +170,60 @@ function Elu({ e }: { e: Etat }) {
   )
 }
 
-function Pourcent({ v, className }: { v: number; className?: string }) {
-  return <span className={`tabular-nums ${className}`}>{useCompteur(v, 1500, 400)}%</span>
+function Pourcent({ v, className, duree = 1500, delai = 400 }: { v: number; className?: string; duree?: number; delai?: number }) {
+  return <span className={`tabular-nums ${className}`}>{useCompteur(v, duree, delai)}%</span>
 }
 
-/** "Tu préfères" : deux colonnes qui montent, chaque avatar rejoint son camp. */
+/** « Tu préfères » : chaque vote part en boule de neige, et sa colonne monte à chaque impact. */
 function Colonnes({ e }: { e: Etat }) {
   const c = e.croustille!
   const camps = c.resultat!.camps
   const calme = useReducedMotion()
+  // Les deux camps se remplissent en même temps : le suspense tient jusqu'à la dernière boule.
+  const [impacts, dernier] = useMemo(() => {
+    const l = camps.flatMap((x, i) => x.votants.map((_, k) => ({ i, k, q: (k + 0.5) / x.votants.length }))).sort((a, b) => a.q - b.q)
+    const pas = Math.min(0.26, 2 / Math.max(1, l.length))
+    const t = camps.map((x) => x.votants.map(() => 0))
+    l.forEach((v, r) => { t[v.i][v.k] = 1 + r * pas })
+    return [t, 1 + Math.max(0, l.length - 1) * pas]
+  }, [camps.map((x) => x.n).join()]) // eslint-disable-line
+  useEffect(() => {
+    if (calme || !frais(e.debut, 900)) return
+    const t = impacts.flat().map((s) => setTimeout(sons.flocon, s * 1000))
+    return () => t.forEach(clearTimeout)
+  }, []) // eslint-disable-line
+  const montee = (i: number, n: number, pct: number) => {
+    const h = [0.015], q = [0]
+    impacts[i].forEach((s, k) => { h.push(h[k * 2], Math.max(0.015, (pct / 100) * ((k + 1) / n))); q.push(s, Math.min(s + 0.14, (impacts[i][k + 1] ?? 99) - 0.005)) })
+    const total = dernier + 0.2
+    return { h: [...h, h[h.length - 1]].map((y) => `scaleY(${y})`), times: [...q, total].map((x) => x / total), total }
+  }
   return (
     <div className="absolute inset-0 grid grid-cols-2">
       {camps.map((x, i) => {
         const large = x.n > 12 ? 141 : x.n > 6 ? 200 : 260
         const t = x.n > 12 ? 78 : x.n > 8 ? 88 : x.n > 6 ? 112 : 144
         const corps = tailleCommune(x.votants.map((id) => trouver(e.joueurs, id)?.prenom), large - 44, 28)
+        const m = montee(i, x.n, x.pct)
         return (
           <div key={x.cle} className={`relative overflow-hidden ${i ? '-mr-[300px] pr-[300px]' : '-ml-[300px] pl-[300px]'}`} style={{ background: i ? '#FDE9E2' : '#DDF4FF' }}>
             <motion.div className="absolute inset-x-0 bottom-0 h-full origin-bottom" style={{ background: COTES[i].c }}
-              initial={{ transform: calme ? `scaleY(${x.pct / 100})` : 'scaleY(0)' }} animate={{ transform: `scaleY(${Math.max(0.015, x.pct / 100)})` }} transition={{ duration: 1.5, delay: 0.4, ease: [0.23, 1, 0.32, 1] }} />
+              initial={{ transform: calme ? `scaleY(${x.pct / 100})` : 'scaleY(0.015)' }} animate={{ transform: calme ? `scaleY(${Math.max(0.015, x.pct / 100)})` : m.h }} transition={calme ? { duration: 0 } : { duration: m.total, times: m.times, ease: 'easeOut' }} />
             <div className="relative flex h-full flex-col items-center px-14 pt-12">
               <div className="grid min-h-[210px] w-full place-items-center rounded-[36px] bg-white px-10 py-6 text-center text-[50px] leading-[1.1] font-black" style={{ boxShadow: `0 10px 0 ${COTES[i].t}` }}>{i ? c.question!.b : c.question!.a}</div>
-              <div className="mt-8 rounded-[36px] bg-white px-12 py-3 leading-none font-black" style={{ color: COTES[i].t, fontSize: x.n > 8 ? 112 : 150 }}><Pourcent v={x.pct} /></div>
+              <div className="mt-8 rounded-[36px] bg-white px-12 py-3 leading-none font-black" style={{ color: COTES[i].t, fontSize: x.n > 8 ? 112 : 150 }}><Pourcent v={x.pct} delai={900} duree={(dernier - 0.8) * 1000} /></div>
               <div className="mt-auto flex flex-wrap content-end justify-center gap-y-5 pb-12">
                 {x.votants.map((id, k) => {
                   const j = trouver(e.joueurs, id)
                   if (!j) return null
                   return (
-                    <motion.div key={id} className="grid content-start justify-items-center" style={{ width: large }}
-                      initial={{ opacity: 0, transform: calme ? 'none' : `translate(${(i ? -1 : 1) * 420}px, 220px) scale(0.6)` }} animate={{ opacity: 1, transform: 'translate(0px, 0px) scale(1)' }}
-                      transition={{ type: 'spring', duration: 0.8, bounce: 0.25, delay: 1.2 + k * 0.08 }}>
+                    <div key={id} className="relative grid content-start justify-items-center" style={{ width: large }}>
+                      {!calme && <VoteNeige dx={(i ? -1 : 1) * 420} arrive={impacts[i][k]} taille={t + 12} />}
+                      <motion.div className="grid content-start justify-items-center" initial={{ opacity: 0, transform: calme ? 'none' : 'scale(0.6)' }} animate={{ opacity: 1, transform: 'scale(1)' }} transition={{ type: 'spring', duration: 0.5, bounce: 0.35, delay: calme ? 0 : impacts[i][k] }}>
                       <span className="rounded-full border-[6px] border-white"><Avatar a={j.avatar} taille={t} /></span>
                       <span className="mt-2 rounded-xl bg-white px-3 py-2.5 text-center leading-[1.05] font-black" style={{ fontSize: corps, maxWidth: large - 16 }}>{j.prenom}</span>
-                    </motion.div>
+                      </motion.div>
+                    </div>
                   )
                 })}
               </div>

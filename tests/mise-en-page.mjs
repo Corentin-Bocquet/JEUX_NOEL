@@ -41,6 +41,7 @@ const ECRANS = (J) => ({
   'lobby-vide': { joueurs: [] },
   'lobby-sacre': { phase: 'sacre', soiree: scores(J), _pause: 5200 },
   'lobby-egalite': { phase: 'sacre', soiree: scores(J).map((l) => ({ ...l, total: 900 })), _pause: 5200 },
+  'lobby-photo': { _clic: 'Photo de famille', _pause: 5200 },
   'lobby-creation': { joueurs: J.map((j, i) => (i % 3 ? j : { ...j, avatar: { ...j.avatar, e: 1 } })), _moi: { avatar: { ...J[0].avatar, e: 1 } } },
   'lobby-chasse': { killer: ki(J) },
   'quiz-regles': { jeu: 'quiz', quiz: gq(J, { manche: null, texte: null, type: null, numero: 0, restantes: 10 }), _pause: 3400 },
@@ -48,6 +49,7 @@ const ECRANS = (J) => ({
   'quiz-question': f({ jeu: 'quiz', phase: 'question', quiz: gq(J, { options: null }) }, 4),
   'quiz-double': f({ jeu: 'quiz', phase: 'question', quiz: gq(J, { options: null, double: true }) }, 4),
   'quiz-reponse': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J) }, 22),
+  'quiz-bougie': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J) }, 5),
   'quiz-vraifaux': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J, { type: 'vraifaux', options: ['Vrai', 'Faux'], texte: "Le mot « papillote » vient du fait qu'on enroulait à l'origine le chocolat dans du papier de soie pour protéger les papilles." }) }, 22),
   'quiz-curseur': f({ jeu: 'quiz', phase: 'reponse', quiz: gq(J, cur) }, 22),
   'quiz-resultat': { jeu: 'quiz', phase: 'resultat', quiz: gq(J, { explication: APPRIS, bonne: 1, repondu: J.map((j) => j.id), repartition: { 0: 1, 1: J.length - 1 }, classement: scores(J) }), _moi: { quiz: { choix: 1, juste: true, points: 1240 } } },
@@ -66,6 +68,7 @@ const ECRANS = (J) => ({
   'croustille-elu': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { question: cap, resultat: { camps: parJoueur(J), total: J.length, unanime: false } }), _pause: 4300 },
   'croustille-egalite': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { question: cap, resultat: { camps: [1, 2, 0].map((i) => ({ cle: J[i].id, n: 1, pct: 33, votants: [J[(i + 1) % 3].id] })), total: 3, unanime: false } }), _pause: 4300 },
   'croustille-plebiscite': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { question: cap, resultat: { camps: [{ cle: J[1].id, n: J.length, pct: 100, votants: J.map((j) => j.id) }], total: J.length, unanime: true } }), _pause: 4300 },
+  'croustille-corde': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { resultat: { camps: ['A', 'B'].map((cle, i) => ({ cle, n: J.length >> 1, pct: 50, votants: J.filter((_, k) => k % 2 === i).map((j) => j.id) })), total: J.length, unanime: false } }), _pause: 5400 },
   'croustille-unanime': { jeu: 'croustille', phase: 'revelation', croustille: cr(J, { resultat: { camps: camps(J, 1), total: J.length, unanime: true } }), _pause: 4500 },
   'croustille-roue': f({ jeu: 'croustille', phase: 'liste', croustille: cr(J, { resultat: { camps: camps(J, 0.65), total: J.length, unanime: false }, defenses: def([J[J.length - 1]], -1) }), _pause: 2500 }, 9),
   'croustille-tire': f({ jeu: 'croustille', phase: 'liste', croustille: cr(J, { resultat: { camps: camps(J, 0.65), total: J.length, unanime: false }, defenses: def([J[J.length - 1]], -1) }), _pause: 6900 }, 9),
@@ -74,6 +77,8 @@ const ECRANS = (J) => ({
   'secrets-regles': { jeu: 'secrets', secrets: sec(J, { manche: null, texte: null, options: null }), _pause: 3400 },
   'secrets-enveloppe': { ...f({ jeu: 'secrets', phase: 'secret', secrets: sec(J, { manche: 9, options: null }) }, 7), _pause: 1500 },
   'secrets-sueur': f({ jeu: 'secrets', phase: 'barre', secrets: sec(J, { auteur: J[1].id, proces: { objections: [], votants: [] } }) }, 9),
+  'secrets-bougie': f({ jeu: 'secrets', phase: 'barre', secrets: sec(J, { auteur: J[1].id, proces: { objections: [], votants: [] } }) }, 5),
+  'secrets-ecoule': f({ jeu: 'secrets', phase: 'barre', secrets: sec(J, { auteur: J[1].id, proces: { objections: [], votants: [] } }) }, 0.4),
   'secrets-lecture': { ...f({ jeu: 'secrets', phase: 'secret', secrets: sec(J, { options: null }) }, 6), _pause: 3200 },
   'secrets-reponse': f({ jeu: 'secrets', phase: 'reponse', secrets: sec(J) }, 22),
   'secrets-suspense': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: { [J[1].id]: 4 }, classement: scores(J) }), _pause: 1200 },
@@ -208,7 +213,7 @@ async function ouvrir(route, vp) {
 let total = 0
 const dire = (ou, pb) => { if (pb.length) { total += pb.length; console.log(`\n${ou}`); pb.slice(0, 9).forEach((x) => console.log(`   ${x}`)); if (pb.length > 9) console.log(`   ... et ${pb.length - 9} autres`) } }
 const composer = (J, x, k, vue) => {
-  const { _fin, _moi, _pause, _annonce, ...o } = x
+  const { _fin, _moi, _pause, _annonce, _clic, ...o } = x
   const e = { ...base(J), ...o, etape: `${o.jeu ?? 'lobby'}:${o.phase ?? 'accueil'}:${k}`, fin: _fin ? Date.now() + _fin * 1000 : null }
   if (_annonce && vue === 'tv') e.killer = { ...e.killer, annonces: [{ id: k + 1, age: 1, ..._annonce }] }
   if (vue === 'play') e.moi = { id: J[0].id, prenom: J[0].prenom, avatar: J[0].avatar, vote: null, reponse: null, quiz: null, mime: null, secrets: [], killer: e.killer ? { vivant: true, cible: J[1].id, mission: MISSION, envoyee: null, recue: null } : null, ..._moi }
@@ -217,7 +222,7 @@ const composer = (J, x, k, vue) => {
     questions: [{ ...pref, actif: true, jouee: true }, { ...cap, id: 'Q2', actif: false, jouee: false }],
     secrets: [{ id: id(50), texte: "J'ai déjà revendu un cadeau", auteur: J[0].id, exemple: false, envoye: false, actif: true, joue: false }, { id: id(51), texte: null, auteur: J[1].id, exemple: false, envoye: true, actif: true, joue: true }],
     quiz: Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, type: ['choix', 'vraifaux', 'curseur'][i % 3], texte: 'Combien de jours séparent Noël de la Saint-Valentin ?', options: i % 3 ? null : ['Un', 'Deux', 'Trois', 'Quatre'], bonne: 1, mini: 0, maxi: 100, unite: 'jours', double: i === 2, actif: i !== 4, jouee: i < 2 })) }
-  return [e, _pause]
+  return [e, _pause, _clic]
 }
 
 const travaux = []
@@ -267,8 +272,9 @@ for (const [n, longs] of [[10, false], [3, true], [16, false], [18, true], [24, 
   for (const [nom, x] of Object.entries(ECRANS(J))) {
     if (!filtre.test(`tv-${nom}`)) continue
     k += 10
-    const [e, att] = composer(J, x, k, 'tv')
+    const [e, att, clic] = composer(J, x, k, 'tv')
     await p.montrer(e)
+    if (clic) { await p.waitForTimeout(600); await p.getByRole('button', { name: clic }).click() }
     await p.waitForTimeout(att ?? 2000)
     dire(`TÉLÉ ${n} joueurs, ${nom}`, await p.evaluate(mesurer, { tv: true }))
     await p.screenshot({ path: `${D}mp-tv-${n}-${nom}.png` })

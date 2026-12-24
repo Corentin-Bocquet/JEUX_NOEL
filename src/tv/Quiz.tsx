@@ -10,6 +10,7 @@ import { Pepin } from '../ui/Pepin'
 import { Chiffre, Presence } from './Croustille'
 import { D, Disque, PLEIN, useRoue } from './Roue'
 import { ImageSecret, useImageSecret } from './ImageSecret'
+import { Chenille, Chocolat } from './Fetes'
 import { BouleDeNeige, Enveloppe, Flammes } from './Scenettes'
 import { Tribunal } from './Tribunal'
 import { EnTete } from './Tv'
@@ -57,6 +58,8 @@ function Revelation({ e }: { e: Etat }) {
   useEffect(() => { if (pret && !avant.current) sons.fanfare(); avant.current = pret }, [pret])
   const t = fr(q.texte)
   const gagnants = (q.classement ?? []).filter((l) => l.gain > 0 && l.id !== q.auteur).map((l) => trouver(e.joueurs, l.id)).filter((j) => !!j)
+  const votants = q.repondu.filter((id) => id !== q.auteur).length
+  const tous = votants > 1 && gagnants.length >= votants
   const taille = gagnants.length <= 5 ? 120 : gagnants.length <= 12 ? 96 : 66
   return (
     <div className="absolute -inset-x-[300px] inset-y-0 overflow-hidden text-white" style={{ background: '#8446B5' }}>
@@ -83,6 +86,7 @@ function Revelation({ e }: { e: Etat }) {
         </Entree>
       )}
       {pret && <Confettis n={150} cle={q.manche ?? 0} />}
+      {tous && <Chenille joueurs={gagnants} debut={e.debut} delai={SUSPENSE + 1800} />}
       {gagnants.length === 0 && <BouleDeNeige key={q.manche} debut={e.debut} delai={SUSPENSE + 1800} />}
     </div>
   )
@@ -166,6 +170,9 @@ export function Podium({ e, l: tous, fond = '#F3E3FF' }: { e: Etat; l: LigneScor
   const calme = useReducedMotion()
   const l = tous.slice(0, 3)
   if (!l.length || l[0].total === 0) return <div className="absolute inset-0 grid place-content-center justify-items-center gap-10"><Pepin humeur="dort" taille={420} /><h1 className="text-[110px] font-black">Zéro partout</h1></div>
+  // Le chocolat de consolation : à un seul dernier, et jamais à quelqu'un qui est sur le podium.
+  const bas = tous.length > 3 && tous[tous.length - 1].total < tous[tous.length - 2].total ? tous[tous.length - 1] : null
+  const dernier = bas && trouver(e.joueurs, bas.id)
   // Le troisième se dévoile d'abord, le vainqueur en dernier.
   const places = [{ r: 1, h: 350, c: '#C9D2DB', t: '#A9B4BF', d: 1.4 }, { r: 0, h: 430, c: '#FFC800', t: '#E5A800', d: 2.6 }, { r: 2, h: 285, c: '#E8A15C', t: '#C98342', d: 0.4 }]
   return (
@@ -188,6 +195,7 @@ export function Podium({ e, l: tous, fond = '#F3E3FF' }: { e: Etat; l: LigneScor
           )
         })}
       </div>
+      {dernier && <Chocolat j={dernier} debut={e.debut} />}
       <Tardif delai={3000}><Confettis n={240} /></Tardif>
     </div>
   )

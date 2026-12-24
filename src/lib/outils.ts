@@ -103,6 +103,9 @@ export const SUSPENSE = 5600
 /** « Qui est le plus » : le temps que les barres montent sur la télé avant de nommer l'élu. */
 export const SUSPENSE_ELU = 2800
 
+/** « Tu préfères » : le temps que toutes les boules de neige tombent sur la télé. */
+export const SUSPENSE_VOTES = 3400
+
 /** Le tambour avant le verdict du tribunal. */
 export const SUSPENSE_VERDICT = 2600
 

@@ -8,12 +8,16 @@ import { Avatar, AvatarVivant } from '../ui/Avatar'
 import { Congere, Entree, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { ReglesTv, Vignette } from '../ui/Regles'
+import { Cheminee } from './Fetes'
 import { SapinMenu } from './Sapin'
+import { useState } from 'react'
 
 /** Le menu de la soirée : le QR code, les invités, et les jeux. Sur l'écran de l'hôte, tout se clique. */
 export function Lobby({ e, choisir }: { e: Etat; choisir: (id: string) => void }) {
   const n = e.joueurs.length
   const hote = e.est_admin
+  // Ceux qui étaient déjà là quand le menu s'affiche ne repassent pas par la cheminée.
+  const [anciens] = useState(() => new Set(e.joueurs.map((j) => j.id)))
   // Les avatars rapetissent quand la salle se remplit, sans jamais déborder.
   const taille = n <= 6 ? 190 : n <= 10 ? 150 : n <= 15 ? 112 : n <= 18 ? 92 : 80
   const enCours = e.joueurs.filter((j) => j.avatar.e).length
@@ -46,11 +50,11 @@ export function Lobby({ e, choisir }: { e: Etat; choisir: (id: string) => void }
           <AnimatePresence>
             {e.joueurs.map((j) => (
               <motion.div key={j.id}
-                initial={{ opacity: 0, transform: 'translateY(60px) scale(0.7)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }} exit={{ opacity: 0, transform: 'scale(0.8)' }}
+                initial={anciens.has(j.id) ? { opacity: 0, transform: 'translateY(60px) scale(0.7)' } : { opacity: 0, transform: 'translateY(0px) scale(1)' }} animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }} exit={{ opacity: 0, transform: 'scale(0.8)' }}
                 transition={{ type: 'spring', duration: 0.6, bounce: 0.35 }}>
                 <button disabled={!hote} aria-label={`Fiche de ${j.prenom}`} onClick={() => choisir(j.id)} className="grid justify-items-center gap-2 disabled:cursor-default">
                   <span className="relative">
-                    <Avatar a={j.avatar} taille={taille} gris={j.absent} />
+                    <Cheminee taille={taille} joue={!anciens.has(j.id)}><Avatar a={j.avatar} taille={taille} gris={j.absent} /></Cheminee>
                     {j.avatar.e && <span data-pose className="pulse-doux absolute right-0 bottom-0 grid place-items-center rounded-full border-4 border-white bg-violet-f text-white" style={{ width: Math.max(38, taille * 0.32), height: Math.max(38, taille * 0.32) }}><PencilSimple size={Math.max(20, taille * 0.17)} weight="fill" /></span>}
                   </span>
                   <span className="leading-tight font-black" style={{ fontSize: Math.max(24, taille / 5) }}>{j.prenom}</span>

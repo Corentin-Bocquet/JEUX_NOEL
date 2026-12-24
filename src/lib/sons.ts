@@ -66,8 +66,8 @@ function effacer(d: number) {
 }
 const pret = () => (ctx && sortie && ctx.state === 'running' ? { c: ctx, s: sortie, t: ctx.currentTime + 0.01 } : null)
 
-type Effet = 'pop' | 'arrivee' | 'question' | 'swish' | 'clic' | 'cran' | 'tic' | 'tac' | 'compte' | 'gong' | 'gong-grave' | 'roulement' | 'revelation' | 'bravo' | 'applaudissements' | 'fanfare' | 'trombone' | 'mission' | 'defense' | 'boule' | 'papier' | 'neige' | 'grelots'
-const NOMS: Effet[] = ['clic', 'cran', 'pop', 'arrivee', 'question', 'swish', 'gong', 'tic', 'tac', 'compte', 'bravo', 'trombone', 'roulement', 'revelation', 'applaudissements', 'fanfare', 'defense', 'mission', 'gong-grave', 'boule', 'papier', 'neige', 'grelots']
+type Effet = 'pop' | 'arrivee' | 'question' | 'swish' | 'clic' | 'cran' | 'tic' | 'tac' | 'compte' | 'gong' | 'gong-grave' | 'roulement' | 'revelation' | 'bravo' | 'applaudissements' | 'fanfare' | 'trombone' | 'mission' | 'defense' | 'boule' | 'papier' | 'neige' | 'grelots' | 'marteau' | 'photo' | 'rideau' | 'flocon' | 'souffle' | 'pouf' | 'chenille' | 'corde' | 'chute'
+const NOMS: Effet[] = ['clic', 'cran', 'pop', 'arrivee', 'question', 'swish', 'gong', 'tic', 'tac', 'compte', 'bravo', 'trombone', 'roulement', 'revelation', 'applaudissements', 'fanfare', 'defense', 'mission', 'gong-grave', 'boule', 'papier', 'neige', 'grelots', 'marteau', 'photo', 'rideau', 'flocon', 'souffle', 'pouf', 'chenille', 'corde', 'chute']
 const effets = new Map<Effet, AudioBuffer>()
 async function chargerEffets(c: AudioContext) {
   await Promise.all(NOMS.map(async (n) => {
@@ -121,5 +121,16 @@ export const sons = {
   lancer: () => jouer('swish', { v: 0.7, vitesse: 0.7 }),
   neige: () => { effacer(0.8); jouer('neige') },
   grelots: () => { effacer(2.4); jouer('grelots', { v: 0.8 }) },
+  marteau: () => { effacer(1); jouer('marteau') },
+  photo: () => { effacer(0.8); jouer('photo') },
+  rideau: () => jouer('rideau', { v: 0.9 }),
+  applaudir: () => { effacer(2.5); jouer('applaudissements') },
+  flocon: () => jouer('flocon', { v: 0.55, vitesse: 0.85 + Math.random() * 0.35 }),
+  souffle: () => jouer('souffle', { v: 0.7 }),
+  pouf: () => jouer('pouf', { v: 0.6 }),
+  chenille: () => { effacer(3); jouer('chenille') },
+  corde: () => { effacer(1); jouer('corde') },
+  chute: () => { jouer('chute'); jouer('chute', { t: 0.13, v: 0.7, vitesse: 1.15 }) },
+  chocolat: () => jouer('arrivee', { v: 0.5, vitesse: 0.85 }),
   fanfare: () => { effacer(4); jouer('fanfare'); jouer('applaudissements', { t: 0.5 }) },
 }

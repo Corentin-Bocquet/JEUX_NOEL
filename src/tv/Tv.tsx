@@ -20,6 +20,8 @@ import { KillerTv, AnnonceKiller, useAnnonces } from './KillerTv'
 import { MimesTv } from './MimesTv'
 import { ReglageSon } from './ReglageSon'
 import { Sacre } from './Sacre'
+import { PhotoDeFamille } from './Fetes'
+import { photo, usePhoto } from '../lib/photo'
 import { Traineau } from './Scenettes'
 
 /** Scène fixe de 1920x1080 mise à l'échelle : même rendu quel que soit l'écran. La barre de l'hôte a sa propre place, dessous. */
@@ -183,6 +185,9 @@ export default function Tv() {
     if (jeu === 'lobby') setPassage(0)
     if (jeu) dernier.current = jeu
   }, [jeu])
+  const pose = usePhoto()
+  const etape = e?.etape
+  useEffect(() => () => photo(false), [etape])
   // Un petit son sous la souris de l'hôte, sur tous les boutons.
   useEffect(() => {
     const cible = (ev: Event) => (ev.target instanceof Element ? ev.target.closest('button:not(:disabled), a') : null)
@@ -233,6 +238,7 @@ export default function Tv() {
       </AnimatePresence>
       </div>
       {passage > 0 && !calme && <Traineau key={passage} fini={() => setPassage(0)} />}
+      <AnimatePresence>{pose && e.jeu === 'lobby' && <PhotoDeFamille key="photo" joueurs={e.joueurs} />}</AnimatePresence>
       <AnimatePresence>{annonce && <AnnonceKiller key={annonce.id} a={annonce} e={e} />}</AnimatePresence>
       {!enLigne && <div className="absolute top-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-rouge px-7 py-3 text-2xl font-black text-white"><WifiSlash weight="bold" /> Reconnexion</div>}
     </Scene>

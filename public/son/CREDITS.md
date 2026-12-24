@@ -10,7 +10,7 @@ Entry of the Gladiators (Julius Fučík), enregistrement CC0 : https://opengamea
 - Joseph Sardin, BigSoundBank.com : applaudissements, tambour, gongs, tic-tac, boule cassée.
 - Kenney.nl : boutons, jingles, compte à rebours.
 - kirbydx, freesound.org/s/175409 : trombone.
-- SFX Kit by Wyzowl (paquet npm @fastmotion/sfx) : papier, neige, grelots.
+- SFX Kit by Wyzowl (paquet npm @fastmotion/sfx) : papier, neige, grelots, marteau, photo, rideau, flocon, souffle, pouf, chenille, corde, chute.
 - OpenGameArt : Win sound effect, Well Done, Completion sound, Swishes.
 
 ## Chansons des gages

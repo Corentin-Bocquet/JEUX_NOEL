@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { ajuster, ajusterMots, trouver, mission } from '../lib/outils'
 import { sons } from '../lib/sons'
-import type { Annonce, Etat } from '../lib/types'
+import type { Annonce, AvatarT, Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Confettis, Congere, Entree, Neige } from '../ui/base'
 import { Boule, Viseur } from '../ui/Boule'
@@ -181,13 +181,37 @@ export function useAnnonces(e: Etat | null) {
     else {
       if (a.type === 'elimine') sons.mission()
       setTimeout(sons.elimination, 550)
-      setTimeout(sons.casse, 1650)
+      setTimeout(sons.corde, 1500)
+      setTimeout(sons.casse, 1880)
     }
     // S'il y a la queue, on accélère : la télé ne doit pas rester bloquée sur les annonces.
     const t = setTimeout(() => setA(null), a.type === 'victoire' ? 9000 : file.current.length ? 3500 : 6500)
     return () => clearTimeout(t)
   }, [a])
   return a
+}
+
+/** La branche du sapin d'où pend la boule. */
+const Branche = () => (
+  <svg data-dessin aria-hidden viewBox="0 0 2520 150" className="absolute inset-x-0 top-0 w-full">
+    {[['#E4FAFF', 10], ['#2D8314', 0], ['#46A302', -26]].map(([c, y]) => <path key={c} transform={`translate(0 ${y})`} d={`M0-30H2520V60${Array.from({ length: 21 }, (_, i) => `Q${2520 - i * 120 - 40} ${84} ${2520 - i * 120 - 60} ${i % 2 ? 128 : 108}Q${2520 - i * 120 - 80} 84 ${2520 - (i + 1) * 120} 60`).join('')}Z`} fill={c as string} />)}
+    {Array.from({ length: 12 }, (_, i) => <Ampoule key={i} x={130 + i * 206} y={62 + (i % 2) * 14} i={i} />)}
+  </svg>
+)
+
+/** La boule pend, se décroche, tombe dans la neige et se brise. */
+function Chute({ a }: { a: AvatarT }) {
+  const calme = useReducedMotion()
+  return (
+    <>
+      <span data-pose className="absolute top-[588px] left-1/2 -ml-[330px] block h-[44px] w-[660px] rounded-[50%] bg-white" />
+      {!calme && <motion.span className="absolute top-[70px] left-1/2 -ml-[3px] block h-[52px] w-[6px] rounded-full bg-[#FFE05C]" initial={{ opacity: 1, transform: 'rotate(0deg)' }} animate={{ transform: ['rotate(0deg)', 'rotate(-14deg)', 'rotate(10deg)', 'rotate(0deg)'] }} transition={{ delay: 1.52, duration: 0.7 }} style={{ transformOrigin: '50% 0' }} />}
+      <motion.div data-chute className="absolute top-[256px] left-1/2 -ml-[155px]" style={{ transformOrigin: '50% -10%' }} initial={{ transform: calme ? 'none' : 'translateY(-150px) rotate(0deg)' }}
+        animate={{ transform: calme ? 'none' : ['translateY(-150px) rotate(-5deg)', 'translateY(-150px) rotate(5deg)', 'translateY(-150px) rotate(-4deg)', 'translateY(-150px) rotate(0deg)', 'translateY(0px) rotate(0deg)'] }} transition={{ duration: 1.9, times: [0, 0.27, 0.54, 0.8, 1], ease: ['easeInOut', 'easeInOut', 'easeInOut', 'easeIn'] }}>
+        <Boule a={a} taille={310} cassee delai={1.9} />
+      </motion.div>
+    </>
+  )
 }
 
 export function AnnonceKiller({ a, e }: { a: Annonce; e: Etat }) {
@@ -198,19 +222,21 @@ export function AnnonceKiller({ a, e }: { a: Annonce; e: Etat }) {
     <motion.div className="absolute -inset-x-[300px] inset-y-0 z-40 grid place-items-center overflow-hidden" style={{ background: gagne ? '#FFC800' : '#C81E1E' }}
       initial={{ clipPath: 'circle(0% at 50% 50%)', opacity: 1 }} animate={{ clipPath: 'circle(75% at 50% 50%)' }} exit={{ opacity: 0 }} transition={{ duration: 0.55, ease: [0.77, 0, 0.175, 1] }}>
       <div className="rayons absolute size-[2600px]" style={{ background: 'repeating-conic-gradient(#ffffff1f 0 8deg, transparent 8deg 16deg)', animation: 'rayons 50s linear infinite' }} />
-      {j && (
+      {!gagne && <Branche />}
+      {j && !gagne && <Chute a={j.avatar} />}
+      {j && gagne && (
         <motion.div className="absolute top-0 left-1/2 -ml-[200px] grid w-[400px] justify-items-center" style={{ transformOrigin: '50% 0%' }}
           initial={{ transform: calme ? 'none' : 'translateY(-700px) rotate(14deg)' }} animate={{ transform: calme ? 'none' : ['translateY(-700px) rotate(14deg)', 'translateY(0px) rotate(-7deg)', 'translateY(0px) rotate(3deg)', 'translateY(0px) rotate(0deg)'] }} transition={{ duration: 1.25, delay: 0.25, times: [0, 0.45, 0.75, 1], ease: 'easeOut' }}>
           <span className="block h-[110px] w-[7px] bg-white/80" />
-          <span className="-mt-[4px]"><Boule a={j.avatar} taille={400} cassee={!gagne} delai={gagne ? undefined : 1.75} /></span>
+          <span className="-mt-[4px]"><Boule a={j.avatar} taille={400} /></span>
         </motion.div>
       )}
-      {!gagne && !calme && <motion.span className="absolute top-[156px] left-1/2 -ml-[280px]" style={{ marginTop: -80 }} initial={{ opacity: 0, transform: 'scale(2.6) rotate(-90deg)' }} animate={{ opacity: [0, 1, 1, 0], transform: ['scale(2.6) rotate(-90deg)', 'scale(1) rotate(0deg)', 'scale(0.94) rotate(0deg)', 'scale(1.3) rotate(0deg)'] }} transition={{ delay: 0.9, duration: 1.05, times: [0, 0.55, 0.8, 1], ease: [0.23, 1, 0.32, 1] }} data-pose><Viseur taille={560} /></motion.span>}
-      {!gagne && !calme && <motion.span className="absolute inset-0 bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0.85, 0] }} transition={{ delay: 1.72, duration: 0.35 }} data-dessin />}
+      {!gagne && !calme && <motion.span className="absolute top-[71px] left-1/2 -ml-[230px]" initial={{ opacity: 0, transform: 'scale(2.6) rotate(-90deg)' }} animate={{ opacity: [0, 1, 1, 0], transform: ['scale(2.6) rotate(-90deg)', 'scale(1) rotate(0deg)', 'scale(0.94) rotate(0deg)', 'scale(1.3) rotate(0deg)'] }} transition={{ delay: 0.75, duration: 0.95, times: [0, 0.55, 0.8, 1], ease: [0.23, 1, 0.32, 1] }} data-pose><Viseur taille={460} /></motion.span>}
+      {!gagne && !calme && <motion.span className="absolute inset-0 bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0.85, 0] }} transition={{ delay: 1.86, duration: 0.35 }} data-dessin />}
       <div className="absolute inset-x-0 top-[650px] grid justify-items-center gap-9">
         <h1 className="text-center leading-none font-black" style={{ color: gagne ? '#3C3C3C' : '#fff', fontSize: ajuster(j?.prenom, 1500, 160) }}>{j?.prenom}</h1>
         <motion.span className="flex items-center gap-5 rounded-3xl bg-white px-12 py-5 text-[60px] leading-none font-black" style={{ color: gagne ? '#3C3C3C' : '#C81E1E', boxShadow: `0 10px 0 ${gagne ? '#E5A800' : '#8E1111'}` }}
-          initial={{ opacity: 0, transform: calme ? 'none' : 'scale(1.9) rotate(-9deg)' }} animate={{ opacity: 1, transform: `scale(1) rotate(${gagne ? 0 : -2}deg)` }} transition={{ delay: gagne ? 0.9 : 2.1, duration: 0.28, ease: [0.23, 1, 0.32, 1] }}>
+          initial={{ opacity: 0, transform: calme ? 'none' : 'scale(1.9) rotate(-9deg)' }} animate={{ opacity: 1, transform: `scale(1) rotate(${gagne ? 0 : -2}deg)` }} transition={{ delay: gagne ? 0.9 : 2.3, duration: 0.28, ease: [0.23, 1, 0.32, 1] }}>
           {gagne ? 'Dernier en jeu' : <><Skull weight="fill" />{a.type === 'elimine' ? 'Éliminé' : 'Hors jeu'}</>}
         </motion.span>
         {!gagne && <span className="mt-1 text-[46px] leading-none font-black text-white tabular-nums">{a.restants} en jeu</span>}

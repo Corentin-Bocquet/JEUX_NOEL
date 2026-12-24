@@ -7,7 +7,8 @@ import { sons } from '../lib/sons'
 import type { Etat, Joueur } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Confettis, Entree } from '../ui/base'
-import { Sueur } from './Scenettes'
+import { Bougie, MarteauGeant } from './Fetes'
+import { frais, Sueur } from './Scenettes'
 
 const BOIS = { clair: '#D9924A', moyen: '#B8712E', sombre: '#8F5420' }
 
@@ -17,12 +18,15 @@ export function Tribunal({ e }: { e: Etat }) {
   const p = s.proces
   const j = trouver(e.joueurs, s.auteur)
   const connu = useApres(e.debut, SUSPENSE_VERDICT) && e.phase === 'verdict'
+  // L'écran ne tremble que si le marteau vient vraiment de tomber.
+  const coup = connu && frais(e.debut, SUSPENSE_VERDICT + 900)
   const t = fr(s.texte)
   if (!j || !p) return null
   const fond = connu ? (p.coupable ? '#A81F1F' : '#377F02') : '#5F2E86'
   return (
     <div className="absolute -inset-x-[300px] inset-y-0 overflow-hidden text-white transition-colors duration-500" style={{ background: fond }}>
       <Colonnes />
+      <div className={`absolute inset-0 ${coup ? 'secousse' : ''}`}>
       <div className="absolute bottom-0 left-[420px] w-[760px]">
         <Accuse j={j} tampon={connu ? !!p.coupable : null} fin={e.phase === 'barre' ? e.fin : null} />
       </div>
@@ -33,6 +37,8 @@ export function Tribunal({ e }: { e: Etat }) {
         </Entree>
         {e.phase === 'barre' ? <Horloge key={e.etape} e={e} /> : e.phase === 'jury' ? <Jury e={e} /> : connu ? <Peine e={e} /> : <h1 className="py-20 text-center text-[92px] leading-none font-black whitespace-nowrap">Le verdict...</h1>}
       </div>
+      </div>
+      {e.phase === 'verdict' && <MarteauGeant debut={e.debut} coup={SUSPENSE_VERDICT} />}
       {e.phase === 'barre' && <Objection e={e} l={p.objections} />}
       {connu && !p.coupable && <Confettis n={150} cle={s.manche ?? 0} />}
       {e.phase === 'verdict' && <Marteau connu={connu} coupable={!!p.coupable} />}
@@ -89,8 +95,8 @@ export function Horloge({ e }: { e: Etat }) {
   }, [s])
   return (
     <Entree i={4} className="grid gap-7 rounded-[40px] bg-white px-10 py-9 text-center" style={{ boxShadow: '0 12px 0 #0000002e' }}>
-      {s === 0 ? <span className="py-[30px] text-[84px] leading-none font-black text-rouge-t">Temps écoulé</span>
-        : <span className={`text-[144px] leading-none font-black tabular-nums ${s <= 10 ? 'pulse-doux text-rouge-t' : 'text-encre'}`}>{minutes(s)}</span>}
+      {s === 0 ? <span className="flex items-center justify-center gap-8"><Bougie s={0} /><span className="py-[30px] text-[76px] leading-none font-black whitespace-nowrap text-rouge-t">Temps écoulé</span></span>
+        : <span className="flex items-center justify-center gap-10">{s <= 5 && <Bougie s={s} />}<span className={`text-[144px] leading-none font-black tabular-nums ${s <= 10 ? 'pulse-doux text-rouge-t' : 'text-encre'}`}>{minutes(s)}</span></span>}
       <BarreTemps fin={e.fin} duree={duree} hauteur={44} />
     </Entree>
   )
@@ -200,7 +206,7 @@ function Chanson({ nom }: { nom: string }) {
 function Marteau({ connu, coupable }: { connu: boolean; coupable: boolean }) {
   const avant = useRef(connu)
   useEffect(() => {
-    if (connu && !avant.current) (coupable ? sons.rate : sons.fanfare)()
+    if (connu && !avant.current) { sons.marteau(); (coupable ? sons.rate : sons.fanfare)() }
     avant.current = connu
   }, [connu, coupable])
   return null

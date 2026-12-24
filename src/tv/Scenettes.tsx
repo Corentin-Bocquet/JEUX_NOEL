@@ -4,11 +4,11 @@ import { heure } from '../lib/etat'
 import { sons } from '../lib/sons'
 import { Pepin } from '../ui/Pepin'
 
-const SORTIE = [0.23, 1, 0.32, 1] as const
-const GLISSE = [0.77, 0, 0.175, 1] as const
+export const SORTIE = [0.23, 1, 0.32, 1] as const
+export const GLISSE = [0.77, 0, 0.175, 1] as const
 
 /** Vrai si la scène vient de commencer : une télé rechargée ne rejoue pas l'animation. */
-const frais = (debut: number | null, ms: number) => !!debut && heure() - debut < ms
+export const frais = (debut: number | null, ms: number) => !!debut && heure() - debut < ms
 
 /** Le secret arrive sous pli cacheté : le sceau saute, le rabat s'ouvre, la lettre sort. */
 export function Enveloppe({ debut }: { debut: number | null }) {
@@ -83,7 +83,7 @@ export function BouleDeNeige({ debut, delai }: { debut: number | null; delai: nu
 }
 const ECLAT = 'M300 70c28 0 34-44 66-34 30 10 6 52 34 66 32 16 62-30 88-6 26 26-28 50-18 82 10 30 74 14 76 50 2 34-62 24-70 56-8 34 48 54 26 84-24 30-60-18-92 2-26 16 2 66-32 78-34 10-36-44-70-44s-32 62-66 54c-36-10-4-64-32-84-28-18-62 32-90 4-26-30 32-50 24-84-8-32-76-20-74-56 4-36 66-14 78-46 12-30-46-58-18-84 28-24 56 28 86 10 26-16 4-62 34-70 32-6 24 38 50 22z'
 
-const Renne = ({ x, nez }: { x: number; nez?: boolean }) => (
+export const Renne = ({ x, nez }: { x: number; nez?: boolean }) => (
   <g transform={`translate(${x} 0)`}>
     <g stroke="#6E4520" strokeWidth="13" strokeLinecap="round" fill="none"><path className="patte" d="M52 168l-28 46" /><path className="patte patte-b" d="M136 168l32 42" /></g>
     <g stroke="#8A5A2B" strokeWidth="13" strokeLinecap="round" fill="none"><path className="patte patte-b" d="M66 170l-6 50" /><path className="patte" d="M124 170l8 50" /></g>

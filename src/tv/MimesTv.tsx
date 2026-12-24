@@ -1,4 +1,6 @@
 import { Check, DeviceMobile, X } from '@phosphor-icons/react'
+import { useReducedMotion } from 'motion/react'
+import { useState } from 'react'
 import { agir } from '../admin/agir'
 import { ajuster, EQUIPES, tailleCommune, trouver } from '../lib/outils'
 import type { Etat } from '../lib/types'
@@ -7,10 +9,17 @@ import { BarreTemps, Confettis, Congere, Entree } from '../ui/base'
 import { Genre } from '../ui/Genre'
 import { Pepin } from '../ui/Pepin'
 import { Chiffre } from './Croustille'
+import { Bougie, Corde, Rideau } from './Fetes'
 import { Roue } from './Roue'
+import { frais } from './Scenettes'
 
 export function MimesTv({ e }: { e: Etat }) {
   const m = e.mimes!
+  const calme = useReducedMotion()
+  // Le rideau ne tombe que quand le verdict arrive sous nos yeux, pas sur une télé rechargée.
+  const [vu, setVu] = useState(e.phase === 'resultat' && !frais(e.debut, 1500) ? m.trouve : null)
+  const [rideau, setRideau] = useState(0)
+  if (e.phase === 'resultat' && vu !== m.trouve) { setVu(m.trouve); setRideau(m.trouve && !calme ? rideau + 1 : 0) }
   const eq = m.equipe ? EQUIPES[m.equipe - 1] : null
   const j = trouver(e.joueurs, m.mimeur)
 
@@ -40,6 +49,7 @@ export function MimesTv({ e }: { e: Etat }) {
         })}
         {!fin && <span className="combo absolute bottom-20 left-1/2 -translate-x-1/2 text-[190px] leading-none">VS</span>}
         {fin && a === b && <span className="combo absolute bottom-10 left-1/2 -translate-x-1/2 text-[120px] leading-none whitespace-nowrap">Égalité</span>}
+        {fin && a === b && a > 0 && <Corde debut={e.debut} delai={1300} />}
         {fin && <Confettis n={220} />}
       </div>
     )
@@ -55,6 +65,19 @@ export function MimesTv({ e }: { e: Etat }) {
       {EQUIPES.map((q, i) => <span key={q.nom} className="rounded-2xl px-7 py-3 text-[40px] leading-none font-black text-white tabular-nums" style={{ background: q.couleur, boxShadow: `0 6px 0 ${q.tranche}` }}>{q.nom.replace('Les ', '')} {m.scores[i]}</span>)}
     </div>
   )
+  if (e.phase === 'resultat' && m.trouve) return (
+    <div className="absolute inset-0" style={{ background: eq?.clair }}>
+      <Rideau key={rideau} joue={rideau > 0}>
+        <div className="absolute inset-x-14 top-12 flex justify-end">{score}</div>
+        <div className="absolute inset-x-0 top-[150px] bottom-0 grid place-content-center justify-items-center gap-9">
+          {j ? <span data-pose className="salue block rounded-full border-[12px] border-white" style={{ animationDelay: '1.5s' }}><Avatar a={j.avatar} taille={320} /></span> : <Pepin humeur="fete" taille={300} />}
+          <h1 className="max-w-[1500px] text-center text-[120px] leading-[1.02] font-black">{m.mot}</h1>
+          {eq && <span className="rounded-3xl px-12 py-4 text-[54px] leading-tight font-black text-white" data-verdict style={{ background: eq.couleur }}>{`Un point pour ${eq.nom.replace('Les', 'les')}`}</span>}
+        </div>
+        <Confettis n={120} cle={m.tour ?? 0} />
+      </Rideau>
+    </div>
+  )
   return (
     <div className="absolute inset-0" style={{ background: eq?.clair }}>
       <div className="absolute inset-x-14 top-12 flex items-center justify-between gap-10">
@@ -64,7 +87,7 @@ export function MimesTv({ e }: { e: Etat }) {
       <div className="absolute inset-x-0 top-[150px] bottom-0 grid place-content-center justify-items-center gap-8">
         {attend ? (
           <Entree className="grid justify-items-center gap-10">
-            <span className="rounded-3xl bg-rouge-t px-12 py-4 text-[54px] leading-tight font-black text-white">Temps écoulé</span>
+            <span className="flex items-center gap-10"><Bougie s={0} taille={76} /><span className="rounded-3xl bg-rouge-t px-12 py-4 text-[54px] leading-tight font-black text-white">Temps écoulé</span></span>
             {j && <Avatar a={j.avatar} taille={270} />}
             <h1 className="text-[130px] leading-none font-black">Alors, trouvé ?</h1>
             {e.est_admin && (
@@ -76,10 +99,9 @@ export function MimesTv({ e }: { e: Etat }) {
           </Entree>
         ) : e.phase === 'resultat' ? (
           <>
-            <Pepin humeur={m.trouve ? 'fete' : 'surpris'} taille={300} />
+            <Pepin humeur="surpris" taille={300} />
             <h1 className="max-w-[1600px] text-center text-[130px] leading-[1.02] font-black">{m.mot}</h1>
-            {eq && <span className="rounded-3xl px-12 py-4 text-[54px] leading-tight font-black text-white" data-verdict style={{ background: m.trouve ? eq.couleur : '#C81E1E' }}>{m.trouve ? `Un point pour ${eq.nom.replace('Les', 'les')}` : 'Pas trouvé'}</span>}
-            {m.trouve && <Confettis n={120} cle={m.tour ?? 0} />}
+            {eq && <span className="rounded-3xl px-12 py-4 text-[54px] leading-tight font-black text-white" data-verdict style={{ background: '#C81E1E' }}>Pas trouvé</span>}
           </>
         ) : (
           <>

@@ -1,7 +1,7 @@
 import { CheckCircle, Fire, Gavel, HandPalm, Microphone, Play as IconePlay, Prohibit, Television, XCircle } from '@phosphor-icons/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { appeler } from '../lib/etat'
-import { ajusterMots, COTES, elus, EQUIPES, JEUX, minutes, SUSPENSE, SUSPENSE_ELU, SUSPENSE_VERDICT, trouver, useApres, useReste, fr } from '../lib/outils'
+import { ajusterMots, COTES, elus, EQUIPES, JEUX, minutes, SUSPENSE, SUSPENSE_ELU, SUSPENSE_VOTES, SUSPENSE_VERDICT, trouver, useApres, useReste, fr } from '../lib/outils'
 import type { Etat, Jeu as NomJeu, Joueur, Moi } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Bouton, Entree, Info, Neige } from '../ui/base'
@@ -79,6 +79,7 @@ function Croustille({ e, moi }: P) {
   const c = e.croustille!
   const q = c.question
   const nomme = useApres(e.debut, SUSPENSE_ELU + 500)
+  const compte = useApres(e.debut, SUSPENSE_VOTES)
   const { choix, choisir, erreur } = useChoix(c.manche, moi.vote, (x) => appeler('jn_voter', { p_manche: c.manche, p_choix: x }))
 
   if (!q) return <Calme humeur="malin"><Titre>{JEUX.croustille.nom}</Titre></Calme>
@@ -113,6 +114,8 @@ function Croustille({ e, moi }: P) {
   }
 
   if (q.type === 'capable' && e.phase === 'revelation') return <Elu e={e} moi={moi} nomme={nomme} />
+
+  if (e.phase === 'revelation' && !compte) return <Calme humeur="surpris"><Titre>Regarde la télé</Titre></Calme>
 
   const rang = c.defenses.findIndex((d) => d.joueur === moi.id)
   const mienne = c.defenses[rang]
