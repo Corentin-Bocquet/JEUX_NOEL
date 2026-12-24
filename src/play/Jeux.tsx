@@ -1,7 +1,7 @@
-import { CheckCircle, Fire, HandPalm, Microphone, Play as IconePlay, Prohibit, Television, XCircle } from '@phosphor-icons/react'
+import { CheckCircle, Fire, Gavel, HandPalm, Microphone, Play as IconePlay, Prohibit, Television, XCircle } from '@phosphor-icons/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { appeler } from '../lib/etat'
-import { ajusterMots, COTES, elus, EQUIPES, JEUX, SUSPENSE, SUSPENSE_ELU, trouver, useApres, useReste, fr } from '../lib/outils'
+import { ajusterMots, COTES, elus, EQUIPES, JEUX, minutes, SUSPENSE, SUSPENSE_ELU, SUSPENSE_VERDICT, trouver, useApres, useReste, fr } from '../lib/outils'
 import type { Etat, Jeu as NomJeu, Joueur, Moi } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Bouton, Entree, Info, Neige } from '../ui/base'
@@ -201,8 +201,65 @@ function Quiz({ e, moi }: P) {
       </div>
     )
   }
+  if (s.proces) return <Proces e={e} moi={moi} />
   const l = s.classement ?? []
   return e.phase === 'podium' ? <Fin e={e} moi={moi} l={l} /> : <Rang e={e} moi={moi} l={l} />
+}
+
+/** À la barre : l'accusé voit son temps, les autres ont une objection chacun, puis tout le monde juge. */
+function Proces({ e, moi }: P) {
+  const s = e.secrets!
+  const p = s.proces!
+  const accuse = trouver(e.joueurs, s.auteur)
+  const r = useReste(e.fin)
+  const connu = useApres(e.debut, SUSPENSE_VERDICT + 400)
+  const { choix, choisir, erreur } = useChoix(s.manche, moi.jugement ?? null, (x) => appeler('jn_juger', { p_manche: s.manche, p_choix: x }))
+  const [envoyee, setEnvoyee] = useState(false)
+  const moiMeme = s.auteur === moi.id
+  const objecter = async () => { setEnvoyee(true); navigator.vibrate?.(40); if (!(await appeler('jn_juger', { p_manche: s.manche, p_choix: 'objection' })).ok) setEnvoyee(false) }
+
+  if (e.phase === 'barre' && moiMeme) return (
+    <div className="absolute inset-0 grid content-center justify-items-center gap-6 px-5 text-center text-white" style={{ background: r === 0 ? '#C81E1E' : '#8446B5' }}>
+      <Microphone size={70} weight="fill" className="pulse-doux" />
+      <h1 className="text-5xl leading-tight font-black">À toi la barre</h1>
+      <span className="text-[110px] leading-none font-black tabular-nums">{minutes(r)}</span>
+    </div>
+  )
+  if (e.phase === 'barre') {
+    const faite = envoyee || p.objections.includes(moi.id)
+    return (
+      <div className="absolute inset-0 grid content-center justify-items-center gap-9 px-6 text-center">
+        {accuse && <span className="flex items-center gap-4 text-3xl font-black"><Avatar a={accuse.avatar} taille={72} />{accuse.prenom}</span>}
+        <button disabled={faite} onClick={objecter} className="relief grid size-[250px] place-content-center justify-items-center gap-3 rounded-full bg-rouge-t text-white disabled:opacity-45" style={{ ['--tranche' as string]: '#8E1212', ['--prof' as string]: '12px' }}>
+          <Gavel size={84} weight="fill" />
+          <span className="text-[34px] leading-none font-black">{faite ? 'C\'est dit' : fr('Objection !')}</span>
+        </button>
+      </div>
+    )
+  }
+  if (e.phase === 'jury') {
+    if (moiMeme) return <Calme humeur="surpris" neige={false}><Titre>Le jury délibère</Titre></Calme>
+    return (
+      <div className="flex flex-1 flex-col gap-4 p-4">
+        <Chrono e={e} duree={20} />
+        <h1 className="text-center text-3xl leading-tight font-black">{accuse?.prenom}</h1>
+        <Erreur t={erreur} />
+        {([['coupable', 'Coupable', '#C81E1E', '#8E1212', Gavel], ['gracie', 'Gracié', '#377F02', '#285C01', HandPalm]] as const).map(([c, nom, fond, tranche, I]) => (
+          <button key={c} aria-pressed={choix === c} onClick={() => choisir(c)} className={`relief grid min-h-[130px] flex-1 place-content-center justify-items-center gap-3 rounded-[32px] text-white transition-opacity ${choix && choix !== c ? 'opacity-40' : ''}`} style={{ background: fond, ['--tranche' as string]: tranche, ['--prof' as string]: '8px' }}>
+            <I size={70} weight="fill" /><span className="text-4xl leading-none font-black">{nom}</span>
+          </button>
+        ))}
+      </div>
+    )
+  }
+  if (!connu) return <Calme humeur="surpris" neige={false}><Titre>Regarde la télé</Titre></Calme>
+  return (
+    <div className="absolute inset-0 grid content-center justify-items-center gap-6 px-6 text-center" style={{ background: p.coupable ? '#FFDFE0' : '#D7FFB8', color: p.coupable ? '#A81414' : '#2F6B02' }}>
+      {accuse && <Avatar a={accuse.avatar} taille={130} />}
+      <h1 className="text-5xl font-black">{p.coupable ? 'Coupable' : 'Gracié'}</h1>
+      {p.peine && <span className="rounded-2xl bg-white px-6 py-4 text-2xl leading-tight font-black">{fr(p.peine)}</span>}
+    </div>
+  )
 }
 
 /* ---------- Mimes ---------- */

@@ -1,6 +1,6 @@
-import { ArrowCounterClockwise, CaretRight, Check, Crosshair, Eye, HouseLine, Plus, Shuffle, Skull, Trophy, X } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, CaretRight, Check, Crosshair, Eye, Gavel, HouseLine, Plus, Shuffle, Skull, Trophy, X } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
-import { ajusterMots, EQUIPES, JEUX, trouver, useReste, fr, mission, longueurs } from '../lib/outils'
+import { ajusterMots, EQUIPES, JEUX, trouver, useReste, fr, mission, longueurs, TEMPS_BARRE } from '../lib/outils'
 import type { Etat, Jeu, VueAdmin } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Bouton, Feuille, Info, Plaque, type Ton } from '../ui/base'
@@ -133,11 +133,18 @@ function Quiz({ e }: { e: Etat }) {
       {s.texte && e.phase !== 'accueil' && e.phase !== 'podium' && <div className="rounded-2xl bg-violet-c p-4 text-lg leading-tight font-black">{fr(s.texte)}</div>}
       {e.phase === 'accueil' && <div className="flex justify-center"><Plaque clair="#F3E3FF" couleur="#8A3FC4" className="text-lg!">{jouables} secret{jouables > 1 ? 's' : ''}</Plaque></div>}
       {e.phase === 'reponse' && <div className="flex items-center justify-between"><span className="text-4xl font-black tabular-nums">{s.repondu.length}<span className="text-2xl text-gris"> / {presents.length}</span></span><Temps e={e} /></div>}
-      {auteur && e.phase === 'resultat' && <div className="flex items-center gap-3"><Avatar a={auteur.avatar} taille={64} /><span className="text-2xl font-black">{auteur.prenom}</span></div>}
+      {auteur && ['resultat', 'barre', 'jury', 'verdict'].includes(e.phase) && <div className="flex items-center gap-3"><Avatar a={auteur.avatar} taille={64} /><span className="min-w-0 flex-1 text-2xl font-black">{auteur.prenom}</span>{(e.phase === 'barre' || e.phase === 'jury') && <Temps e={e} />}</div>}
       {e.phase === 'accueil' && <Suite e={e} nom="Premier secret" ton="violet" />}
       {e.phase === 'secret' && <Suite e={e} nom="Ouvrir les réponses" ton="violet" />}
       {e.phase === 'reponse' && <Suite e={e} nom="Révéler" ton="bleu" />}
-      {e.phase === 'resultat' && <Suite e={e} nom="Classement" />}
+      {e.phase === 'resultat' && auteur && !auteur.absent && <>
+        <div role="group" aria-label="Temps à la barre" className="grid grid-cols-4 gap-2">{TEMPS_BARRE.map(([n, nom]) => <Bouton key={n} petit className="px-1! text-base! whitespace-nowrap normal-case!" ton={e.durees.barre === n ? 'vert' : 'blanc'} aria-pressed={e.durees.barre === n} onClick={() => agir('barre.duree', { secondes: n })}>{nom}</Bouton>)}</div>
+        <Bouton ton="violet" onClick={() => agir('barre.ouvrir', { etape: e.etape })}><Gavel weight="fill" />À la barre</Bouton>
+      </>}
+      {e.phase === 'barre' && <Suite e={e} nom="Au jury" />}
+      {e.phase === 'jury' && <Suite e={e} nom="Verdict" ton="bleu" />}
+      {(e.phase === 'resultat' || e.phase === 'verdict') && <Suite e={e} nom="Classement" />}
+      {(e.phase === 'barre' || e.phase === 'jury') && <Bouton ton="blanc" onClick={() => agir('barre.passer', { etape: e.etape })}>Passer</Bouton>}
       {e.phase === 'classement' && <Suite e={e} nom={s.restants > 0 ? 'Secret suivant' : 'Podium'} />}
       {e.phase === 'podium' && <Suite e={e} nom="Retour au lobby" />}
       {(e.phase === 'classement' || e.phase === 'resultat') && s.restants > 0 && <Bouton ton="blanc" onClick={() => agir('quiz.podium', { etape: e.etape })}><Trophy weight="bold" />Finir maintenant</Bouton>}

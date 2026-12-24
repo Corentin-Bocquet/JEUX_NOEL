@@ -100,6 +100,9 @@ export const sons = {
   tic: (haut = true) => jouer(haut ? 'tic' : 'tac', { v: 0.7 }),
   /** Le tambour roule pendant `d` secondes et finit sur son coup. */
   roulement: (d = 1.2) => { effacer(d); jouer('roulement', { de: Math.max(0, COUP - d), t: Math.max(0, d - COUP) }) },
+  /** Trois coups de marteau : l'audience est ouverte. */
+  audience: () => { effacer(1.6); for (const t of [0, 0.38, 0.76]) jouer('roulement', { de: COUP, t }) },
+  objection: () => { effacer(1.2); jouer('roulement', { de: COUP }); jouer('compte', { v: 0.8, t: 0.05 }) },
   mission: () => { effacer(3); jouer('mission') },
   cran: () => jouer('cran', { v: 0.4 }),
   rate: () => { effacer(3); jouer('trombone', { v: 0.9 }) },

@@ -16,7 +16,7 @@ const id = (i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`
 const av = (i) => ({ f: i % 10, p: i % 6, c: i % 9, k: (i * 3) % 8, y: i % 8, a: (i * 2 + 1) % 15, h: i % 6 })
 const salle = (n, longs) => Array.from({ length: n }, (_, i) => ({ id: id(i), prenom: (longs ? LONGS : COURTS)[i], avatar: av(i), absent: false }))
 
-const base = (J) => ({ ok: true, v: 1, jeu: 'lobby', phase: 'accueil', debut: Date.now(), fin: null, durees: { vote: 30, defense: 30, reponse: 30, mime: 45 }, ordre: ['quiz', 'croustille', 'secrets', 'killer', 'mimes'], joueurs: J, croustille: null, secrets: null, quiz: null, killer: null, mimes: null, est_admin: true, moi: null, admin: null })
+const base = (J) => ({ ok: true, v: 1, jeu: 'lobby', phase: 'accueil', debut: Date.now(), fin: null, durees: { vote: 30, defense: 30, reponse: 30, mime: 45, barre: 60 }, ordre: ['quiz', 'croustille', 'secrets', 'killer', 'mimes'], joueurs: J, croustille: null, secrets: null, quiz: null, killer: null, mimes: null, est_admin: true, moi: null, admin: null })
 const scores = (J) => J.map((j, i) => ({ id: j.id, total: 14500 - i * 517, gain: i % 3 ? 900 - i * 13 : 0, serie: i % 4 === 1 ? 3 : 0 })).sort((a, b) => b.total - a.total)
 const pref = { id: 'Q', type: 'prefere', texte: 'Tu préfères', a: 'Avoir une bande-son de sitcom (rires enregistrés) qui se déclenche à chacune de tes chutes', b: 'Avoir un commentaire sportif en direct dans ta tête' }
 const cap = { id: 'Q', type: 'capable', texte: 'Qui est le plus susceptible de dire « il ne fallait pas » en pensant qu\'il ne fallait vraiment pas ?', a: null, b: null }
@@ -74,6 +74,11 @@ const ECRANS = (J) => ({
   'secrets-arret': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: { [J[1].id]: 4 }, classement: scores(J) }), _pause: 5150 },
   'secrets-personne': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: {}, classement: scores(J).map((l) => ({ ...l, gain: 0 })) }), _pause: 8200 },
   'secrets-resultat': { jeu: 'secrets', phase: 'resultat', secrets: sec(J, { auteur: J[1].id, repartition: { [J[1].id]: 4 }, classement: scores(J) }), _moi: { reponse: { choix: J[1].id, juste: true, points: 940 } }, _pause: 8200 },
+  'secrets-barre': f({ jeu: 'secrets', phase: 'barre', secrets: sec(J, { auteur: J[1].id, proces: { objections: [], votants: [] } }) }, 95),
+  'secrets-barre-moi': f({ jeu: 'secrets', phase: 'barre', secrets: sec(J, { auteur: J[0].id, texte: 'Je triche au Scrabble', proces: { objections: [], votants: [] } }) }, 0.4),
+  'secrets-jury': f({ jeu: 'secrets', phase: 'jury', secrets: sec(J, { auteur: J[1].id, proces: { objections: [], votants: J.slice(2, 6).map((j) => j.id) } }) }, 15),
+  'secrets-coupable': { jeu: 'secrets', phase: 'verdict', secrets: sec(J, { auteur: J[1].id, proces: { objections: [], votants: [], coupable: true, contre: 11, pour: 4, peine: 'Dire « ho ho ho » avant chaque phrase pendant 5 minutes' } }), _pause: 4300 },
+  'secrets-gracie': { jeu: 'secrets', phase: 'verdict', secrets: sec(J, { auteur: J[1].id, proces: { objections: [], votants: [], coupable: false, contre: 4, pour: 4, peine: null } }), _pause: 4300 },
   'secrets-classement': { jeu: 'secrets', phase: 'classement', secrets: sec(J, { classement: scores(J) }) },
   'secrets-podium': { jeu: 'secrets', phase: 'podium', secrets: sec(J, { manche: null, classement: scores(J) }), _pause: 5200 },
   'mimes-regles': { jeu: 'mimes', mimes: mi(J, { tour: null, mimeur: null, equipe: null, equipes: [] }), _pause: 3400 },

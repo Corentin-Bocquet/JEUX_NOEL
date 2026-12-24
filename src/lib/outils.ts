@@ -29,7 +29,7 @@ export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tr
     tranche: '#8446B5',
     etapes: ['Un secret s\'affiche', 'Vote : à qui est-il ?', 'La télé révèle qui c\'était'],
     regles:
-      'Tu votes parmi tous les joueurs. Bien trouvé : de 500 à 1000 points selon ta rapidité, avec un bonus quand tu enchaînes. L\'auteur vote aussi pour ne pas se trahir, mais ne marque rien.',
+      'Tu votes parmi tous les joueurs. Bien trouvé : de 500 à 1000 points selon ta rapidité, avec un bonus quand tu enchaînes. L\'auteur vote aussi pour ne pas se trahir, mais ne marque rien. Ensuite, il passe à la barre pour s\'expliquer. Chacun a droit à une objection, puis le jury vote : coupable, avec une petite peine, ou gracié. Le procès ne change pas les points.',
   },
   killer: {
     nom: 'Le Killer',
@@ -102,6 +102,13 @@ export const SUSPENSE = 5600
 
 /** « Qui est le plus » : le temps que les barres montent sur la télé avant de nommer l'élu. */
 export const SUSPENSE_ELU = 2800
+
+/** Le tambour avant le verdict du tribunal. */
+export const SUSPENSE_VERDICT = 2600
+
+/** Le temps de parole à la barre, au choix de l'hôte. */
+export const TEMPS_BARRE = [[30, '30 s'], [60, '1 min'], [120, '2 min'], [180, '3 min']] as const
+export const minutes = (s: number) => (s < 60 ? `${s}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)
 
 /** Les plus désignés, tous ex aequo compris. */
 export const elus = (r: VueCroustille['resultat']) => {

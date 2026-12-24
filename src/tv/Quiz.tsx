@@ -9,6 +9,7 @@ import { BarreTemps, Confettis, Entree } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { Chiffre, Presence } from './Croustille'
 import { D, Disque, PLEIN, useRoue } from './Roue'
+import { Tribunal } from './Tribunal'
 import { EnTete } from './Tv'
 
 export function Quiz({ e }: { e: Etat }) {
@@ -16,6 +17,7 @@ export function Quiz({ e }: { e: Etat }) {
   if (e.phase === 'classement') return <Classement e={e} l={l} />
   if (e.phase === 'podium') return <Podium e={e} l={l} />
   if (e.phase === 'resultat') return <Revelation e={e} />
+  if (['barre', 'jury', 'verdict'].includes(e.phase)) return <Tribunal e={e} />
   return <Question e={e} />
 }
 

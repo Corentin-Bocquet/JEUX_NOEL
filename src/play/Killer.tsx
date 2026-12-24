@@ -96,7 +96,7 @@ export function CarteKiller({ e, moi }: P) {
 export function DemandeRecue({ e, moi }: P) {
   const d = e.killer?.statut === 'en_cours' ? moi.killer?.recue : null
   // Jamais par-dessus un chrono : la demande attend la fin du vote ou de la défense.
-  const occupe = !!e.fin && ['vote', 'reponse', 'defense', 'mime'].includes(e.phase)
+  const occupe = !!e.fin && ['vote', 'reponse', 'defense', 'mime', 'barre', 'jury'].includes(e.phase)
   const chasseur = trouver(e.joueurs, d?.chasseur)
   const [att, setAtt] = useState(false)
   useEffect(() => setAtt(false), [d?.id])

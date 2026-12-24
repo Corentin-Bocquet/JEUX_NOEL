@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { appeler, demarrer, useMagasin } from '../lib/etat'
-import { adressePlay, JEUX, SUSPENSE_ELU, useEveil } from '../lib/outils'
+import { adressePlay, JEUX, SUSPENSE_ELU, SUSPENSE_VERDICT, useEveil } from '../lib/outils'
 import { heure } from '../lib/etat'
 import { chargerPerso, tendre, type Ambiance } from '../lib/musique'
 import { activerSons, musique, sons } from '../lib/sons'
@@ -102,6 +102,7 @@ function decor(e: Etat): [Ambiance, number] {
   if (e.jeu === 'croustille') return ['croustille', e.phase === 'defense' ? 0.3 : 0.9]
   if (e.jeu === 'mimes') return ['mimes', e.phase === 'mime' ? 1 : 0.55]
   if (e.phase === 'reponse') return ['quiz', 1]
+  if (e.phase === 'barre') return ['killer', 0.3]
   return e.jeu === 'secrets' ? ['killer', 1] : ['quiz', 0.55]
 }
 
@@ -109,7 +110,7 @@ function useSonsDePhase(e: Etat | null) {
   const avant = useRef<{ etape: string; n: number; votes: number; verdict: boolean | null } | null>(null)
   useEffect(() => {
     if (!e) return
-    const votes = e.croustille?.votants.length ?? e.secrets?.repondu.length ?? e.quiz?.repondu.length ?? 0
+    const votes = e.croustille?.votants.length ?? (e.phase === 'jury' ? e.secrets?.proces?.votants.length : null) ?? e.secrets?.repondu.length ?? e.quiz?.repondu.length ?? 0
     const p = avant.current
     const verdict = e.mimes?.trouve ?? null
     avant.current = { etape: e.etape, n: e.joueurs.length, votes, verdict }
@@ -128,6 +129,9 @@ function useSonsDePhase(e: Etat | null) {
     else if (c === 'secrets:reponse' || c === 'quiz:reponse' || c === 'mimes:mime') sons.gong()
     else if (c === 'croustille:revelation' && e.croustille?.question?.type === 'capable') sons.roulement(SUSPENSE_ELU / 1000 - 0.1)
     else if (c === 'croustille:revelation' || c === 'secrets:classement' || c === 'quiz:classement') sons.revelation()
+    else if (c === 'secrets:barre') sons.audience()
+    else if (c === 'secrets:jury') sons.question()
+    else if (c === 'secrets:verdict') sons.roulement(SUSPENSE_VERDICT / 1000)
     else if (c === 'croustille:defense') sons.defense()
     else if (c === 'croustille:liste') sons.gong()
     else if (c === 'quiz:resultat') {
@@ -193,7 +197,7 @@ export default function Tv() {
 
   // Une nouvelle manche ou un nouveau jeu change de décor ; les phases d'une même manche s'enchaînent sur place.
   const cle = e.jeu === 'croustille' ? `c${e.phase === 'accueil' || e.phase === 'fin' ? e.phase : e.croustille?.manche}${['liste', 'defense', 'bilan'].includes(e.phase) ? e.etape : ''}`
-    : e.jeu === 'secrets' ? `s${['accueil', 'classement', 'podium'].includes(e.phase) ? e.phase : e.secrets?.manche}`
+    : e.jeu === 'secrets' ? `s${['accueil', 'classement', 'podium'].includes(e.phase) ? e.phase : e.secrets?.manche}${['barre', 'jury', 'verdict'].includes(e.phase) ? 'p' : ''}`
     : e.jeu === 'quiz' ? `q${['accueil', 'depart', 'classement', 'podium', 'question'].includes(e.phase) ? e.phase : e.quiz?.manche}`
     : e.jeu === 'mimes' ? `m${e.phase}${e.mimes?.tour}` : e.jeu
 

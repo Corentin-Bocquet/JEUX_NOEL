@@ -25,6 +25,8 @@ export type VueQuiz = {
   auteur: string | null
   repartition: Record<string, number> | null
   classement: LigneScore[] | null
+  /** Seulement à la barre, au jury et au verdict. Le décompte n'arrive qu'au verdict. */
+  proces?: { objections: string[]; votants: string[]; coupable?: boolean; contre?: number; pour?: number; peine?: string | null } | null
 }
 export type FormatQuiz = 'choix' | 'vraifaux' | 'curseur'
 export type VueGrandQuiz = {
@@ -72,6 +74,7 @@ export type Moi = {
   avatar: AvatarT
   vote: string | null
   reponse: { choix: string; juste?: boolean; points?: number } | null
+  jugement?: 'coupable' | 'gracie' | null
   quiz: { choix: number; juste?: boolean; points?: number } | null
   secrets: { id: string; texte: string }[]
   mime: string | null
@@ -106,7 +109,7 @@ export type Etat = {
   etape: string
   debut: number | null
   fin: number | null
-  durees: { vote: number; defense: number; reponse: number; mime: number }
+  durees: { vote: number; defense: number; reponse: number; mime: number; barre: number }
   ordre: Jeu[]
   joueurs: Joueur[]
   quiz: VueGrandQuiz | null

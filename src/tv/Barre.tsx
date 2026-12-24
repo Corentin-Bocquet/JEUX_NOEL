@@ -1,7 +1,7 @@
 import { ArrowCounterClockwise, ArrowsOut, CaretRight, Check, Confetti, GearSix, HouseLine, Plus, Shuffle, Warning, X } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { agir, Bulle } from '../admin/agir'
-import { fr, JEUX, longueurs, trouver, mission } from '../lib/outils'
+import { fr, JEUX, longueurs, TEMPS_BARRE, trouver, mission } from '../lib/outils'
 import type { Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { Bouton, Feuille, Info, type Ton } from '../ui/base'
@@ -11,6 +11,8 @@ import { ReglageSon } from './ReglageSon'
 export const HAUTEUR_BARRE = 78
 
 type Action = { nom: string; action?: string; extra?: Record<string, unknown>; ton?: Ton; bloque?: boolean }
+
+const accusePresent = (e: Etat) => trouver(e.joueurs, e.secrets?.auteur)?.absent === false
 
 /** L'étape suivante, toujours une seule, selon le jeu et la phase. */
 function etapeSuivante(e: Etat): Action | null {
@@ -45,7 +47,10 @@ function etapeSuivante(e: Etat): Action | null {
     if (e.phase === 'accueil') return presents < 2 ? { nom: 'Il faut 2 joueurs', bloque: true } : e.secrets!.restants ? { nom: 'Premier secret' } : { nom: 'Aucun secret', bloque: true }
     if (e.phase === 'secret') return { nom: 'Ouvrir les réponses' }
     if (e.phase === 'reponse') return { nom: 'Révéler', ton: 'bleu' }
-    if (e.phase === 'resultat') return { nom: 'Classement' }
+    if (e.phase === 'resultat' && accusePresent(e)) return { nom: 'À la barre', action: 'barre.ouvrir', ton: 'violet' }
+    if (e.phase === 'barre') return { nom: 'Au jury' }
+    if (e.phase === 'jury') return { nom: 'Verdict', ton: 'bleu' }
+    if (e.phase === 'resultat' || e.phase === 'verdict') return { nom: 'Classement' }
     if (e.phase === 'classement') return { nom: e.secrets!.restants > 0 ? 'Secret suivant' : 'Podium' }
     return retour
   }
@@ -134,10 +139,17 @@ export function Barre({ e }: { e: Etat }) {
             </div>
           )}
           {[0, 1].slice(0, Math.max(0, place)).map((i) => <input key={i} className="champ w-36! min-w-0 py-2.5!" aria-label={`Mot interdit ${i + 1}`} placeholder="Mot interdit" maxLength={24} autoComplete="off" value={mots[i]} onChange={(x) => setMots(i === 0 ? [x.target.value, mots[1]] : [mots[0], x.target.value])} />)}
-          {!!e.fin && ['vote', 'reponse', 'defense', 'mime'].includes(e.phase) && petit(<><Plus weight="bold" />15 s</>, 'rallonge')}
+          {!!e.fin && ['vote', 'reponse', 'defense', 'mime', 'barre'].includes(e.phase) && petit(<><Plus weight="bold" />15 s</>, 'rallonge')}
           {e.jeu === 'croustille' && !['accueil', 'fin', 'bilan', 'defense'].includes(e.phase) && !(e.phase === 'revelation' && !c!.defenses.length) && petit('Passer', 'croustille.question')}
           {e.jeu === 'quiz' && ['resultat', 'classement'].includes(e.phase) && e.quiz!.restantes > 0 && petit('Finir', 'gq.podium')}
-          {e.jeu === 'secrets' && ['resultat', 'classement'].includes(e.phase) && e.secrets!.restants > 0 && petit('Finir', 'quiz.podium')}
+          {e.jeu === 'secrets' && e.phase === 'resultat' && accusePresent(e) && <>
+            <div role="group" aria-label="Temps à la barre" className="flex shrink-0 items-center gap-2">
+              {TEMPS_BARRE.map(([n, nom]) => <Bouton key={n} petit plein={false} className="min-w-13 text-base! whitespace-nowrap normal-case!" ton={e.durees.barre === n ? 'vert' : 'blanc'} aria-pressed={e.durees.barre === n} onClick={() => agir('barre.duree', { secondes: n })}>{nom}</Bouton>)}
+            </div>
+            {petit('Classement', 'suite')}
+          </>}
+          {e.jeu === 'secrets' && ['barre', 'jury'].includes(e.phase) && petit('Passer', 'barre.passer')}
+          {e.jeu === 'secrets' && (e.phase === 'classement' || (e.phase === 'resultat' && !accusePresent(e))) && e.secrets!.restants > 0 && petit('Finir', 'quiz.podium')}
           {e.jeu === 'mimes' && e.phase === 'equipes' && petit(<><Shuffle weight="bold" />Mélanger</>, 'mimes.melanger')}
           {e.jeu === 'mimes' && (e.phase === 'pret' || (e.phase === 'resultat' && e.mimes!.trouve !== null)) && petit('Finir', 'mimes.fin')}
           {e.jeu === 'mimes' && e.phase === 'resultat' && e.mimes!.trouve !== null && petit(<><ArrowCounterClockwise weight="bold" />{e.mimes!.trouve ? 'En fait, pas trouvé' : 'En fait, trouvé'}</>, 'mimes.verdict', { trouve: !e.mimes!.trouve })}
