@@ -622,6 +622,10 @@ try {
     verifier('grand quiz mené depuis la télé', await phase('resultat'))
     await menu()
 
+    // La roue n'existe que pour « Tu préfères » : on en met une en tête, quel que soit l'ordre du moment.
+    const qs = (await rpc(T, 'jn_etat', { p_vue: 'admin' })).admin.questions
+    const tete = qs.find((q) => q.type === 'prefere' && q.actif).id
+    await rpc(T, 'jn_admin', { p_action: 'question.ordre', p: { ids: [tete, ...qs.map((q) => q.id).filter((x) => x !== tete)] } })
     await T.getByRole('button', { name: 'Ça croustille', exact: true }).click()
     await gros('Première question')
     await J[0].getByText('Tu préfères').waitFor()
