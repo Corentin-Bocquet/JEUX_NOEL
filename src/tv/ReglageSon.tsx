@@ -1,5 +1,6 @@
-import { Faders, MusicNotes, SpeakerHigh, SpeakerSlash, Sparkle } from '@phosphor-icons/react'
+import { Faders, MusicNotes, Plus, SpeakerHigh, SpeakerSlash, Sparkle } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
+import { ajouterPerso, nbPerso, viderPerso } from '../lib/musique'
 import { regler, sons, useReglages } from '../lib/sons'
 
 const ICONE = 'grid size-12 shrink-0 place-items-center rounded-2xl text-gris hover:bg-fond'
@@ -8,6 +9,7 @@ const ICONE = 'grid size-12 shrink-0 place-items-center rounded-2xl text-gris ho
 export function ReglageSon() {
   const r = useReglages()
   const [ouvert, setOuvert] = useState(false)
+  const [miennes, setMiennes] = useState(nbPerso())
   const boite = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const f = (ev: KeyboardEvent) => {
@@ -30,8 +32,17 @@ export function ReglageSon() {
   return (
     <div ref={boite} className="relative flex shrink-0">
       <button aria-label={r.muet ? 'Remettre le son' : 'Couper le son'} title={r.muet ? 'Remettre le son' : 'Couper le son'} aria-pressed={r.muet} className={`${ICONE} ${r.muet ? 'text-rouge-t!' : ''}`} onClick={() => regler({ muet: !r.muet })}>{r.muet ? <SpeakerSlash size={27} weight="bold" /> : <SpeakerHigh size={27} weight="bold" />}</button>
-      <button aria-label="Volume" title="Volume" aria-expanded={ouvert} className={ICONE} onClick={() => setOuvert(!ouvert)}><Faders size={27} weight="bold" /></button>
-      {ouvert && <div data-volume className="absolute right-0 bottom-[62px] z-50 grid w-[360px] gap-3 rounded-3xl border-2 border-trait bg-white p-5 text-encre" style={{ boxShadow: '0 6px 0 #E5E5E5' }} data-pose>{ligne('musique', 'Musique', MusicNotes)}{ligne('effets', 'Effets', Sparkle)}</div>}
+      <button aria-label="Volume" title="Volume" aria-expanded={ouvert} className={ICONE} onClick={() => { setMiennes(nbPerso()); setOuvert(!ouvert) }}><Faders size={27} weight="bold" /></button>
+      {ouvert && <div data-volume className="absolute right-0 bottom-[62px] z-50 grid w-[360px] gap-3 rounded-3xl border-2 border-trait bg-white p-5 text-encre" style={{ boxShadow: '0 6px 0 #E5E5E5' }} data-pose>{ligne('musique', 'Musique', MusicNotes)}{ligne('effets', 'Effets', Sparkle)}
+        <div className="flex items-center gap-3 border-t-2 border-trait pt-3 text-lg font-extrabold">
+          <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-2xl py-1 hover:bg-fond">
+            <Plus size={26} weight="bold" className="text-gris" />{miennes ? `${miennes} musique${miennes > 1 ? 's' : ''} à toi` : 'Tes musiques d\'accueil'}
+            <input type="file" accept="audio/*" multiple className="sr-only" onChange={async (x) => { const l = [...(x.target.files ?? [])]; x.target.value = ''; if (l.length) await ajouterPerso(l).catch(() => {}); setMiennes(nbPerso()) }} />
+          </label>
+          {miennes > 0 && <button className="shrink-0 rounded-xl px-3 py-1 text-rouge-t hover:bg-fond" onClick={async () => { await viderPerso().catch(() => {}); setMiennes(0) }}>Enlever</button>}
+        </div>
+        <a href={`${import.meta.env.BASE_URL}son/CREDITS.md`} target="_blank" rel="noreferrer" className="text-sm font-bold text-gris">Musiques : Kevin MacLeod, CC BY 4.0</a>
+      </div>}
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { appeler, demarrer, useMagasin } from '../lib/etat'
 import { adressePlay, JEUX, SUSPENSE_ELU, useEveil } from '../lib/outils'
 import { heure } from '../lib/etat'
-import { tendre, type Ambiance } from '../lib/musique'
+import { chargerPerso, tendre, type Ambiance } from '../lib/musique'
 import { activerSons, musique, sons } from '../lib/sons'
 import type { Etat } from '../lib/types'
 import { Congere, Neige } from '../ui/base'
@@ -161,6 +161,7 @@ export default function Tv() {
   const image = useRef<HTMLDivElement>(null)
   const calme = useReducedMotion()
   useEffect(() => demarrer('tv'), [])
+  useEffect(() => { void chargerPerso() }, [])
   useEveil()
   useSonsDePhase(parti ? e : null)
   const annonce = useAnnonces(parti ? e : null)
