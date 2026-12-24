@@ -44,7 +44,7 @@ function Porte() {
 
 export default function Admin() {
   const { etat: e, enLigne } = useMagasin()
-  const [onglet, setOnglet] = useState<(typeof ONGLETS)[number]['id']>('jeu')
+  const [onglet, setOnglet] = useState<(typeof ONGLETS)[number]['id']>(location.hash.endsWith('/missions') ? 'questions' : 'jeu')
   useEffect(() => demarrer('admin'), [])
   useEveil()
   if (!e) return <div className="grid min-h-dvh place-items-center"><Pepin humeur="dort" taille={150} /></div>

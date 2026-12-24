@@ -39,7 +39,7 @@ export function Tribunal({ e }: { e: Etat }) {
   )
 }
 
-function Colonnes() {
+export function Colonnes() {
   return (
     <div aria-hidden data-dessin className="absolute inset-0">
       {[330, 1070, 1810, 2380].map((x, i) => <span key={x} className="absolute inset-y-0 block bg-white/8" style={{ left: x - (i === 0 ? 260 : 0), width: 120 }} />)}
@@ -48,7 +48,7 @@ function Colonnes() {
   )
 }
 
-function Accuse({ j, tampon }: { j: Joueur; tampon: boolean | null }) {
+export function Accuse({ j, tampon }: { j: Joueur; tampon: boolean | null }) {
   const calme = useReducedMotion()
   const danse = useGage()?.etat === 'joue' && !calme
   return (
@@ -73,7 +73,7 @@ function Accuse({ j, tampon }: { j: Joueur; tampon: boolean | null }) {
   )
 }
 
-function Horloge({ e }: { e: Etat }) {
+export function Horloge({ e }: { e: Etat }) {
   const s = useReste(e.fin)
   const avant = useRef(s)
   // La durée affichée suit les rallonges de l'hôte.

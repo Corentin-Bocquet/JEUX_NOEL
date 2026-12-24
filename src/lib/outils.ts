@@ -18,9 +18,9 @@ export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tr
     court: 'Croustille',
     couleur: '#D96C00',
     tranche: '#A85300',
-    etapes: ['Vote en secret', 'Tu préfères : la minorité se défend', 'Qui est le plus : la télé nomme l\'élu'],
+    etapes: ['Vote en secret', 'Tu préfères : la roue choisit un minoritaire', 'Qui est le plus : la télé nomme l\'élu'],
     regles:
-      'Tu préfères : la minorité se défend, 30 secondes chacun, sans prononcer les mots interdits. Égalité : tout le monde y passe. Unanimité : personne. Qui est le plus : pas de défense, la télé montre qui a été désigné et par qui.',
+      'Tu préfères : la roue tire au sort une personne de la minorité, qui passe à la barre pour expliquer son choix. Égalité : tout le monde est sur la roue. Unanimité : personne n\'y passe. Qui est le plus : pas de défense, la télé montre qui a été désigné et par qui.',
   },
   secrets: {
     nom: 'Le quiz des secrets',
@@ -29,7 +29,7 @@ export const JEUX: Record<Jeu, { nom: string; court: string; couleur: string; tr
     tranche: '#8446B5',
     etapes: ['Un secret s\'affiche', 'Vote : à qui est-il ?', 'La télé révèle qui c\'était'],
     regles:
-      'Tu votes parmi tous les joueurs. Bien trouvé : de 500 à 1000 points selon ta rapidité, avec un bonus quand tu enchaînes. L\'auteur vote aussi pour ne pas se trahir, mais ne marque rien. Ensuite, il passe à la barre pour s\'expliquer. Chacun a droit à une objection, puis le jury vote : coupable, avec une petite peine, ou gracié. Le procès ne change pas les points.',
+      'Tu votes parmi tous les joueurs. Bien trouvé : de 500 à 1000 points selon ta rapidité, avec un bonus quand tu enchaînes. L\'auteur vote aussi pour ne pas se trahir, mais ne marque rien. Ensuite, il passe à la barre pour s\'expliquer. Chacun a droit à une objection, puis le jury vote : coupable, avec un gage, ou gracié. Le procès ne change pas les points.',
   },
   killer: {
     nom: 'Le Killer',

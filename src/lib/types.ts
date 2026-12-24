@@ -26,6 +26,8 @@ export type VueQuiz = {
   repartition: Record<string, number> | null
   classement: LigneScore[] | null
   /** Seulement à la barre, au jury et au verdict. Le décompte n'arrive qu'au verdict. */
+  /** Pour la télé seulement : ce secret a une image. */
+  image?: boolean
   proces?: { objections: string[]; votants: string[]; coupable?: boolean; contre?: number; pour?: number; peine?: string | null; musique?: string | null } | null
 }
 export type FormatQuiz = 'choix' | 'vraifaux' | 'curseur'
@@ -97,6 +99,8 @@ export type VueAdmin = {
   joueurs: AdminJoueur[]
   questions: AdminQuestion[]
   secrets: AdminSecret[]
+  images?: string[]
+  missions?: { id: number; texte: string; actif: boolean }[]
   quiz: AdminGrandQuiz[]
   demandes: { id: number; chasseur: string; cible: string; mission: string; statut: string }[]
 }

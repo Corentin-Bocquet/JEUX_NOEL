@@ -22,7 +22,7 @@ function etapeSuivante(e: Etat): Action | null {
   const parle = (d?: { joueur: string }) => trouver(e.joueurs, d?.joueur)?.prenom ?? 'suivant'
   if (e.jeu === 'killer') {
     if (e.killer?.statut === 'en_cours') return retour
-    return presents < 3 ? { nom: 'Il faut 3 joueurs', bloque: true } : { nom: e.killer ? 'Relancer' : 'Distribuer les missions', action: 'killer.lancer', ton: 'rouge' }
+    return presents < 2 ? { nom: 'Il faut 2 joueurs', bloque: true } : { nom: e.killer ? 'Relancer' : 'Distribuer les missions', action: 'killer.lancer', ton: 'rouge' }
   }
   if (e.jeu === 'quiz') {
     const q = e.quiz!
@@ -38,8 +38,8 @@ function etapeSuivante(e: Etat): Action | null {
     const c = e.croustille!
     if (e.phase === 'accueil') return { nom: 'Première question' }
     if (e.phase === 'vote') return { nom: 'Révéler', ton: 'bleu' }
-    if (e.phase === 'revelation') return { nom: c.defenses.length ? 'Défenses' : 'Question suivante' }
-    if (e.phase === 'liste') return { nom: 'Premier nom' }
+    if (e.phase === 'revelation') return { nom: c.defenses.length ? 'La roue' : 'Question suivante' }
+    if (e.phase === 'liste') return { nom: 'À la barre' }
     if (e.phase === 'defense') { const s = c.defenses.find((d) => d.statut === 'attente'); return { nom: s ? `Au tour de ${parle(s)}` : 'Validé' } }
     if (e.phase === 'bilan') return { nom: 'Question suivante' }
     return retour
@@ -162,6 +162,7 @@ export function Barre({ e }: { e: Etat }) {
           {e.jeu === 'mimes' && (e.phase === 'mime' || (e.phase === 'resultat' && e.mimes!.trouve === null)) && [false, true].map((x) => (
             <Bouton key={String(x)} plein={false} ton={x ? 'vert' : 'rouge'} className="min-w-52 shrink-0 text-[19px]! whitespace-nowrap" onClick={() => agir('mimes.verdict', { etape: e.etape, trouve: x })}>{x ? <Check weight="bold" size={24} /> : <X weight="bold" size={24} />}{x ? 'Trouvé' : 'Pas trouvé'}</Bouton>
           ))}
+          {e.jeu === 'killer' && e.killer?.statut !== 'en_cours' && <a href="#/admin/missions" target="_blank" rel="noreferrer" className="relief flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border-2 border-trait bg-white px-4 text-[14px] font-extrabold tracking-wide text-bleu-t uppercase"><GearSix size={22} weight="bold" />Missions</a>}
           {e.jeu === 'killer' && e.killer?.statut === 'en_cours' && <Bouton petit plein={false} ton="blanc" onClick={() => setFeuille('killer')}>Arrêter</Bouton>}
           {s && <Bouton ref={gros} plein={false} ton={s.ton} disabled={att || s.bloque} className="min-w-64 shrink-0 text-[19px]! whitespace-nowrap" onClick={avancer}>{s.nom}{!s.bloque && <CaretRight weight="bold" size={22} />}</Bouton>}
           <ReglageSon />

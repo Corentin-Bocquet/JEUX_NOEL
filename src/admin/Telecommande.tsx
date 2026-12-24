@@ -66,7 +66,7 @@ function Killer({ e, a }: P) {
         {encours ? <>
           <Bouton petit ton="blanc" onClick={() => agir('lancer', { jeu: 'killer' })}>Sur la télé</Bouton>
           <Bouton petit ton="blanc" onClick={() => setStop(true)}>Arrêter</Bouton>
-        </> : <Bouton petit ton="rouge" className="col-span-2" disabled={presents < 3} onClick={() => setLancer(true)}>{presents < 3 ? 'Il faut 3 joueurs' : k ? 'Relancer' : 'Lancer'}</Bouton>}
+        </> : <Bouton petit ton="rouge" className="col-span-2" disabled={presents < 2} onClick={() => setLancer(true)}>{presents < 2 ? 'Il faut 2 joueurs' : k ? 'Relancer' : 'Lancer'}</Bouton>}
       </div>
       <Feuille ouverte={lancer} fermer={() => setLancer(false)} titre={`Lancer avec ${presents} joueurs ?`}>
         <div className="grid gap-2"><Bouton ton="rouge" onClick={async () => { if ((await agir('killer.lancer')).ok) setLancer(false) }}>Lancer le Killer</Bouton><Bouton ton="blanc" onClick={() => setLancer(false)}>Attendre</Bouton></div>
@@ -113,8 +113,8 @@ function Croustille({ e }: { e: Etat }) {
       {c.mots.length > 0 && <div className="flex flex-wrap gap-2">{c.mots.map((m) => <button key={m} aria-label={`Retirer ${m}`} onClick={() => agir('croustille.mot_retirer', { mot: m })} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-rouge-c px-3 text-lg font-black text-rouge-t">{m}<X weight="bold" size={18} /></button>)}</div>}
       {e.phase === 'accueil' && <Suite e={e} nom="Première question" ton="orange" />}
       {e.phase === 'vote' && <Suite e={e} nom="Révéler" ton="bleu" />}
-      {e.phase === 'revelation' && <Suite e={e} nom={c.defenses.length ? 'Défenses' : 'Question suivante'} />}
-      {e.phase === 'liste' && <Suite e={e} nom="Premier nom" />}
+      {e.phase === 'revelation' && <Suite e={e} nom={c.defenses.length ? 'La roue' : 'Question suivante'} />}
+      {e.phase === 'liste' && <Suite e={e} nom="À la barre" />}
       {e.phase === 'defense' && <Suite e={e} nom={suivant ? `Au tour de ${trouver(e.joueurs, suivant.joueur)?.prenom ?? '...'}` : 'Validé'} extra={{ mots: mots.map((m) => m.trim()).filter(Boolean) }} />}
       {e.phase === 'bilan' && <Suite e={e} nom="Question suivante" />}
       {e.phase === 'fin' && <Suite e={e} nom="Retour au lobby" />}

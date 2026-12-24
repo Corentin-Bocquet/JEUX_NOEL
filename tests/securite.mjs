@@ -27,8 +27,20 @@ verifier('compteur public non modifiable', (await http(ana, '/rest/v1/jn_pulse?i
 verifier('sans session, aucune fonction', (await http(ana, '/rest/v1/rpc/jn_etat', { method: 'POST', body: '{"p_vue":"play"}', anon: true })).code >= 400)
 
 console.log('\nTélécommande')
-for (const [a, x] of [['suite', {}], ['reset', { confirmation: 'EFFACER', tout: true }], ['secret.voir', {}], ['killer.retirer', { id: id.Bob }], ['gq.rejouer', {}], ['gq.supprimer', { id: 'V01' }], ['gq.podium', {}], ['soiree.nouvelle', { confirmation: 'EFFACER' }], ['mimes.verdict', { trouve: true }]]) verifier(`« ${a} » refusé à un invité`, (await admin(ana, a, x)).erreur === 'Accès refusé.')
+for (const [a, x] of [['suite', {}], ['reset', { confirmation: 'EFFACER', tout: true }], ['secret.voir', {}], ['killer.retirer', { id: id.Bob }], ['gq.rejouer', {}], ['gq.supprimer', { id: 'V01' }], ['gq.podium', {}], ['soiree.nouvelle', { confirmation: 'EFFACER' }], ['mimes.verdict', { trouve: true }], ['mission.sauver', { texte: 'Triche pour voir' }], ['secret.image', {}]]) verifier(`« ${a} » refusé à un invité`, (await admin(ana, a, x)).erreur === 'Accès refusé.')
 verifier('les vues hôte et télé ne donnent rien à un invité', (await etat(ana, 'admin')).admin === null && (await etat(ana, 'tv')).admin === null)
+
+verifier('un invité ne voit pas la liste des missions', !JSON.stringify([await etat(ana), await etat(ana, 'tv')]).includes('chaussettes'))
+await admin(tel, 'mission.sauver', { texte: 'Mission de test' })
+let mi = (await etat(tel, 'admin')).admin.missions
+const mt = mi.find((x) => x.texte === 'Mission de test')
+await admin(tel, 'mission.sauver', { id: mt.id, texte: 'Mission retouchée' })
+await admin(tel, 'mission.actif', { id: mt.id, actif: false })
+mi = (await etat(tel, 'admin')).admin.missions
+verifier('l\'hôte ajoute, modifie et coupe une mission', mi.some((x) => x.id === mt.id && x.texte === 'Mission retouchée' && !x.actif))
+await admin(tel, 'mission.supprimer', { id: mt.id })
+verifier('et la supprime', !(await etat(tel, 'admin')).admin.missions.some((x) => x.id === mt.id))
+verifier('image de secret : un script est refusé', !(await admin(tel, 'secret.sauver', { texte: 'x essai', image: 'data:text/html;base64,AAAA' })).ok)
 
 console.log('\nÇa croustille')
 await admin(tel, 'croustille.question', { id: 'P01' })

@@ -122,16 +122,18 @@ function Croustille({ e, moi }: P) {
       {c.mots.map((m) => <span key={m} className="inline-flex items-center gap-2.5 rounded-xl bg-rouge-c px-4 py-2 text-xl leading-none font-black text-rouge-t"><Prohibit weight="bold" />{m}</span>)}
     </div>
   )
-  if (mienne?.statut === 'attente') {
-    const avant = c.defenses.slice(0, rang).filter((d) => d.statut !== 'fait').length
-    return <Calme humeur="surpris"><Titre>Prépare ta défense</Titre><span className="rounded-2xl bg-orange-c px-5 py-2 text-2xl font-black text-[#8A4B00]">{avant === 0 ? 'Tu es le prochain nom' : `Encore ${avant} avant toi`}</span>{mots}</Calme>
+  // Personne ne sait avant la roue : toute la minorité tremble, l'élu comme les autres.
+  if (['revelation', 'liste'].includes(e.phase) && c.defenses.length > 0) {
+    const [a, b] = c.resultat?.camps ?? []
+    const petit = a && b && (a.n === b.n ? [...a.votants, ...b.votants] : (a.n < b.n ? a : b).votants)
+    if (petit?.includes(moi.id)) return <Calme humeur="surpris"><Titre>{a.n === b.n ? 'Égalité' : 'Tu es en minorité'}</Titre><span className="rounded-2xl bg-orange-c px-5 py-2 text-2xl font-black text-[#8A4B00]">{petit.length === 1 ? "C'est pour toi" : `1 chance sur ${petit.length}`}</span></Calme>
   }
   if (mienne?.statut === 'fait') return <Calme humeur="content"><Titre>C'est fait</Titre>{mots}</Calme>
   if (e.phase === 'revelation' || e.phase === 'liste') {
     return <Calme humeur={c.resultat?.unanime ? 'fete' : 'malin'}><Titre>{c.resultat?.unanime ? 'Tous d\'accord' : c.defenses.length === 0 ? 'Personne n\'y passe' : 'Sauvé'}</Titre></Calme>
   }
   const actif = trouver(e.joueurs, c.defenses.find((d) => d.statut === 'en_cours')?.joueur)
-  return <Calme humeur="malin">{actif && <Titre>{actif.prenom} se défend</Titre>}{mots}</Calme>
+  return <Calme humeur="malin">{actif && <Titre>{actif.prenom} s'explique</Titre>}{mots}</Calme>
 }
 
 /** « Qui est le plus... » : la télé d'abord, puis chacun voit qui est désigné. Personne n'a à se défendre. */
@@ -159,7 +161,7 @@ function MaDefense({ e }: { e: Etat }) {
   return (
     <div className="absolute inset-0 grid content-center justify-items-center gap-6 px-5 text-center text-white" style={{ background: r === 0 ? '#C81E1E' : '#D96C00' }}>
       <Microphone size={70} weight="fill" className="pulse-doux" />
-      <h1 className="text-5xl font-black">À toi</h1>
+      <h1 className="text-5xl leading-tight font-black">À toi la barre</h1>
       <span className="text-[120px] leading-none font-black tabular-nums">{r}</span>
       {c.mots.length > 0 && <div className="flex flex-wrap justify-center gap-3">{c.mots.map((m) => <span key={m} className="inline-flex items-center gap-2.5 rounded-xl bg-white px-4 py-2.5 text-2xl leading-none font-black text-rouge-t"><Prohibit weight="bold" />{m}</span>)}</div>}
     </div>

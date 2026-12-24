@@ -5,6 +5,7 @@ import { appeler } from '../lib/etat'
 import { monCode, monPrenom, noterCode } from '../lib/outils'
 import { Bouton, Entree, Neige } from '../ui/base'
 import { Avatar, hasard } from '../ui/Avatar'
+import { useDes } from './des'
 import { Pepin } from '../ui/Pepin'
 
 function Code({ v, changer, valider, erreur }: { v: string; changer: (v: string) => void; valider?: () => void; erreur?: boolean }) {
@@ -68,7 +69,7 @@ export function Inscription() {
       setAuto(false)
     })
   }, [auto])
-  const des = () => { navigator.vibrate?.(10); setAvatar(hasard()); setLancers((x) => x + 1) }
+  const { montre, lancer, roule } = useDes((x) => { setAvatar(x); setLancers((v) => v + 1) })
 
   if (auto) return <div className="grid min-h-dvh place-items-center"><Pepin humeur="dort" taille={150} /></div>
   return (
@@ -94,9 +95,9 @@ export function Inscription() {
         <form className="relative flex flex-1 flex-col" onSubmit={(e) => { e.preventDefault(); void entrer() }}>
           <div className="grid flex-1 content-center justify-items-center gap-8 py-4">
             <h1 className="text-center text-[38px] leading-none font-black">Les jeux de Noël</h1>
-            <button type="button" aria-label="Changer d'avatar" onClick={des} className="relative rounded-full">
-              <motion.span key={lancers} className="block" initial={lancers ? { transform: calme ? 'none' : 'scale(0.86) rotate(-10deg)' } : false} animate={{ transform: 'scale(1) rotate(0deg)' }} transition={{ type: 'spring', duration: 0.45, bounce: 0.4 }}><Avatar a={avatar} taille={184} /></motion.span>
-              <span className="absolute -right-1 bottom-1 grid size-14 place-items-center rounded-2xl border-4 border-white bg-violet-f text-white" data-pose><DiceFive size={32} weight="fill" /></span>
+            <button type="button" aria-label="Changer d'avatar" onClick={lancer} className="relative rounded-full">
+              <motion.span key={lancers} className="block" initial={lancers ? { transform: calme ? 'none' : 'scale(0.86) rotate(-10deg)' } : false} animate={{ transform: 'scale(1) rotate(0deg)' }} transition={{ type: 'spring', duration: 0.45, bounce: 0.4 }}><Avatar a={montre ?? avatar} taille={184} /></motion.span>
+              <span className="absolute -right-1 bottom-1 grid size-14 place-items-center rounded-2xl border-4 border-white bg-violet-f text-white" data-pose><DiceFive size={32} weight="fill" className={roule ? 'de-roule' : ''} /></span>
             </button>
             <input className="champ py-[18px]! text-center text-[26px]!" placeholder="Ton prénom" aria-label="Ton prénom" value={prenom} maxLength={14} autoComplete="given-name" autoCapitalize="words" enterKeyHint="go" onChange={(e) => { setErreur(''); setPrenom(e.target.value) }} />
             {erreur && <p role="alert" className="text-center text-lg font-extrabold text-rouge-t">{erreur}</p>}

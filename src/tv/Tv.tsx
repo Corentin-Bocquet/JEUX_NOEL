@@ -133,8 +133,8 @@ function useSonsDePhase(e: Etat | null) {
     else if (c === 'secrets:barre') sons.audience()
     else if (c === 'secrets:jury') sons.question()
     else if (c === 'secrets:verdict') sons.roulement(SUSPENSE_VERDICT / 1000)
-    else if (c === 'croustille:defense') sons.defense()
-    else if (c === 'croustille:liste') sons.gong()
+    else if (c === 'croustille:defense') sons.audience()
+    else if (c === 'croustille:liste') sons.question()
     else if (c === 'quiz:resultat') {
       // La trompette triste sort seulement quand la majorité s'est trompée.
       const { repartition: r, bonne, repondu } = e.quiz!

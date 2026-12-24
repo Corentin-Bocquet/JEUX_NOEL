@@ -5,6 +5,7 @@ import { Bouton, Feuille, Plaque } from '../ui/base'
 import { JEUX } from '../lib/outils'
 import { agir } from './agir'
 import { GrandQuizAdmin } from './GrandQuiz'
+import { Missions } from './Missions'
 import { Bascule, Tri } from './Tri'
 
 type Brouillon = { id?: string; type: 'prefere' | 'capable'; texte: string; a: string; b: string }
@@ -32,15 +33,15 @@ function Editeur({ b, changer, fermer }: { b: Brouillon | null; changer: (b: Bro
 }
 
 export function Questions({ e, a }: { e: Etat; a: VueAdmin }) {
-  const [jeu, setJeu] = useState<'quiz' | 'croustille'>(e.jeu === 'croustille' ? 'croustille' : 'quiz')
-  const l = jeu === 'quiz' ? a.quiz : a.questions
+  const [jeu, setJeu] = useState<'quiz' | 'croustille' | 'killer'>(location.hash.endsWith('/missions') || e.jeu === 'killer' ? 'killer' : e.jeu === 'croustille' ? 'croustille' : 'quiz')
+  const l: { actif: boolean }[] = jeu === 'quiz' ? a.quiz : jeu === 'killer' ? a.missions ?? [] : a.questions
   return (
     <div className="grid gap-5">
       <div className="flex items-center gap-2"><h1 className="flex-1 text-3xl font-black">Questions</h1><Plaque clair="#D7FFB8" couleur="#2F6B02">{l.filter((q) => q.actif).length} / {l.length}</Plaque></div>
-      <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F0F0F0] p-1.5" role="tablist">
-        {(['quiz', 'croustille'] as const).map((k) => <button key={k} role="tab" aria-selected={jeu === k} onClick={() => setJeu(k)} className={`min-h-12 rounded-xl text-[17px] font-black ${jeu === k ? 'text-white' : 'text-gris'}`} style={{ background: jeu === k ? JEUX[k].couleur : 'transparent' }}>{k === 'quiz' ? 'Grand quiz' : JEUX[k].nom}</button>)}
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-[#F0F0F0] p-1.5" role="tablist">
+        {(['quiz', 'croustille', 'killer'] as const).map((k) => <button key={k} role="tab" aria-selected={jeu === k} onClick={() => setJeu(k)} className={`min-h-12 rounded-xl text-[17px] font-black ${jeu === k ? 'text-white' : 'text-gris'}`} style={{ background: jeu === k ? JEUX[k].couleur : 'transparent' }}>{k === 'quiz' ? 'Grand quiz' : JEUX[k].nom}</button>)}
       </div>
-      {jeu === 'quiz' ? <GrandQuizAdmin a={a} /> : <Croustilles e={e} a={a} />}
+      {jeu === 'quiz' ? <GrandQuizAdmin a={a} /> : jeu === 'killer' ? <Missions a={a} enCours={e.killer?.statut === 'en_cours'} /> : <Croustilles e={e} a={a} />}
     </div>
   )
 }

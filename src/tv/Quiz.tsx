@@ -9,6 +9,7 @@ import { BarreTemps, Confettis, Entree } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { Chiffre, Presence } from './Croustille'
 import { D, Disque, PLEIN, useRoue } from './Roue'
+import { ImageSecret, useImageSecret } from './ImageSecret'
 import { Tribunal } from './Tribunal'
 import { EnTete } from './Tv'
 
@@ -24,15 +25,16 @@ export function Quiz({ e }: { e: Etat }) {
 function Question({ e }: { e: Etat }) {
   const q = e.secrets!
   const lecture = e.phase === 'secret'
+  const image = useImageSecret(q.manche, q.image)
   const t = fr(q.texte)
   return (
     <div className="absolute inset-0 bg-white">
       <EnTete e={e}><BarreTemps key={e.phase} fin={e.fin} duree={lecture ? 5 : e.durees.reponse} hauteur={44} />{!lecture && <Chiffre fin={e.fin} max={e.durees.reponse} />}</EnTete>
       <div className="absolute inset-x-14 top-[200px] bottom-[230px] flex items-center justify-center gap-16">
-        <Pepin humeur="malin" taille={360} />
+        {image ? <Entree i={0}><ImageSecret src={image} taille={600} /></Entree> : <Pepin humeur="malin" taille={360} />}
         <div className="relative max-w-[1280px] rounded-[48px] border-[5px] border-trait bg-white px-16 py-14">
           <span className="absolute top-1/2 -left-[26px] size-11 -translate-y-1/2 rotate-45 border-b-[5px] border-l-[5px] border-trait bg-white" />
-          <p className="leading-[1.12] font-black" style={{ fontSize: t.length > 110 ? 66 : t.length > 60 ? 80 : 96 }}>{t}</p>
+          <p className="leading-[1.12] font-black" style={{ fontSize: t.length > 110 ? (image ? 58 : 66) : t.length > 60 ? (image ? 70 : 80) : (image ? 84 : 96) }}>{t}</p>
         </div>
       </div>
       {!lecture && <Presence joueurs={e.joueurs} faits={q.repondu} />}

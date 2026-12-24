@@ -1,19 +1,20 @@
-import { Check, Crown, X } from '@phosphor-icons/react'
+import { Check, Crown } from '@phosphor-icons/react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
-import { agir } from '../admin/agir'
 import { ajuster, COTES, elus, SUSPENSE_ELU, tailleCommune, trouver, useApres, useCompteur, useReste, fr } from '../lib/outils'
 import { sons } from '../lib/sons'
 import type { Camp, Etat, Joueur } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Confettis, Entree } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
+import { D, Disque, PLEIN, useRoue } from './Roue'
+import { Accuse, Colonnes as Decor, Horloge } from './Tribunal'
 import { EnTete } from './Tv'
 
 export function Croustille({ e }: { e: Etat }) {
   if (e.phase === 'fin') return <Centre titre="Plus de questions" humeur="fete" />
   if (e.phase === 'bilan') return <Centre titre="Affaire classée" humeur="malin" />
-  if (e.phase === 'liste') return <Liste e={e} />
+  if (e.phase === 'liste') return <Tirage e={e} />
   if (e.phase === 'defense') return <Defense e={e} />
   if (e.phase === 'revelation') return <Revelation e={e} />
   return <Vote e={e} />
@@ -254,66 +255,62 @@ function Classes({ e, camps }: { e: Etat; camps: Camp[] }) {
   )
 }
 
-function Liste({ e }: { e: Etat }) {
-  const calme = useReducedMotion()
-  const d = e.croustille!.defenses
-  // La liste défile de haut en bas, un nom toutes les demi-secondes.
+/** Le camp du joueur tiré au sort. À égalité, tout le monde est sur la roue. */
+function minorite(e: Etat) {
+  const c = e.croustille!
+  const camps = c.resultat?.camps ?? []
+  const elu = c.defenses[0]?.joueur
+  const k = Math.max(0, camps.findIndex((x) => x.votants.includes(elu ?? '')))
+  const egalite = camps.length === 2 && camps[0].n === camps[1].n
+  const ids = egalite ? camps.flatMap((x) => x.votants) : camps[k]?.votants ?? []
+  return { k, elu, egalite, camp: camps[k], autre: camps[1 - k], joueurs: ids.map((id) => trouver(e.joueurs, id)).filter((j) => !!j), choix: (k ? c.question?.b : c.question?.a) ?? '' }
+}
+
+/** La roue ne porte que les minoritaires, aux couleurs de leur camp : on comprend d'un coup d'œil qui est concerné. */
+function Tirage({ e }: { e: Etat }) {
+  const { k, elu, egalite, camp, autre, joueurs, choix } = minorite(e)
+  const seul = joueurs.length === 1
+  const r = useRoue({ joueurs, elu, debut: e.debut, duree: seul ? 1500 : 5200, graine: e.croustille!.manche ?? 0, son: sons.bravo })
+  const plein = useApres(e.debut, seul ? 2000 : 5900)
+  const j = trouver(e.joueurs, elu)
+  const t = fr(choix)
+  if (!j) return null
   return (
-    <div className="absolute inset-0 overflow-hidden bg-rouge">
-      <div className="absolute inset-y-0 left-0 grid w-[760px] place-content-center justify-items-center gap-10">
-        <Pepin humeur="malin" taille={440} />
-        <h1 className="text-center text-[110px] leading-[0.95] font-black text-white">À la barre</h1>
+    <div className="absolute -inset-x-[300px] inset-y-0 overflow-hidden text-white" style={{ background: egalite ? '#8446B5' : COTES[k].t }}>
+      <div className="absolute left-[390px]" style={{ top: (1080 - D) / 2 }}>
+        <Disque r={r} tranche="#00000040" plein={plein && <Avatar a={j.avatar} taille={PLEIN} surpris />} />
       </div>
-      <motion.div data-pose={d.length < 6 ? undefined : ''} className="absolute top-1/2 right-24 grid w-[960px] gap-6"
-        initial={{ transform: calme || d.length < 6 ? 'translateY(-50%)' : 'translateY(-100%)' }} animate={{ transform: d.length < 6 ? 'translateY(-50%)' : 'translateY(0%)' }}
-        transition={{ duration: 2 + d.length * 0.5, ease: 'linear' }} style={d.length < 6 ? undefined : { top: 540 }}>
-        {d.map(({ joueur }, i) => {
-          const j = trouver(e.joueurs, joueur)
-          return j && (
-            <motion.div key={joueur} className="flex items-center gap-8 rounded-[36px] bg-white px-8 py-4" style={{ boxShadow: '0 10px 0 #C81E1E' }}
-              initial={{ opacity: 0, transform: calme ? 'none' : 'translateY(-160px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ type: 'spring', duration: 0.6, bounce: 0.25, delay: d.length < 6 ? 0.2 + i * 0.4 : 0 }}>
-              <Avatar a={j.avatar} taille={110} /><span className="text-[64px] font-black">{j.prenom}</span>
-            </motion.div>
-          )
-        })}
-      </motion.div>
+      <div className="absolute inset-y-[70px] right-[370px] left-[1400px] grid content-center justify-items-center gap-9 text-center">
+        <span className="text-[84px] leading-none font-black whitespace-nowrap">{egalite ? 'Égalité' : seul ? 'Seul contre tous' : 'La minorité'}</span>
+        {!egalite && <span className="flex items-center gap-7 text-[96px] leading-none font-black tabular-nums"><span className="rounded-[28px] bg-white px-9 py-4" style={{ color: COTES[k].t }}>{camp?.n}</span><span className="text-[46px]">contre</span><span className="opacity-70">{autre?.n}</span></span>}
+        {!egalite && <p className="w-full rounded-[36px] bg-white px-10 py-8 leading-[1.14] font-black text-encre" style={{ fontSize: t.length > 80 ? 44 : 54, textWrap: 'balance' }}>{t}</p>}
+        <span className="grid h-[180px] w-full place-items-center">
+          {plein ? <Entree><span className="block leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(j.prenom, 740, 160) }}>{j.prenom}</span></Entree>
+            : <span className="text-[64px] leading-none font-black">{fr('Qui va s\'expliquer ?')}</span>}
+        </span>
+      </div>
+      {plein && <Confettis n={120} cle={e.croustille!.manche ?? 0} />}
     </div>
   )
 }
 
+/** À la barre, comme au tribunal des secrets : son choix, le rapport de force, et le chrono. */
 function Defense({ e }: { e: Etat }) {
-  const c = e.croustille!
-  const i = c.defenses.findIndex((d) => d.statut === 'en_cours')
-  const j = trouver(e.joueurs, c.defenses[i]?.joueur)
-  const s = useReste(e.fin, e.durees.defense)
-  const choix = c.question!.type === 'prefere' && c.resultat?.camps.find((x) => x.votants.includes(j?.id ?? ''))?.cle
+  const { k, egalite, camp, autre, choix } = minorite(e)
+  const j = trouver(e.joueurs, e.croustille!.defenses.find((d) => d.statut === 'en_cours')?.joueur)
+  const t = fr(choix)
   if (!j) return null
   return (
-    <div className="absolute inset-0 bg-white">
-      <div className="absolute inset-x-14 top-12 flex items-center gap-10">
-        <BarreTemps fin={e.fin} duree={e.durees.defense} hauteur={52} />
-        <Chiffre fin={e.fin} max={e.durees.defense} />
+    <div className="absolute -inset-x-[300px] inset-y-0 overflow-hidden text-white" style={{ background: COTES[k].t }}>
+      <Decor />
+      <div className="absolute bottom-0 left-[420px] w-[760px]"><Accuse j={j} tampon={null} /></div>
+      <div className="absolute top-[70px] right-[390px] bottom-[70px] left-[1290px] flex flex-col justify-center gap-10">
+        <Entree className="rounded-[40px] bg-white px-10 pt-7 pb-9 text-encre">
+          <span className="mb-4 flex items-center justify-between gap-4 text-[38px] leading-none font-black" style={{ color: COTES[k].t }}><span>{fr('Pourquoi ?')}</span>{!egalite && <span className="tabular-nums">{camp?.n} contre {autre?.n}</span>}</span>
+          <p className="leading-[1.14] font-black" style={{ fontSize: t.length > 110 ? 42 : t.length > 60 ? 48 : 58, textWrap: 'balance' }}>{t}</p>
+        </Entree>
+        <Horloge key={e.etape} e={e} />
       </div>
-      <div className={`absolute top-[150px] bottom-0 left-0 grid place-content-center justify-items-center gap-6 px-10 ${c.mots.length ? 'w-[1240px]' : 'w-full'}`}>
-        <p className="max-w-[1100px] text-center text-[42px] leading-tight font-extrabold text-gris">{choix ? (choix === 'A' ? c.question!.a : c.question!.b) : c.question!.texte}</p>
-        <motion.div initial={{ transform: 'scale(0.7)', opacity: 0 }} animate={{ transform: 'scale(1)', opacity: 1 }} transition={{ type: 'spring', duration: 0.7, bounce: 0.35 }}>
-          <div className={s === 0 ? 'tremble' : ''}><Avatar a={j.avatar} taille={360} /></div>
-        </motion.div>
-        <motion.h1 className="text-center leading-none font-black" style={{ fontSize: ajuster(j.prenom, c.mots.length ? 1150 : 1700, 210) }} initial={{ opacity: 0, transform: 'translateY(60px)' }} animate={{ opacity: 1, transform: 'translateY(0px)' }} transition={{ duration: 0.5, delay: 0.15, ease: [0.23, 1, 0.32, 1] }}>{j.prenom}</motion.h1>
-        {s === 0 ? <span className="rounded-3xl bg-rouge px-10 py-3 text-[52px] font-black text-white">Temps écoulé</span>
-          : c.defenses.length > 1 && <span className="text-[40px] font-black text-gris tabular-nums">{i + 1} / {c.defenses.length}</span>}
-      </div>
-      {c.mots.length > 0 && (
-        <div className="absolute top-[170px] right-14 bottom-14 flex w-[600px] flex-col justify-center gap-6 rounded-[48px] bg-rouge-c p-10">
-          <h2 className="mb-2 text-center text-[52px] font-black text-rouge-t">Mots interdits</h2>
-          {c.mots.map((m, k) => (
-            <Entree key={m} i={k * 2 + 4} className="flex items-center gap-5 rounded-[28px] bg-white px-7 py-5" style={{ boxShadow: '0 8px 0 #FFB2B2' }}>
-              <button disabled={!e.est_admin} aria-label={`Retirer ${m}`} onClick={() => agir('croustille.mot_retirer', { mot: m })} className="grid size-14 shrink-0 place-items-center rounded-full bg-rouge text-white disabled:cursor-default"><X size={34} weight="bold" /></button>
-              <span className="min-w-0 text-[48px] leading-tight font-black break-words">{m}</span>
-            </Entree>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

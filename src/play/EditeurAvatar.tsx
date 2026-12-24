@@ -1,9 +1,11 @@
 import { Crown, DiceFive, Palette, PencilSimple, Scissors, Smiley } from '@phosphor-icons/react'
+import { motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 import { appeler } from '../lib/etat'
 import type { AvatarT, Moi } from '../lib/types'
-import { Avatar, CHEVEUX, DECOS, FONDS, hasard, NB, PEAUX, PULLS } from '../ui/Avatar'
+import { Avatar, CHEVEUX, DECOS, FONDS, NB, PEAUX, PULLS } from '../ui/Avatar'
 import { Bouton, Feuille } from '../ui/base'
+import { useDes } from './des'
 
 const PARTIES = [
   { k: 'a', nom: 'Déco', I: Crown },
@@ -59,6 +61,7 @@ export function ChoixAvatar({ a, changer }: { a: AvatarT; changer: (a: AvatarT) 
 /** Un avatar qu'on touche pour le changer, à tout moment de la soirée. */
 export function MonAvatar({ moi, taille, children }: { moi: Moi; taille: number; children?: ReactNode }) {
   const [a, setA] = useState<AvatarT | null>(null)
+  const { montre, lancer, roule } = useDes((x) => setA((v) => (v ? x : null)))
   return (
     <>
       <button className="relative grid justify-items-center gap-4" aria-label="Modifier mon avatar" onClick={() => setA(moi.avatar)}>
@@ -72,11 +75,11 @@ export function MonAvatar({ moi, taille, children }: { moi: Moi; taille: number;
         {a && (
           <div className="grid gap-3">
             <div className="relative mx-auto">
-              <Avatar a={a} taille={132} />
-              <button aria-label="Au hasard" onClick={() => setA(hasard())} className="relief absolute -right-7 -bottom-1 grid size-13 place-items-center rounded-2xl border-2 border-trait bg-white text-violet-t"><DiceFive size={30} weight="fill" /></button>
+              <motion.span key={roule ? 'roule' : JSON.stringify(a)} className="block" initial={{ transform: 'scale(0.95)' }} animate={{ transform: 'scale(1)' }} transition={{ type: 'spring', duration: 0.4, bounce: 0.45 }}><Avatar a={montre ?? a} taille={132} /></motion.span>
+              <button aria-label="Au hasard" onClick={lancer} className="relief absolute -right-7 -bottom-1 grid size-13 place-items-center rounded-2xl border-2 border-trait bg-white text-violet-t"><DiceFive size={30} weight="fill" className={roule ? 'de-roule' : ''} /></button>
             </div>
             <ChoixAvatar a={a} changer={setA} />
-            <Bouton onClick={async () => { const { e: _, ...net } = a; await appeler('jn_avatar', { p_avatar: net }); setA(null) }}>Enregistrer</Bouton>
+            <Bouton disabled={roule} onClick={async () => { const { e: _, ...net } = a; await appeler('jn_avatar', { p_avatar: net }); setA(null) }}>Enregistrer</Bouton>
           </div>
         )}
       </Feuille>
