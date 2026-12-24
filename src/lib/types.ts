@@ -26,7 +26,7 @@ export type VueQuiz = {
   repartition: Record<string, number> | null
   classement: LigneScore[] | null
   /** Seulement à la barre, au jury et au verdict. Le décompte n'arrive qu'au verdict. */
-  proces?: { objections: string[]; votants: string[]; coupable?: boolean; contre?: number; pour?: number; peine?: string | null } | null
+  proces?: { objections: string[]; votants: string[]; coupable?: boolean; contre?: number; pour?: number; peine?: string | null; musique?: string | null } | null
 }
 export type FormatQuiz = 'choix' | 'vraifaux' | 'curseur'
 export type VueGrandQuiz = {

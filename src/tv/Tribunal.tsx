@@ -1,6 +1,7 @@
-import { Check, Gavel, HandPalm } from '@phosphor-icons/react'
+import { Check, Gavel, HandPalm, MusicNotes } from '@phosphor-icons/react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { CHANSONS, DUREE_GAGE, fermerGage, ouvrirGage, useGage } from '../lib/gages'
 import { ajuster, fr, minutes, SUSPENSE_VERDICT, trouver, useApres, useReste } from '../lib/outils'
 import { sons } from '../lib/sons'
 import type { Etat, Joueur } from '../lib/types'
@@ -49,10 +50,11 @@ function Colonnes() {
 
 function Accuse({ j, tampon }: { j: Joueur; tampon: boolean | null }) {
   const calme = useReducedMotion()
+  const danse = useGage()?.etat === 'joue' && !calme
   return (
     <div className="relative grid justify-items-center">
       <motion.div className="relative z-0 -mb-[34px]" initial={{ transform: calme ? 'none' : 'translateY(320px)' }} animate={{ transform: 'translateY(0px)' }} transition={{ type: 'spring', duration: 0.9, bounce: 0.3, delay: 0.25 }}>
-        <span className="block rounded-full border-[14px] border-white"><Avatar a={j.avatar} taille={470} /></span>
+        <span className={`block rounded-full border-[14px] border-white ${danse ? 'danse' : ''}`}><Avatar a={j.avatar} taille={470} /></span>
       </motion.div>
       <div data-pose className="relative z-10 w-full" style={{ height: 390 }}>
         <span className="absolute inset-x-0 top-0 block h-[62px] rounded-[20px]" style={{ background: BOIS.clair, boxShadow: `0 10px 0 ${BOIS.sombre}` }} />
@@ -153,6 +155,9 @@ function Peine({ e }: { e: Etat }) {
   const p = e.secrets!.proces!
   const contre = p.contre ?? 0, pour = p.pour ?? 0
   const t = fr(p.peine)
+  const coupable = !!p.coupable
+  // Le gage reste « fermé » pour la barre de l'hôte jusqu'à ce qu'il soit à l'écran.
+  useEffect(() => { if (coupable) ouvrirGage(p.musique ?? null); return fermerGage }, [coupable, p.peine, p.musique])
   return (
     <Entree i={3}>
       <Carte>
@@ -161,10 +166,32 @@ function Peine({ e }: { e: Etat }) {
           <span className="flex items-center gap-4 text-vert-t"><HandPalm size={62} weight="fill" />{pour}</span>
         </div>
         {p.coupable && p.peine
-          ? <div className="grid gap-4"><span className="text-[38px] leading-none font-black text-gris">La peine</span><p className="leading-[1.12] font-black" style={{ fontSize: t.length > 45 ? 50 : 60, textWrap: 'balance' }}>{t}</p></div>
+          ? <div className="grid gap-4"><span className="text-[38px] leading-none font-black text-gris">Le gage</span><p className="leading-[1.12] font-black" style={{ fontSize: t.length > 70 ? 43 : t.length > 45 ? 50 : 60, textWrap: 'balance' }}>{t}</p>{p.musique && <Chanson nom={p.musique} />}</div>
           : <p className="text-[54px] leading-[1.12] font-black" style={{ textWrap: 'balance' }}>{contre + pour === 0 ? 'Le jury dormait' : contre === pour ? 'Le doute profite à l\'accusé' : 'La famille pardonne'}</p>}
       </Carte>
     </Entree>
+  )
+}
+
+/** Le titre, puis le compte à rebours de lecture, puis les 30 secondes de danse. */
+function Chanson({ nom }: { nom: string }) {
+  const g = useGage()
+  const c = CHANSONS[nom]
+  const avant = useReste(g?.depart ?? null)
+  const calme = useReducedMotion()
+  if (!c) return null
+  const joue = g?.etat === 'joue'
+  return (
+    <div className="mt-2 grid gap-4 rounded-[28px] bg-violet-c px-7 py-6">
+      <div className="flex items-center gap-4 text-violet-t">
+        <MusicNotes size={48} weight="fill" className={`shrink-0 ${joue ? 'pulse-doux' : ''}`} />
+        <span className="min-w-0 flex-1 text-left text-[36px] leading-[1.1] font-black">{c.titre}<span className="block text-[26px] leading-[1.2] font-extrabold">{c.artiste}</span></span>
+        {!!g?.depart && <span className="text-[60px] leading-none font-black tabular-nums">{avant}</span>}
+      </div>
+      <span className="block h-[18px] overflow-hidden rounded-full bg-white">
+        {joue && <motion.span className="block h-full origin-left rounded-full bg-violet-f" initial={{ transform: 'scaleX(1)' }} animate={{ transform: 'scaleX(0)' }} transition={{ duration: calme ? 0 : DUREE_GAGE, ease: 'linear' }} />}
+      </span>
+    </div>
   )
 }
 

@@ -8,10 +8,10 @@ let maitre: GainNode | null = null
 let busMusique: GainNode | null = null
 let retrait: GainNode | null = null
 
-export type Reglages = { muet: boolean; musique: number; effets: number }
+export type Reglages = { muet: boolean; musique: number; effets: number; gageAuto: boolean }
 const CLE = 'jn-son'
 const lire = (): Reglages => {
-  const base = { muet: false, musique: 0.5, effets: 0.8 }
+  const base = { muet: false, musique: 0.5, effets: 0.8, gageAuto: true }
   try { return { ...base, ...JSON.parse(localStorage.getItem(CLE) ?? '{}') } } catch { return base }
 }
 let reglages = lire()
@@ -29,6 +29,8 @@ export function regler(x: Partial<Reglages>) {
   appliquer()
   abonnes.forEach((f) => f())
 }
+export const lireReglages = () => reglages
+export const quandRegle = (f: () => void) => { abonnes.add(f) }
 export const useReglages = () => useSyncExternalStore((f) => { abonnes.add(f); return () => abonnes.delete(f) }, () => reglages)
 
 /** À appeler dans un clic : les navigateurs interdisent le son avant. */

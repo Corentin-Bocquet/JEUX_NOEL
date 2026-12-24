@@ -125,3 +125,8 @@ h1, h2, h3, p { text-wrap: balance; }
   .flocon { display: none; }
   .reflet::after { display: none; }
 }
+
+/* L'accusé danse son gage, en rythme. */
+@keyframes danse { 0%, 100% { transform: translateY(0) rotate(-7deg) } 25% { transform: translateY(-26px) rotate(0) } 50% { transform: translateY(0) rotate(7deg) } 75% { transform: translateY(-26px) rotate(0) } }
+.danse { animation: danse 1.16s cubic-bezier(0.77, 0, 0.175, 1) infinite; transform-origin: 50% 90% }
+@media (prefers-reduced-motion: reduce) { .danse { animation: none } }

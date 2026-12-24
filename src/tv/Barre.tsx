@@ -1,6 +1,7 @@
-import { ArrowCounterClockwise, ArrowsOut, CaretRight, Check, Confetti, GearSix, HouseLine, Plus, Shuffle, Warning, X } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowsOut, CaretRight, Check, Confetti, GearSix, HouseLine, Play, Plus, Shuffle, Stop, Warning, X } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { agir, Bulle } from '../admin/agir'
+import { arreterGage, lancerGage, useGage } from '../lib/gages'
 import { fr, JEUX, longueurs, TEMPS_BARRE, trouver, mission } from '../lib/outils'
 import type { Etat } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
@@ -110,6 +111,7 @@ export function Barre({ e }: { e: Etat }) {
     return () => removeEventListener('keydown', f)
   }, [])
 
+  const gage = useGage()
   const c = e.croustille
   const place = c && e.phase === 'defense' && c.defenses.some((d) => d.statut === 'attente') ? 4 - c.mots.length : 0
   const petit = (nom: ReactNode, action: string, extra?: Record<string, unknown>) => <Bouton petit plein={false} ton="blanc" className="shrink-0 whitespace-nowrap" onClick={() => agir(action, { etape: e.etape, ...extra })}>{nom}</Bouton>
@@ -147,6 +149,10 @@ export function Barre({ e }: { e: Etat }) {
               {TEMPS_BARRE.map(([n, nom]) => <Bouton key={n} petit plein={false} className="min-w-13 text-base! whitespace-nowrap normal-case!" ton={e.durees.barre === n ? 'vert' : 'blanc'} aria-pressed={e.durees.barre === n} onClick={() => agir('barre.duree', { secondes: n })}>{nom}</Bouton>)}
             </div>
             {petit('Classement', 'suite')}
+          </>}
+          {e.jeu === 'secrets' && e.phase === 'verdict' && gage && <>
+            {petit(<><Shuffle weight="bold" />Autre gage</>, 'peine.autre')}
+            {gage.chanson && <Bouton petit plein={false} ton={gage.etat === 'joue' ? 'rouge' : 'violet'} className="min-w-36 shrink-0 whitespace-nowrap" onClick={gage.etat === 'joue' ? arreterGage : lancerGage}>{gage.etat === 'joue' ? <Stop weight="fill" size={20} /> : <Play weight="fill" size={20} />}{gage.etat === 'joue' ? 'Arrêter' : gage.etat === 'erreur' ? 'Réessayer' : 'Musique'}</Bouton>}
           </>}
           {e.jeu === 'secrets' && ['barre', 'jury'].includes(e.phase) && petit('Passer', 'barre.passer')}
           {e.jeu === 'secrets' && (e.phase === 'classement' || (e.phase === 'resultat' && !accusePresent(e))) && e.secrets!.restants > 0 && petit('Finir', 'quiz.podium')}

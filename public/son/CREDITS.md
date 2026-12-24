@@ -11,3 +11,6 @@ Entry of the Gladiators (Julius Fučík), enregistrement CC0 : https://opengamea
 - Kenney.nl : boutons, jingles, compte à rebours.
 - kirbydx, freesound.org/s/175409 : trombone.
 - OpenGameArt : Win sound effect, Well Done, Completion sound, Swishes.
+
+## Chansons des gages
+Macarena (Los del Río), YMCA (Village People), La danse des canards (J.J. Lionel) : extraits officiels de 30 secondes lus en direct depuis iTunes. Aucun fichier n'est copié dans ce dépôt.

@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { appeler, demarrer, useMagasin } from '../lib/etat'
+import { useGage } from '../lib/gages'
 import { adressePlay, JEUX, SUSPENSE_ELU, SUSPENSE_VERDICT, useEveil } from '../lib/outils'
 import { heure } from '../lib/etat'
 import { chargerPerso, tendre, type Ambiance } from '../lib/musique'
@@ -142,7 +143,8 @@ function useSonsDePhase(e: Etat | null) {
     else if (e.phase === 'podium' || c === 'mimes:fin' || c === 'croustille:fin') sons.fanfare()
     else if (c !== 'quiz:depart' && c !== 'secrets:resultat') sons.arrivee()
   }, [e])
-  const [nom, niveau] = e ? decor(e) : [null, 0]
+  const [nom, normal] = e ? decor(e) : [null, 0]
+  const niveau = useGage()?.etat === 'joue' ? 0 : normal
   useEffect(() => { musique(nom, niveau) }, [nom, niveau])
   useEffect(() => () => musique(null), [])
   // Pendant les réponses, la musique accélère et monte à mesure que le temps fond.

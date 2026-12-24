@@ -364,6 +364,11 @@ try {
     const v = (await etat(tele, 'tv')).secrets.proces
     verifier('coupable à la majorité, avec une peine', v.coupable === true && v.contre > v.pour && !!v.peine, JSON.stringify(v))
     verifier('le tampon tombe sur la télé', await attendre(() => tele.getByText('Coupable', { exact: true }).isVisible(), 6000))
+    // On tire des gages jusqu'à une danse : chacun ne sort qu'une fois.
+    const vus = [v.peine]
+    for (let n = 0; n < 8; n++) { await admin(tel, 'peine.autre'); vus.push((await etat(tele, 'tv')).secrets.proces.peine) }
+    verifier('neuf gages, jamais deux fois le même', new Set(vus).size === 9, vus.join(' / '))
+    verifier('un invité ne change pas le gage', !(await rpc(J[7], 'jn_admin', { p_action: 'peine.autre', p: {} })).ok)
     await pause(1200); await cliche(tele, 'tv-59-verdict'); await cliche(J[0], 'tel-60-verdict')
     await suite('Classement')
     verifier('le procès ne change aucun point', JSON.stringify((await etat(tele, 'tv')).secrets.classement) === avantProces)

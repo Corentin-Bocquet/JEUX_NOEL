@@ -1,4 +1,4 @@
-import { Faders, MusicNotes, Plus, SpeakerHigh, SpeakerSlash, Sparkle } from '@phosphor-icons/react'
+import { Faders, Gavel, MusicNotes, Plus, SpeakerHigh, SpeakerSlash, Sparkle } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { ajouterPerso, nbPerso, viderPerso } from '../lib/musique'
 import { regler, sons, useReglages } from '../lib/sons'
@@ -34,6 +34,10 @@ export function ReglageSon() {
       <button aria-label={r.muet ? 'Remettre le son' : 'Couper le son'} title={r.muet ? 'Remettre le son' : 'Couper le son'} aria-pressed={r.muet} className={`${ICONE} ${r.muet ? 'text-rouge-t!' : ''}`} onClick={() => regler({ muet: !r.muet })}>{r.muet ? <SpeakerSlash size={27} weight="bold" /> : <SpeakerHigh size={27} weight="bold" />}</button>
       <button aria-label="Volume" title="Volume" aria-expanded={ouvert} className={ICONE} onClick={() => { setMiennes(nbPerso()); setOuvert(!ouvert) }}><Faders size={27} weight="bold" /></button>
       {ouvert && <div data-volume className="absolute right-0 bottom-[62px] z-50 grid w-[360px] gap-3 rounded-3xl border-2 border-trait bg-white p-5 text-encre" style={{ boxShadow: '0 6px 0 #E5E5E5' }} data-pose>{ligne('musique', 'Musique', MusicNotes)}{ligne('effets', 'Effets', Sparkle)}
+        <label className="flex cursor-pointer items-center gap-3 border-t-2 border-trait pt-3 text-lg font-extrabold">
+          <Gavel size={26} weight="fill" className="text-gris" /><span className="flex-1">Musique des gages auto</span>
+          <input type="checkbox" checked={r.gageAuto} onChange={(x) => regler({ gageAuto: x.target.checked })} className="size-7" style={{ accentColor: '#58CC02' }} />
+        </label>
         <div className="flex items-center gap-3 border-t-2 border-trait pt-3 text-lg font-extrabold">
           <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-2xl py-1 hover:bg-fond">
             <Plus size={26} weight="bold" className="text-gris" />{miennes ? `${miennes} musique${miennes > 1 ? 's' : ''} à toi` : 'Tes musiques d\'accueil'}
@@ -41,7 +45,7 @@ export function ReglageSon() {
           </label>
           {miennes > 0 && <button className="shrink-0 rounded-xl px-3 py-1 text-rouge-t hover:bg-fond" onClick={async () => { await viderPerso().catch(() => {}); setMiennes(0) }}>Enlever</button>}
         </div>
-        <a href={`${import.meta.env.BASE_URL}son/CREDITS.md`} target="_blank" rel="noreferrer" className="text-sm font-bold text-gris">Musiques : Kevin MacLeod, CC BY 4.0</a>
+        <a href={`${import.meta.env.BASE_URL}son/CREDITS.md`} target="_blank" rel="noreferrer" className="text-sm font-bold text-gris">Musiques : Kevin MacLeod, CC BY 4.0. Gages : extraits iTunes</a>
       </div>}
     </div>
   )
