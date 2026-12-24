@@ -455,6 +455,17 @@ try {
     await suite('Retour au lobby', { exact: true })
     if (await tel.getByRole('dialog').count()) await tel.getByRole('dialog').getByRole('button', { name: 'Retour au lobby' }).click()
     await tel.getByRole('heading', { name: 'On joue à quoi' }).waitFor()
+    // Le trophée : la somme de tous les points de la soirée, connue de la télé seule.
+    const so = (await etat(tele, 'tv')).soiree
+    verifier('le trophée additionne les points de la soirée', so.length > 0 && so.every((x, i) => (!i || so[i - 1].total >= x.total)) && so[0].total >= Math.max(...Object.values(totaux)))
+    verifier('les téléphones ne connaissent pas le classement de la soirée', (await etat(J[0])).soiree === undefined)
+    verifier('un invité ne décerne pas le trophée', !(await rpc(J[0], 'jn_admin', { p_action: 'sacre', p: {} })).ok)
+    await rpc(tel, 'jn_admin', { p_action: 'sacre', p: {} })
+    await pause(5500)
+    await cliche(tele, 'tv-76-trophee')
+    verifier('la télé montre le trophée', await tele.getByText('points').first().isVisible() && (await etat(tele, 'tv')).phase === 'sacre')
+    await rpc(tel, 'jn_admin', { p_action: 'lobby', p: {} })
+    await pause(400)
     // L'éditeur de questions, pour les trois formats.
     await tel.getByRole('button', { name: 'Questions', exact: true }).click()
     const creer = async (texte, format, remplir) => {

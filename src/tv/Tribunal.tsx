@@ -7,6 +7,7 @@ import { sons } from '../lib/sons'
 import type { Etat, Joueur } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Confettis, Entree } from '../ui/base'
+import { Sueur } from './Scenettes'
 
 const BOIS = { clair: '#D9924A', moyen: '#B8712E', sombre: '#8F5420' }
 
@@ -23,7 +24,7 @@ export function Tribunal({ e }: { e: Etat }) {
     <div className="absolute -inset-x-[300px] inset-y-0 overflow-hidden text-white transition-colors duration-500" style={{ background: fond }}>
       <Colonnes />
       <div className="absolute bottom-0 left-[420px] w-[760px]">
-        <Accuse j={j} tampon={connu ? !!p.coupable : null} />
+        <Accuse j={j} tampon={connu ? !!p.coupable : null} fin={e.phase === 'barre' ? e.fin : null} />
       </div>
       <div className="absolute top-[70px] right-[390px] bottom-[70px] left-[1290px] flex flex-col justify-center gap-10">
         <Entree className="rounded-[40px] bg-white px-10 pt-7 pb-9 text-encre" style={{ boxShadow: '0 12px 0 #0000002e' }}>
@@ -48,13 +49,14 @@ export function Colonnes() {
   )
 }
 
-export function Accuse({ j, tampon }: { j: Joueur; tampon: boolean | null }) {
+export function Accuse({ j, tampon, fin = null }: { j: Joueur; tampon: boolean | null; fin?: number | null }) {
   const calme = useReducedMotion()
+  const r = useReste(fin, 11)
   const danse = useGage()?.etat === 'joue' && !calme
   return (
     <div className="relative grid justify-items-center">
       <motion.div className="relative z-0 -mb-[34px]" initial={{ transform: calme ? 'none' : 'translateY(320px)' }} animate={{ transform: 'translateY(0px)' }} transition={{ type: 'spring', duration: 0.9, bounce: 0.3, delay: 0.25 }}>
-        <span className={`block rounded-full border-[14px] border-white ${danse ? 'danse' : ''}`}><Avatar a={j.avatar} taille={470} /></span>
+        <span className={`block rounded-full border-[14px] border-white ${danse ? 'danse' : ''}`}><Avatar a={j.avatar} taille={470} /></span>{r > 0 && r <= 10 && <Sueur />}
       </motion.div>
       <div data-pose className="relative z-10 w-full" style={{ height: 390 }}>
         <span className="absolute inset-x-0 top-0 block h-[62px] rounded-[20px]" style={{ background: BOIS.clair, boxShadow: `0 10px 0 ${BOIS.sombre}` }} />

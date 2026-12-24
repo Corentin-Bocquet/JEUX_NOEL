@@ -114,6 +114,20 @@ h1, h2, h3, p { text-wrap: balance; }
 .balance { transform-origin: 50% 0; animation: balance 4s ease-in-out infinite; }
 .lampe { animation: lampe 2.5s ease-in-out infinite; }
 .pulse-doux { animation: pulse-doux 1s ease-in-out infinite; }
+.flamme { transform-origin: 50% 100%; animation: flamme 0.62s ease-in-out infinite; }
+.flamme-b { animation-duration: 0.46s; animation-direction: reverse; }
+.goutte { animation: goutte 1s linear infinite; }
+.galop { animation: galop 0.56s ease-in-out infinite; }
+.patte { transform-box: fill-box; transform-origin: 50% 0; animation: patte 0.56s ease-in-out infinite; }
+.patte-b { animation-delay: -0.28s; }
+.cadeau { animation: cadeau 5s linear infinite both; }
+.allumee { animation: allumee 700ms var(--ease-sortie); transform-box: fill-box; transform-origin: center; }
+@keyframes flamme { 0%, 100% { transform: scale(1, 1) skewX(0deg); } 30% { transform: scale(0.96, 1.07) skewX(3deg); } 65% { transform: scale(1.03, 0.94) skewX(-3deg); } }
+@keyframes goutte { 0% { opacity: 0; transform: translateY(-14px) scale(0.7); } 20% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(96px) scale(1); } }
+@keyframes galop { 50% { transform: translateY(-14px) rotate(-1.2deg); } }
+@keyframes patte { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
+@keyframes cadeau { from { transform: translateY(0) rotate(-16deg); } to { transform: translateY(1360px) rotate(20deg); } }
+@keyframes allumee { 0% { transform: scale(1); } 35% { transform: scale(2.4); } 100% { transform: scale(1); } }
 .tremble { animation: tremble 500ms ease-in-out infinite; }
 .reflet { position: relative; overflow: hidden; }
 .reflet::after {
@@ -121,7 +135,7 @@ h1, h2, h3, p { text-wrap: balance; }
   background: rgb(255 255 255 / 0.35); animation: reflet 3.4s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .flotte, .cligne, .pulse-doux, .tremble, .flocon, .rayons, .balance, .lampe { animation: none !important; }
+  .flotte, .cligne, .pulse-doux, .tremble, .flocon, .rayons, .balance, .lampe, .flamme, .goutte, .galop, .patte, .cadeau, .allumee { animation: none !important; }
   .flocon { display: none; }
   .reflet::after { display: none; }
 }

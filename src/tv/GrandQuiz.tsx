@@ -10,6 +10,7 @@ import { Pepin } from '../ui/Pepin'
 import { Vignette } from '../ui/Vignette'
 import { Chiffre, Presence } from './Croustille'
 import { Classement, Podium } from './Quiz'
+import { BouleDeNeige } from './Scenettes'
 import { EnTete } from './Tv'
 
 const VERT = JEUX.quiz.couleur
@@ -78,6 +79,7 @@ function Question({ e, q }: { e: Etat; q: VueGrandQuiz }) {
   const t = fr(q.texte)
   const curseur = q.type === 'curseur'
   const total = q.repondu.length
+  const trouve = total > 0 && (curseur || (q.repartition?.[q.bonne ?? 0] ?? 0) > 0)
   return (
     <div className="absolute inset-0">
       <EnTete e={e}>
@@ -109,7 +111,8 @@ function Question({ e, q }: { e: Etat; q: VueGrandQuiz }) {
         </div>
       </>}
       {!fini && <Presence joueurs={e.joueurs} faits={q.repondu} max={92} />}
-      {fini && total > 0 && <Confettis n={90} cle={q.manche ?? 0} />}
+      {fini && trouve && <Confettis n={90} cle={q.manche ?? 0} />}
+      {fini && !curseur && total > 0 && !trouve && <BouleDeNeige key={q.manche} debut={e.debut} delai={2600} />}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { ArrowCounterClockwise, ArrowsOut, CaretRight, Check, Confetti, GearSix, HouseLine, Play, Plus, Shuffle, Stop, Warning, X } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowsOut, CaretRight, Check, Confetti, GearSix, HouseLine, Play, Plus, Shuffle, Stop, Trophy, Warning, X } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { agir, Bulle } from '../admin/agir'
 import { arreterGage, lancerGage, useGage } from '../lib/gages'
@@ -20,6 +20,7 @@ function etapeSuivante(e: Etat): Action | null {
   const retour: Action = { nom: 'Retour aux jeux', action: 'lobby' }
   const presents = e.joueurs.filter((j) => !j.absent).length
   const parle = (d?: { joueur: string }) => trouver(e.joueurs, d?.joueur)?.prenom ?? 'suivant'
+  if (e.jeu === 'lobby' && e.phase === 'sacre') return retour
   if (e.jeu === 'killer') {
     if (e.killer?.statut === 'en_cours') return retour
     return presents < 2 ? { nom: 'Il faut 2 joueurs', bloque: true } : { nom: e.killer ? 'Relancer' : 'Distribuer les missions', action: 'killer.lancer', ton: 'rouge' }
@@ -134,6 +135,7 @@ export function Barre({ e }: { e: Etat }) {
           </>
         )}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
+          {e.jeu === 'lobby' && e.phase !== 'sacre' && !!e.soiree?.[0]?.total && <Bouton petit plein={false} ton="orange" className="shrink-0 whitespace-nowrap" onClick={() => agir('sacre', { etape: e.etape })}><Trophy size={22} weight="fill" />Trophée de la soirée</Bouton>}
           {litige && <Bouton petit plein={false} ton="orange" className="shrink-0 whitespace-nowrap" onClick={() => setFeuille('litige')}><Warning size={22} weight="fill" />Mission contestée</Bouton>}
           {e.jeu === 'quiz' && e.phase === 'accueil' && (
             <div role="group" aria-label="Nombre de questions" className="flex shrink-0 items-center gap-2"><span className="mr-1 font-extrabold text-gris">Questions</span>

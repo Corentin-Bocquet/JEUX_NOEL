@@ -3,13 +3,14 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { ajuster, SUSPENSE, trouver, useApres, useCompteur, fr } from '../lib/outils'
 import { sons } from '../lib/sons'
-import type { Etat, LigneScore } from '../lib/types'
+import type { AvatarT, Etat, LigneScore } from '../lib/types'
 import { Avatar } from '../ui/Avatar'
 import { BarreTemps, Confettis, Entree } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { Chiffre, Presence } from './Croustille'
 import { D, Disque, PLEIN, useRoue } from './Roue'
 import { ImageSecret, useImageSecret } from './ImageSecret'
+import { BouleDeNeige, Enveloppe, Flammes } from './Scenettes'
 import { Tribunal } from './Tribunal'
 import { EnTete } from './Tv'
 
@@ -29,7 +30,7 @@ function Question({ e }: { e: Etat }) {
   const t = fr(q.texte)
   return (
     <div className="absolute inset-0 bg-white">
-      <EnTete e={e}><BarreTemps key={e.phase} fin={e.fin} duree={lecture ? 5 : e.durees.reponse} hauteur={44} />{!lecture && <Chiffre fin={e.fin} max={e.durees.reponse} />}</EnTete>
+      <EnTete e={e}><BarreTemps key={e.phase} fin={e.fin} duree={lecture ? 7 : e.durees.reponse} hauteur={44} />{!lecture && <Chiffre fin={e.fin} max={e.durees.reponse} />}</EnTete>
       <div className="absolute inset-x-14 top-[200px] bottom-[230px] flex items-center justify-center gap-16">
         {image ? <Entree i={0}><ImageSecret src={image} taille={600} /></Entree> : <Pepin humeur="malin" taille={360} />}
         <div className="relative max-w-[1280px] rounded-[48px] border-[5px] border-trait bg-white px-16 py-14">
@@ -38,6 +39,7 @@ function Question({ e }: { e: Etat }) {
         </div>
       </div>
       {!lecture && <Presence joueurs={e.joueurs} faits={q.repondu} />}
+      {lecture && <Enveloppe key={q.manche} debut={e.debut} />}
     </div>
   )
 }
@@ -81,22 +83,26 @@ function Revelation({ e }: { e: Etat }) {
         </Entree>
       )}
       {pret && <Confettis n={150} cle={q.manche ?? 0} />}
+      {gagnants.length === 0 && <BouleDeNeige key={q.manche} debut={e.debut} delai={SUSPENSE + 1800} />}
     </div>
   )
 }
 
 const rang = (l: LigneScore[], f: (x: LigneScore) => number) => [...l].sort((a, b) => f(b) - f(a)).map((x) => x.id)
 
-function Ligne({ x, e, i, place, h, apres, rangs }: { x: LigneScore; e: Etat; i: number; place: number; h: number; apres: boolean; rangs: number }) {
+function Ligne({ x, e, i, place, h, apres, rangs, double }: { x: LigneScore; e: Etat; i: number; place: number; h: number; apres: boolean; rangs: number; double: boolean }) {
   const j = trouver(e.joueurs, x.id)
   const v = useCompteur(apres ? x.total : x.total - x.gain, 900, 0, x.total - x.gain)
   if (!j) return null
+  const feu = apres ? x.serie >= 3 : x.serie >= 4 || (x.serie === 3 && !x.gain)
+  const tete = (t: number) => <Tete a={j.avatar} taille={t} feu={feu} saute={apres && double} />
+  const devant = double ? { zIndex: 5 } : null
   const ou = (y: number, colonne = 0) => ({ transform: `translate(${colonne * 924}px, ${y * (h + 16)}px)` })
   if (rangs) return (
-    <motion.div data-pose={place > i ? '' : undefined} className="absolute left-0 flex w-[884px] items-center gap-5 rounded-[26px] border-4 border-trait bg-white px-6" style={{ height: h }}
+    <motion.div data-pose={place > i ? '' : undefined} className="absolute left-0 flex w-[884px] items-center gap-5 rounded-[26px] border-4 border-trait bg-white px-6" style={{ height: h, ...devant }}
       initial={false} animate={ou(place % rangs, Math.floor(place / rangs))} transition={{ duration: 0.9, delay: 0.5, ease: [0.77, 0, 0.175, 1] }}>
       <span className={`w-14 text-center text-[40px] font-black tabular-nums ${i === 0 ? 'text-orange-f' : 'text-gris'}`}>{i + 1}</span>
-      <Avatar a={j.avatar} taille={h - 18} />
+      {tete(h - 18)}
       <span className="min-w-0 flex-1 font-black whitespace-nowrap" style={{ fontSize: ajuster(j.prenom, 290, 40) }}>{j.prenom}</span>
       {x.serie > 1 && <span className="flex items-center gap-2.5 text-[34px] font-black text-orange-f"><Fire weight="fill" />{x.serie}</span>}
       <span className={`w-[120px] text-right text-[30px] font-black text-vert-t tabular-nums transition-opacity duration-300 ${apres || !x.gain ? 'opacity-0' : ''}`}>+{x.gain}</span>
@@ -104,10 +110,10 @@ function Ligne({ x, e, i, place, h, apres, rangs }: { x: LigneScore; e: Etat; i:
     </motion.div>
   )
   return (
-    <motion.div data-pose={place > i ? '' : undefined} className="absolute inset-x-0 flex items-center gap-8 rounded-[28px] border-4 border-trait bg-white px-8" style={{ height: h }}
+    <motion.div data-pose={place > i ? '' : undefined} className="absolute inset-x-0 flex items-center gap-8 rounded-[28px] border-4 border-trait bg-white px-8" style={{ height: h, ...devant }}
       initial={false} animate={ou(place)} transition={{ duration: 0.9, delay: 0.5, ease: [0.77, 0, 0.175, 1] }}>
       <span className={`w-16 text-center text-[46px] font-black tabular-nums ${i === 0 ? 'text-orange-f' : 'text-gris'}`}>{i + 1}</span>
-      <Avatar a={j.avatar} taille={h - 22} />
+      {tete(h - 22)}
       <span className="min-w-0 flex-1 font-black" style={{ fontSize: Math.min(50, h * 0.64) }}>{j.prenom}</span>
       {x.serie > 1 && <span className="flex items-center gap-3 text-[42px] font-black text-orange-f"><Fire weight="fill" />{x.serie}</span>}
       <span className={`w-[190px] text-right text-[40px] font-black text-vert-t tabular-nums transition-opacity duration-300 ${apres || !x.gain ? 'opacity-0' : ''}`}>+{x.gain}</span>
@@ -116,11 +122,28 @@ function Ligne({ x, e, i, place, h, apres, rangs }: { x: LigneScore; e: Etat; i:
   )
 }
 
+/** Le visage d'une ligne : il prend feu après trois bonnes réponses de suite, et saute par-dessus ceux qu'il double. */
+function Tete({ a, taille, feu, saute }: { a: AvatarT; taille: number; feu: boolean; saute: boolean }) {
+  const calme = useReducedMotion()
+  return (
+    <motion.span data-saute={saute || undefined} className="relative block shrink-0" initial={false}
+      animate={saute && !calme ? { transform: ['translateY(0px) scale(1) rotate(0deg)', 'translateY(-34px) scale(1.5) rotate(-12deg)', 'translateY(0px) scale(1) rotate(0deg)'] } : { transform: 'translateY(0px) scale(1) rotate(0deg)' }}
+      transition={{ duration: 0.9, delay: saute ? 0.5 : 0, ease: 'easeInOut' }}>
+      {feu && <Flammes taille={taille} />}
+      <span className="relative block"><Avatar a={a} taille={taille} /></span>
+    </motion.span>
+  )
+}
+
 /** Part de l'ancien classement, puis les points s'ajoutent et les lignes se doublent. */
 export function Classement({ e, l, reste }: { e: Etat; l: LigneScore[]; reste?: number }) {
   const [apres, setApres] = useState(false)
   useEffect(() => { const t = setTimeout(() => setApres(true), 1300); return () => clearTimeout(t) }, [])
-  const ordre = apres ? rang(l, (x) => x.total) : rang(l, (x) => x.total - x.gain)
+  const vieux = rang(l, (x) => x.total - x.gain), neuf = rang(l, (x) => x.total)
+  const ordre = apres ? neuf : vieux
+  const double = (id: string) => l.some((x) => x.total !== x.gain) && neuf.indexOf(id) < vieux.indexOf(id)
+  const bouge = l.some((x) => double(x.id))
+  useEffect(() => { if (!apres || !bouge) return; const t = setTimeout(sons.saut, 500); return () => clearTimeout(t) }, [apres, bouge])
   // Personne n'est laissé de côté : une colonne jusqu'à 10 joueurs, deux au-delà, les 24 premiers au maximum.
   const n = Math.min(24, l.length)
   const rangs = n > 10 ? Math.ceil(n / 2) : 0
@@ -129,10 +152,10 @@ export function Classement({ e, l, reste }: { e: Etat; l: LigneScore[]; reste?: 
     <div className="absolute inset-0">
       <h1 className="pt-10 text-center text-[76px] leading-none font-black">Classement</h1>
       {!!reste && <span className="absolute top-12 right-14 rounded-2xl bg-fond px-7 py-3.5 text-[36px] leading-none font-black text-gris">{reste === 1 ? 'Dernière question' : `Encore ${reste} questions`}</span>}
-      <div className={`absolute ${rangs ? 'inset-x-14' : 'inset-x-[260px]'} top-[150px] bottom-10 overflow-hidden`}>
+      <div className={`absolute ${rangs ? 'inset-x-14' : 'inset-x-[260px]'} top-[150px] bottom-10`}>
         {l.map((x) => {
           const i = ordre.indexOf(x.id)
-          return i < n && <Ligne key={x.id} x={x} e={e} i={i} place={i} h={h} apres={apres} rangs={rangs} />
+          return i < n && <Ligne key={x.id} x={x} e={e} i={i} place={i} h={h} apres={apres} rangs={rangs} double={double(x.id)} />
         })}
       </div>
     </div>

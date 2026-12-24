@@ -28,7 +28,7 @@ function forme(e: Etage, dy = 0) {
   return `M0 ${e.haut + dy}C${n1(e.d * 0.16)} ${n1(e.haut + dy + h * 0.42)} ${n1(e.d * 0.58)} ${n1(e.haut + dy + h * 0.66)} ${depart}${p}C${n1(-e.d * 0.58)} ${n1(e.haut + dy + h * 0.66)} ${n1(-e.d * 0.16)} ${n1(e.haut + dy + h * 0.42)} 0 ${e.haut + dy}Z`
 }
 
-function Branches({ e, i }: { e: Etage; i: number }) {
+function Branches({ e, i, lampes }: { e: Etage; i: number; lampes?: number }) {
   const [clair, sombre] = VERTS[i]
   const f = forme(e), dessus = ETAGES[i + 1]
   const rangs = [0.34, 0.62].map((t) => bord({ ...e, bas: e.bas - (e.bas - e.haut) * t * 0.78, d: e.d * (1 - t * 0.72), pointes: Math.max(2, e.pointes - Math.round(t * 5)) }, 0, 0.86))
@@ -49,27 +49,29 @@ function Branches({ e, i }: { e: Etage; i: number }) {
       <path d={`M${-e.d * 0.86} ${e.bas - 74}Q0 ${e.bas + 14} ${e.d * 0.86} ${e.bas - 74}`} fill="none" stroke="#174D08" strokeWidth="5" strokeLinecap="round" />
       {Array.from({ length: n }, (_, z) => {
         const u = (z + 0.5) / n, x = e.d * 0.86 * (2 * u - 1), y = e.bas - 74 + 2 * 88 * u * (1 - u)
-        return <Ampoule key={z} x={x} y={y} i={z + i} />
+        return <Ampoule key={z} x={x} y={y} i={z + i} eteinte={lampes !== undefined && z >= lampes} neuve={lampes !== undefined} />
       })}
     </g>
   )
 }
 
-export const Ampoule = ({ x, y, i }: { x: number; y: number; i: number }) => (
+export const Ampoule = ({ x, y, i, eteinte = false, neuve = false }: { x: number; y: number; i: number; eteinte?: boolean; neuve?: boolean }) => (
   <g transform={`translate(${n1(x)} ${n1(y)})`}>
-    <rect x="-5" y="-3" width="10" height="9" rx="2" fill="#174D08" />
-    <path className="lampe" style={{ animationDelay: `${(i % 5) * -0.5}s` }} d="M-7 6h14c5 8 1 19-7 23-8-4-12-15-7-23z" fill={LAMPES[i % 5]} />
-    <path d="M-3 11q-2 5 0 9" stroke="#fff" strokeOpacity=".8" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+    <g key={String(eteinte)} className={neuve && !eteinte ? 'allumee' : undefined} transform={neuve ? 'scale(2.2)' : undefined}>
+      <rect x="-5" y="-3" width="10" height="9" rx="2" fill="#174D08" />
+      <path className={eteinte ? undefined : 'lampe'} style={{ animationDelay: `${(i % 5) * -0.5}s` }} d="M-7 6h14c5 8 1 19-7 23-8-4-12-15-7-23z" fill={eteinte ? '#1D5A0C' : LAMPES[i % 5]} />
+      {!eteinte && <path d="M-3 11q-2 5 0 9" stroke="#fff" strokeOpacity=".8" strokeWidth="2.6" strokeLinecap="round" fill="none" />}
+    </g>
   </g>
 )
 
 /** Étoile à facettes : une moitié claire, une moitié foncée par branche. */
-function Etoile() {
+function Etoile({ eteinte = false }: { eteinte?: boolean }) {
   const p = Array.from({ length: 10 }, (_, i) => { const a = (-90 + i * 36) * Math.PI / 180, r = i % 2 ? 26 : 60; return [n1(r * Math.cos(a)), n1(r * Math.sin(a))] })
   return (
     <g transform="translate(960 220) scale(.84)">
-      <path d={`M${p.map((q) => q.join(' ')).join('L')}Z`} fill="#FFC800" stroke="#E08A00" strokeWidth="12" strokeLinejoin="round" />
-      {p.map((q, i) => <path key={i} d={`M0 0L${q.join(' ')}L${p[(i + 1) % 10].join(' ')}Z`} fill={i % 2 ? '#FFE05C' : '#FFB800'} />)}
+      <path d={`M${p.map((q) => q.join(' ')).join('L')}Z`} fill={eteinte ? '#D5D5D5' : '#FFC800'} stroke={eteinte ? '#B4B4B4' : '#E08A00'} strokeWidth="12" strokeLinejoin="round" />
+      {p.map((q, i) => <path key={i} d={`M0 0L${q.join(' ')}L${p[(i + 1) % 10].join(' ')}Z`} fill={eteinte ? (i % 2 ? '#EDEDED' : '#D5D5D5') : i % 2 ? '#FFE05C' : '#FFB800'} />)}
     </g>
   )
 }
@@ -106,5 +108,21 @@ export function Sapin() {
       <g transform="translate(960 0)">{ETAGES.map((e, i) => <Branches key={i} e={e} i={i} />)}</g>
       <Etoile />
     </>
+  )
+}
+
+/** Le nombre de joueurs qui allume tout le sapin du menu, étoile comprise. */
+const COMPLET = 14
+/** Le sapin du menu : chaque arrivée allume deux ou trois lampes de plus, du pied vers la cime. */
+export function SapinMenu({ n, largeur }: { n: number; largeur: number }) {
+  const total = ETAGES.reduce((s, e) => s + e.pointes - 1, 0)
+  let reste = Math.round(total * Math.min(1, n / COMPLET))
+  return (
+    <svg data-dessin aria-hidden viewBox="440 130 1040 960" width={largeur} className="shrink-0">
+      <path d="M912 940h96l8 60h-112z" fill="#8A5A2B" />
+      <path d="M850 1000h220l-22 66q-4 12-16 12H888q-12 0-16-12z" fill="#E02F2F" /><rect x="838" y="990" width="244" height="26" rx="13" fill="#FFC800" />
+      <g transform="translate(960 0)">{ETAGES.map((e, i) => { const l = Math.min(e.pointes - 1, reste); reste -= l; return <Branches key={i} e={e} i={i} lampes={l} /> })}</g>
+      <Etoile eteinte={n < COMPLET} />
+    </svg>
   )
 }

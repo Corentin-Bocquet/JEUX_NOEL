@@ -121,6 +121,8 @@ export type Etat = {
   secrets: VueQuiz | null
   killer: VueKiller | null
   mimes: VueMimes | null
+  /** Les points de tous les quiz de la soirée, sur la télé et au menu seulement. */
+  soiree?: { id: string; total: number }[]
   est_admin: boolean
   moi: Moi | null
   admin: VueAdmin | null

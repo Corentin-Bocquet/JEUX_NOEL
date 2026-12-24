@@ -66,8 +66,8 @@ function effacer(d: number) {
 }
 const pret = () => (ctx && sortie && ctx.state === 'running' ? { c: ctx, s: sortie, t: ctx.currentTime + 0.01 } : null)
 
-type Effet = 'pop' | 'arrivee' | 'question' | 'swish' | 'clic' | 'cran' | 'tic' | 'tac' | 'compte' | 'gong' | 'gong-grave' | 'roulement' | 'revelation' | 'bravo' | 'applaudissements' | 'fanfare' | 'trombone' | 'mission' | 'defense' | 'boule'
-const NOMS: Effet[] = ['clic', 'cran', 'pop', 'arrivee', 'question', 'swish', 'gong', 'tic', 'tac', 'compte', 'bravo', 'trombone', 'roulement', 'revelation', 'applaudissements', 'fanfare', 'defense', 'mission', 'gong-grave', 'boule']
+type Effet = 'pop' | 'arrivee' | 'question' | 'swish' | 'clic' | 'cran' | 'tic' | 'tac' | 'compte' | 'gong' | 'gong-grave' | 'roulement' | 'revelation' | 'bravo' | 'applaudissements' | 'fanfare' | 'trombone' | 'mission' | 'defense' | 'boule' | 'papier' | 'neige' | 'grelots'
+const NOMS: Effet[] = ['clic', 'cran', 'pop', 'arrivee', 'question', 'swish', 'gong', 'tic', 'tac', 'compte', 'bravo', 'trombone', 'roulement', 'revelation', 'applaudissements', 'fanfare', 'defense', 'mission', 'gong-grave', 'boule', 'papier', 'neige', 'grelots']
 const effets = new Map<Effet, AudioBuffer>()
 async function chargerEffets(c: AudioContext) {
   await Promise.all(NOMS.map(async (n) => {
@@ -115,5 +115,11 @@ export const sons = {
   defense: () => { effacer(1.6); jouer('defense', { v: 0.8 }) },
   elimination: () => { effacer(3.5); jouer('gong-grave') },
   casse: () => jouer('boule'),
+  sceau: () => jouer('pop', { v: 0.7, vitesse: 0.8 }),
+  papier: () => { jouer('papier', { v: 0.8 }); jouer('papier', { v: 0.6, t: 0.3, vitesse: 0.85 }) },
+  saut: () => jouer('swish', { v: 0.5, vitesse: 1.15 }),
+  lancer: () => jouer('swish', { v: 0.7, vitesse: 0.7 }),
+  neige: () => { effacer(0.8); jouer('neige') },
+  grelots: () => { effacer(2.4); jouer('grelots', { v: 0.8 }) },
   fanfare: () => { effacer(4); jouer('fanfare'); jouer('applaudissements', { t: 0.5 }) },
 }

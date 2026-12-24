@@ -4,7 +4,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { appeler, demarrer, useMagasin } from '../lib/etat'
 import { useGage } from '../lib/gages'
-import { adressePlay, JEUX, SUSPENSE_ELU, SUSPENSE_VERDICT, useEveil } from '../lib/outils'
+import { adressePlay, JEUX, SUSPENSE_ELU, SUSPENSE_SACRE, SUSPENSE_VERDICT, useEveil } from '../lib/outils'
 import { heure } from '../lib/etat'
 import { chargerPerso, tendre, type Ambiance } from '../lib/musique'
 import { activerSons, musique, sons } from '../lib/sons'
@@ -19,6 +19,8 @@ import { Quiz } from './Quiz'
 import { KillerTv, AnnonceKiller, useAnnonces } from './KillerTv'
 import { MimesTv } from './MimesTv'
 import { ReglageSon } from './ReglageSon'
+import { Sacre } from './Sacre'
+import { Traineau } from './Scenettes'
 
 /** Scène fixe de 1920x1080 mise à l'échelle : même rendu quel que soit l'écran. La barre de l'hôte a sa propre place, dessous. */
 function Scene({ children, barre, fond = '#fff' }: { children: ReactNode; barre?: ReactNode; fond?: string }) {
@@ -130,6 +132,7 @@ function useSonsDePhase(e: Etat | null) {
     else if (c === 'secrets:reponse' || c === 'quiz:reponse' || c === 'mimes:mime') sons.gong()
     else if (c === 'croustille:revelation' && e.croustille?.question?.type === 'capable') sons.roulement(SUSPENSE_ELU / 1000 - 0.1)
     else if (c === 'croustille:revelation' || c === 'secrets:classement' || c === 'quiz:classement') sons.revelation()
+    else if (c === 'lobby:sacre') sons.roulement(SUSPENSE_SACRE / 1000)
     else if (c === 'secrets:barre') sons.audience()
     else if (c === 'secrets:jury') sons.question()
     else if (c === 'secrets:verdict') sons.roulement(SUSPENSE_VERDICT / 1000)
@@ -171,6 +174,15 @@ export default function Tv() {
   useEveil()
   useSonsDePhase(parti ? e : null)
   const annonce = useAnnonces(parti ? e : null)
+  // Un nouveau jeu commence : le traîneau passe.
+  const [passage, setPassage] = useState(0)
+  const dernier = useRef<string | null>(null)
+  const jeu = parti ? e?.jeu ?? null : null
+  useEffect(() => {
+    if (jeu && dernier.current && jeu !== dernier.current && jeu !== 'lobby') setPassage((x) => x + 1)
+    if (jeu === 'lobby') setPassage(0)
+    if (jeu) dernier.current = jeu
+  }, [jeu])
   // Un petit son sous la souris de l'hôte, sur tous les boutons.
   useEffect(() => {
     const cible = (ev: Event) => (ev.target instanceof Element ? ev.target.closest('button:not(:disabled), a') : null)
@@ -201,7 +213,7 @@ export default function Tv() {
   const cle = e.jeu === 'croustille' ? `c${e.phase === 'accueil' || e.phase === 'fin' ? e.phase : e.croustille?.manche}${['liste', 'defense', 'bilan'].includes(e.phase) ? e.etape : ''}`
     : e.jeu === 'secrets' ? `s${['accueil', 'classement', 'podium'].includes(e.phase) ? e.phase : e.secrets?.manche}${['barre', 'jury', 'verdict'].includes(e.phase) ? 'p' : ''}`
     : e.jeu === 'quiz' ? `q${['accueil', 'depart', 'classement', 'podium', 'question'].includes(e.phase) ? e.phase : e.quiz?.manche}`
-    : e.jeu === 'mimes' ? `m${e.phase}${e.mimes?.tour}` : e.jeu
+    : e.jeu === 'mimes' ? `m${e.phase}${e.mimes?.tour}` : e.jeu === 'lobby' && e.phase === 'sacre' ? 'sacre' : e.jeu
 
   return (
     <Scene fond={fond} barre={e.est_admin && <><Barre e={e} /><FicheJoueur e={e} id={fiche} fermer={() => setFiche(null)} /></>}>
@@ -210,7 +222,7 @@ export default function Tv() {
         <motion.div key={cle} className="absolute inset-0"
           initial={{ opacity: 0, transform: calme ? 'none' : 'translateY(40px)' }} animate={{ opacity: 1, transform: calme ? 'none' : 'translateY(0px)' }} exit={{ opacity: 0, transform: calme ? 'none' : 'translateY(-30px)' }}
           transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}>
-          {e.jeu === 'lobby' ? <Lobby e={e} choisir={setFiche} />
+          {cle === 'sacre' ? <Sacre e={e} /> : e.jeu === 'lobby' ? <Lobby e={e} choisir={setFiche} />
             : e.jeu === 'killer' ? <KillerTv e={e} />
             : e.phase === 'accueil' ? <Accueil jeu={e.jeu} />
             : e.jeu === 'croustille' ? <Croustille e={e} />
@@ -220,6 +232,7 @@ export default function Tv() {
         </motion.div>
       </AnimatePresence>
       </div>
+      {passage > 0 && !calme && <Traineau key={passage} fini={() => setPassage(0)} />}
       <AnimatePresence>{annonce && <AnnonceKiller key={annonce.id} a={annonce} e={e} />}</AnimatePresence>
       {!enLigne && <div className="absolute top-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-rouge px-7 py-3 text-2xl font-black text-white"><WifiSlash weight="bold" /> Reconnexion</div>}
     </Scene>

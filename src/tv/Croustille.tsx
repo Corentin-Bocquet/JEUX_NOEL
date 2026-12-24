@@ -303,7 +303,7 @@ function Defense({ e }: { e: Etat }) {
   return (
     <div className="absolute -inset-x-[300px] inset-y-0 overflow-hidden text-white" style={{ background: COTES[k].t }}>
       <Decor />
-      <div className="absolute bottom-0 left-[420px] w-[760px]"><Accuse j={j} tampon={null} /></div>
+      <div className="absolute bottom-0 left-[420px] w-[760px]"><Accuse j={j} tampon={null} fin={e.fin} /></div>
       <div className="absolute top-[70px] right-[390px] bottom-[70px] left-[1290px] flex flex-col justify-center gap-10">
         <Entree className="rounded-[40px] bg-white px-10 pt-7 pb-9 text-encre">
           <span className="mb-4 flex items-center justify-between gap-4 text-[38px] leading-none font-black" style={{ color: COTES[k].t }}><span>{fr('Pourquoi ?')}</span>{!egalite && <span className="tabular-nums">{camp?.n} contre {autre?.n}</span>}</span>

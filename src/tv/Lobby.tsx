@@ -8,6 +8,7 @@ import { Avatar, AvatarVivant } from '../ui/Avatar'
 import { Congere, Entree, Neige } from '../ui/base'
 import { Pepin } from '../ui/Pepin'
 import { ReglesTv, Vignette } from '../ui/Regles'
+import { SapinMenu } from './Sapin'
 
 /** Le menu de la soirée : le QR code, les invités, et les jeux. Sur l'écran de l'hôte, tout se clique. */
 export function Lobby({ e, choisir }: { e: Etat; choisir: (id: string) => void }) {
@@ -38,8 +39,10 @@ export function Lobby({ e, choisir }: { e: Etat; choisir: (id: string) => void }
           <span className="text-[52px] leading-none font-black tabular-nums">{n} {n > 1 ? 'joueurs' : 'joueur'}</span>
           {enCours > 0 && <Entree className="flex items-center gap-4 rounded-2xl bg-violet-c px-6 py-3 text-[34px] leading-none font-black text-violet-t"><PencilSimple size={38} weight="fill" />{enCours} {enCours > 1 ? 'personnages' : 'personnage'} en création</Entree>}
         </div>
-        <div className="relative flex min-h-0 flex-1 flex-wrap content-center items-center justify-center gap-x-7 gap-y-5">
-          {n === 0 && <span className="flex items-end gap-14"><AvatarVivant taille={230} depart={1} /><AvatarVivant taille={320} depart={3} /><AvatarVivant taille={230} depart={5} /></span>}
+        <div className="relative flex min-h-0 flex-1 items-center gap-8">
+        <SapinMenu n={n} largeur={300} />
+        <div className="flex min-w-0 flex-1 flex-wrap content-center items-center justify-center gap-x-6 gap-y-4">
+          {n === 0 && <span className="flex items-end gap-14"><AvatarVivant taille={190} depart={1} /><AvatarVivant taille={270} depart={3} /><AvatarVivant taille={190} depart={5} /></span>}
           <AnimatePresence>
             {e.joueurs.map((j) => (
               <motion.div key={j.id}
@@ -55,6 +58,7 @@ export function Lobby({ e, choisir }: { e: Etat; choisir: (id: string) => void }
               </motion.div>
             ))}
           </AnimatePresence>
+        </div>
         </div>
         <div className="relative grid grid-cols-5 gap-5">
           {e.ordre.map((j, i) => (
