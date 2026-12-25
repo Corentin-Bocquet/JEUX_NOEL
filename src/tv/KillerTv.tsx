@@ -121,7 +121,7 @@ function Decor({ e, l }: { e: Etat; l: { id: string; vivant: boolean }[] }) {
 function Recap({ e }: { e: Etat }) {
   const k = e.killer!
   const g = trouver(e.joueurs, k.gagnant)
-  const r = k.recap!.slice(-9)
+  const r = k.recap!.slice(-7)
   const t = Math.min(76, 1000 / r.length - 42)
   return (
     <div className="absolute inset-0 flex">
@@ -137,9 +137,9 @@ function Recap({ e }: { e: Etat }) {
           const c = trouver(e.joueurs, x.chasseur)
           return (
             <Entree key={i} i={i * 4} className="flex items-center gap-5 rounded-[26px] border-4 border-trait px-6 py-2.5">
-              {c ? <><Avatar a={c.avatar} taille={t} /><span className="leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(c.prenom, 215, 36) }}>{c.prenom}</span><ArrowRight size={36} weight="bold" className="shrink-0 text-rouge" /></> : null}
-              {v && <><Avatar a={v.avatar} taille={t} gris /><span className="leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(v.prenom, 215, 36) }}>{v.prenom}</span></>}
-              <span className="ml-auto max-w-[400px] min-w-0 text-right text-[27px] leading-tight font-bold text-gris">{x.mission ? mission(x.mission, trouver(e.joueurs, x.joueur)?.prenom) : 'a quitté la partie'}</span>
+              {c ? <><Avatar a={c.avatar} taille={t} /><span className="leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(c.prenom, 170, 34) }}>{c.prenom}</span><ArrowRight size={36} weight="bold" className="shrink-0 text-rouge" /></> : null}
+              {v && <><Avatar a={v.avatar} taille={t} gris /><span className="leading-none font-black whitespace-nowrap" style={{ fontSize: ajuster(v.prenom, 170, 34) }}>{v.prenom}</span></>}
+              <span className="ml-auto max-w-[510px] min-w-0 text-right leading-[1.15] font-bold text-gris" style={{ fontSize: (x.mission?.length ?? 0) > 100 ? 22 : 27 }}>{x.mission ? mission(x.mission, trouver(e.joueurs, x.joueur)?.prenom) : 'a quitté la partie'}</span>
             </Entree>
           )
         })}

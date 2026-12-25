@@ -30,7 +30,7 @@ const sec = (J, o) => ({ manche: 1, texte: "J'ai déjà fait semblant d'être ma
 const eq = (J) => J.map((j, i) => ({ id: j.id, equipe: 1 + (i % 2) }))
 const mi = (J, o) => ({ tour: 1, mimeur: J[0].id, equipe: 1, trouve: null, mot: null, genre: 'personnage', equipes: eq(J), scores: [3, 2], ...o })
 const ki = (J, morts = [1, 4, 5], o = {}) => ({ statut: 'en_cours', gagnant: null, joueurs: J.map((j, i) => ({ id: j.id, vivant: !morts.includes(i) })), annonces: [], recap: null, ...o })
-const MISSION = 'Faire trinquer ta cible avec un faux toast hyper solennel sur un détail ridicule (ex. : la serviette en papier)'
+const MISSION = "Faire sentir un vin ouvert à ta cible : « Il est bouchonné, non ? » Elle répond, et tu enchaînes : « Le vin, je ne sais pas, mais toi, t'es bien faisandé »"
 const APPRIS = "En décembre 1965, deux astronautes annoncent un objet étrange, piloté par un homme en rouge. Puis ils sortent un harmonica et des grelots cachés à bord."
 const LONG_MIME = "Se brûler avec la raclette et faire comme si de rien n'était"
 const f = (o, s) => ({ ...o, _fin: s })

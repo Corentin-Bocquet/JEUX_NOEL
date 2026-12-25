@@ -16,6 +16,8 @@ function Carte({ e, moi }: P) {
   const k = moi.killer!
   const cible = trouver(e.joueurs, k.cible)
   const cacher = () => setVue(false)
+  // Une longue mission prend la place du visage, pour rester entière dans la carte.
+  const longue = (k.mission?.length ?? 0) > 95
   // Si l'appli passe en arrière-plan doigt posé, la carte se retourne toute seule.
   useEffect(() => {
     document.addEventListener('visibilitychange', cacher)
@@ -28,11 +30,11 @@ function Carte({ e, moi }: P) {
       onKeyDown={(ev) => ev.key === ' ' && setVue(true)} onKeyUp={cacher} onBlur={cacher}>
       {/* Le recto n'existe dans la page que doigt posé. */}
       {vue && cible ? (
-        <div className="absolute inset-0 grid content-center justify-items-center gap-3 rounded-[28px] border-4 border-rouge bg-white p-5 text-center" data-carte="recto">
+        <div className={`absolute inset-0 grid content-center justify-items-center ${longue ? 'gap-1.5' : 'gap-3'} rounded-[28px] border-4 border-rouge bg-white p-5 text-center`} data-carte="recto">
           <span className="text-xl leading-none font-black text-gris">Ta cible</span>
-          <Avatar a={cible.avatar} taille={120} />
-          <span data-cible className="text-4xl font-black">{cible.prenom}</span>
-          <span data-mission className="mt-2 text-2xl leading-tight font-black text-rouge-t first-letter:uppercase inline-block" style={{ textWrap: 'balance' }}>{mission(k.mission, cible.prenom)}</span>
+          <Avatar a={cible.avatar} taille={longue ? 76 : 120} />
+          <span data-cible className={`font-black ${longue ? 'text-3xl' : 'text-4xl'}`}>{cible.prenom}</span>
+          <span data-mission className={`leading-tight font-black text-rouge-t first-letter:uppercase inline-block ${longue ? 'mt-1 text-xl' : 'mt-2 text-2xl'}`} style={{ textWrap: 'balance' }}>{mission(k.mission, cible.prenom)}</span>
         </div>
       ) : (
         <div className="absolute inset-0 grid content-center justify-items-center gap-5 rounded-[28px] bg-[#C81E1E] text-white" style={{ boxShadow: '0 8px 0 #971212' }} data-carte="verso">
